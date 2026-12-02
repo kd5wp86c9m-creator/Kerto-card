@@ -1,0 +1,1 @@
+KERŤO CARD – štvorcové čierno-zlaté logo s motívom karty na karte. Nahraj obsah priečinka na HTTPS hosting a na iPhone v Safari zvoľ Zdieľať > Pridať na plochu.
