@@ -28,3 +28,6 @@ KERTO's editor roadmap includes precise freehand, lasso, shape and color-range s
 
 ## Slovak interface and AI assistant
 Slovak is the default product language, including tooltips, contextual explanations, tutorials, errors, settings, import/export and the AI assistant. Every tool should explain what it does and how to use it. The integrated KERTO AI assistant is planned to explain, advise, analyze the active design and propose reversible editor operations, with user confirmation before applying changes. See [the Slovak interface and AI assistant specification](docs/slovak-interface-and-ai-assistant.md).
+
+## Floating voice assistant
+A persistent microphone button lets the user ask a question without opening a chat window. The assistant replies in Slovak by voice and with a compact temporary text overlay above the canvas; the overlay disappears after the answer while the design stays in place. Microphone activation is explicit, recording is visibly indicated, and the editor remains usable if AI is unavailable. See [the floating voice assistant specification](docs/voice-assistant-overlay.md).
