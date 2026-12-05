@@ -19,3 +19,7 @@ The GitHub Actions workflow builds the iOS app on macOS for the iOS Simulator. A
 
 ### Current limitations
 This is not yet an App Store-ready release. A successful simulator build, real-device testing, Apple signing, privacy review, and native integration tests for imports, exports and Zebra printer networking are still required. The current native shell deliberately does not replace the existing editor.
+
+
+## Phone-to-phone sharing
+The roadmap includes a consent-based tap-like handoff between phones. Because iOS does not expose generic app-to-app NFC peer transfer, KERTO will use BLE proximity discovery with a dynamic QR / secure HTTPS handoff fallback, and optional NDEF tags only as launch triggers. See [the phone-to-phone design](docs/phone-to-phone-sharing.md).
