@@ -530,7 +530,7 @@ $('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new Fil
 function exportPNG(exportSide=side){
  const W=1012,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
  async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
- async function run(){
+ return new Promise(resolve=>{async function run(){
   if(!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
   for(const o of data[exportSide]){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
