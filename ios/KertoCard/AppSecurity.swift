@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import LocalAuthentication
 
@@ -12,7 +13,7 @@ final class AppSecurity: ObservableObject {
 
     init() {
         var error: NSError?
-        biometricAvailable = LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
+        biometricAvailable = LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
 
     func didBecomeInactive() {
@@ -30,6 +31,7 @@ final class AppSecurity: ObservableObject {
         let context = LAContext()
         context.localizedCancelTitle = "Zostať zamknuté"
         do {
+            // iOS offers biometrics first and the device passcode as the system fallback.
             try await context.evaluatePolicy(
                 .deviceOwnerAuthentication,
                 localizedReason: "Odomkni svoje KERTO CARD štúdio."
