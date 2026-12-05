@@ -20,6 +20,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: KERTO CARD
         INFOPLIST_KEY_KERTO_WEB_APP_URL: "https://kd5wp86c9m-creator.github.io/Kerto-card/"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID protects access to your KERTO workspace."
+        INFOPLIST_KEY_NSCameraUsageDescription: "KERTO CARD uses the camera to photograph cards and import them into your design."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "KERTO CARD can access selected photos when you choose to import them."
         INFOPLIST_KEY_NFCReaderUsageDescription: "KERTO CARD uses NFC to read compatible tags and cards."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
