@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#090909">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KERŤO">
+<meta name="apple-mobile-web-app-title" content="KERTO CARD">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>KERŤO – Card Manufacturing Studio</title>
+<title>KERTO CARD — Kerto by Roland</title>
 <style>
 :root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293950;--txt:#eef4ff;--muted:#a9b8cc;--accent:#70d6c3;--accent2:#8ab4ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -86,6 +86,28 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 .lock-actions button{margin:0;min-height:48px}
 .lock-card input{font-size:15px;letter-spacing:1px;text-align:left}
 @media(max-width:430px){.lock-actions{grid-template-columns:1fr}}
+
+
+/* KERTO CARD — premium black & gold visual system */
+:root{color-scheme:dark;--bg:#070707;--panel:#101010;--panel2:#191611;--line:#55421b;--txt:#f7f0df;--muted:#b9a982;--accent:#d8ad45;--accent2:#f4d889}
+html,body{background:#070707!important;color:#f7f0df}
+header{background:linear-gradient(100deg,#050505,#17120a 55%,#080808)!important;border-bottom:1px solid #8a6928!important;box-shadow:0 8px 30px #000b}
+.brand{color:#f0d28a!important;letter-spacing:1.8px;text-shadow:0 0 18px #d6a83b55}
+.mark{background:linear-gradient(135deg,#fff0b8,#c18a20 48%,#6c470d)!important;color:#100d06!important;box-shadow:0 0 18px #d5a33d66}
+header small{color:#c4ae7b!important}
+.panel,.toolbox,.layer{background:linear-gradient(145deg,#17140e,#0b0b0b 72%)!important;border-color:#5d481f!important;box-shadow:0 12px 30px #0008}
+.workspace{background:radial-gradient(ellipse at 50% 42%,#30230d 0,#17130b 38%,#080808 78%)!important;border-color:#6a5120!important;box-shadow:inset 0 0 55px #d6a83b0d}
+button,.filebtn{background:linear-gradient(145deg,#211b10,#0c0c0c)!important;border-color:#806126!important;color:#f4e4bd!important;box-shadow:0 3px 12px #0008;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+button:hover,.filebtn:hover{border-color:#f0cb68!important;box-shadow:0 0 18px #d5a33d55;transform:translateY(-2px)}
+button.primary{background:linear-gradient(135deg,#fff0b4,#d5a43b 52%,#8c5e13)!important;border-color:#f4d889!important;color:#171006!important}
+.tabs button.active,.layer.active{background:linear-gradient(135deg,#493513,#201707)!important;border-color:#e3b64e!important;color:#ffe6a3!important}
+input,select,textarea{background:#090909!important;border-color:#5a461f!important;color:#f7f0df!important}
+input:focus,select:focus,textarea:focus{outline:1px solid #d8ad45;box-shadow:0 0 12px #d8ad4540}
+h2,h3,.field label,.small,.hint{color:#c7b17e!important}
+#card{background:linear-gradient(135deg,#0a0907,#2c210d 48%,#080808)!important;border:1px solid #b38a37;box-shadow:0 28px 80px #000,0 0 30px #d2a33a20;transition:transform .35s ease,box-shadow .35s ease}
+#card:hover{transform:perspective(1100px) rotateX(2deg) rotateY(-1deg);box-shadow:0 32px 90px #000,0 0 38px #d2a33a35}
+#card:before{background:radial-gradient(circle at 82% 12%,#f7d98b35,transparent 31%),linear-gradient(120deg,transparent 36%,#fff2 40%,transparent 44%)!important}
+#toast{background:linear-gradient(135deg,#fff0b4,#d5a43b)!important;color:#171006!important}
 
 </style>
 
