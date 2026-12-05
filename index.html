@@ -488,6 +488,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
   <div class="field"><label for="cutoutBrush">Veľkosť štetca</label><input id="cutoutBrush" type="range" min="3" max="90" value="28"><span id="cutoutBrushVal" class="small">28 px</span></div>
   <div class="row cutout-tools"><button id="cutoutAdd" class="primary">Pridávať výber</button><button id="cutoutErase">Odobrať výber</button><button id="cutoutInvert">Invertovať výber</button></div>
   <div class="row cutout-tools"><button id="cutoutBrushMode" class="primary">Štetec</button><button id="cutoutPolygonMode">Polygonálne laso</button><button id="cutoutClosePolygon">Uzavrieť polygon</button></div>
+  <div class="row cutout-tools"><button id="cutoutUndo">Späť o krok</button>
   <div class="field"><label for="cutoutFeather">Zmäkčenie okrajov</label><input id="cutoutFeather" type="range" min="0" max="20" value="0"><span id="cutoutFeatherVal" class="small">0 px</span></div>
   <div class="cutout-stage"><canvas id="cutoutCanvas"></canvas></div>
   <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť a vložiť na kartu</button></div>
@@ -1480,6 +1481,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);paint(last,p);last=p});
  const stop=()=>{if(drawing&&maskCtx){undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));if(undoStack.length>30)undoStack.shift()}drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
  $('cutoutBrush').oninput=e=>$('cutoutBrushVal').textContent=e.target.value+' px';
+ $('cutoutUndo').onclick=()=>{if(!maskCtx||!undoStack.length){toast('Nie je čo vrátiť späť');return}const snap=undoStack.pop();maskCtx.putImageData(snap,0,0);polygonPoints=[];preview()};
  $('cutoutBrushMode').onclick=()=>{tool='brush';polygonPoints=[];$('cutoutBrushMode').classList.add('primary');$('cutoutPolygonMode').classList.remove('primary');preview()};
  $('cutoutPolygonMode').onclick=()=>{tool='polygon';polygonPoints=[];$('cutoutPolygonMode').classList.add('primary');$('cutoutBrushMode').classList.remove('primary');preview()};
  $('cutoutClosePolygon').onclick=()=>{if(polygonPoints.length<3){toast('Polygon potrebuje aspoň tri body');return}maskCtx.save();maskCtx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';maskCtx.fillStyle='#fff';maskCtx.beginPath();maskCtx.moveTo(polygonPoints[0].x,polygonPoints[0].y);polygonPoints.slice(1).forEach(p=>maskCtx.lineTo(p.x,p.y));maskCtx.closePath();maskCtx.fill();maskCtx.restore();undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));polygonPoints=[];preview()};
