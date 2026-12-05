@@ -544,7 +544,7 @@ function download(blob,name){let a=document.createElement('a');a.href=URL.create
 $('saveBtn').onclick=save;$('loadBtn').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;if(v.surface){Object.assign(surfaceState,v.surface);$('surfaceEffect').value=surfaceState.type;$('surfaceStrength').value=surfaceState.strength;$('surfaceAngle').value=surfaceState.angle;$('surfaceMotion').checked=surfaceState.motion;applySurface()}$('transparentMode').checked=!!v.transparent;if(v.gridSize)$('gridSize').value=v.gridSize;if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;updateGrid();select(null);toast('Projekt otvorený')}catch{toast('Súbor projektu sa nepodarilo načítať')}};r.readAsText(f);e.target.value=''};
 function exportPNG(exportSide=side){
- const W=1012,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
+ const W=1011,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
  async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
  return new Promise(resolve=>{async function run(){
   if(!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
@@ -576,7 +576,7 @@ function exportPNG(exportSide=side){
    if(surfaceState.type==='glitter'){x.globalAlpha*=.6;for(let i=0;i<180;i++){x.fillStyle='#ffffff';x.fillRect((i*97)%W,(i*193)%H,2,2)}}
    x.restore();
   }
-  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1012 × 638 px');resolve(true)},'image/png');
+  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1011 × 638 px');resolve(true)},'image/png');
  }
  run();});
 }
