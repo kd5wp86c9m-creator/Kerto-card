@@ -5,6 +5,8 @@ import WebKit
 struct ContentView: View {
     @EnvironmentObject private var security: AppSecurity
     @State private var showingNFCReader = false
+    @State private var captureMode: CaptureSheetMode?
+    @State private var studioWebView: WKWebView?
 
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
@@ -16,7 +18,7 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.035, green: 0.032, blue: 0.025).ignoresSafeArea()
             if let appURL {
-                StudioWebView(url: appURL)
+                StudioWebView(url: appURL, onReady: { studioWebView = $0 })
                     .ignoresSafeArea(edges: .bottom)
             } else {
                 setupView
@@ -45,11 +47,48 @@ struct ContentView: View {
                 .padding(.trailing, 14)
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            if !security.isLocked {
+                Menu {
+                    Button { captureMode = CaptureSheetMode(mode: .camera) } label: { Label("Odfotiť kartu", systemImage: "camera") }
+                    Button { captureMode = CaptureSheetMode(mode: .scanner) } label: { Label("Skenovať kartu alebo dokument", systemImage: "doc.viewfinder") }
+                } label: {
+                    Label("Zachytiť", systemImage: "camera.viewfinder")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 16).padding(.vertical, 13)
+                        .background(Color(red: 0.83, green: 0.68, blue: 0.22), in: Capsule())
+                }
+                .padding(.trailing, 16).padding(.bottom, 28)
+            }
+        }
+        .sheet(item: $captureMode) { item in
+            CaptureImportView(mode: item.mode) { image in importIntoStudio(image) }
+        }
         .sheet(isPresented: $showingNFCReader) {
             NFCReaderView()
         }
         .animation(.easeInOut(duration: 0.2), value: security.isLocked)
         .preferredColorScheme(.dark)
+    }
+
+    private func importIntoStudio(_ image: UIImage) {
+        guard let webView = studioWebView, let data = image.jpegData(compressionQuality: 0.88) else { return }
+        let base64 = data.base64EncodedString()
+        let script = """
+        (() => {
+          const input = document.getElementById('logoImage');
+          if (!input) return 'missing-input';
+          const bytes = Uint8Array.from(atob('(base64)'), c => c.charCodeAt(0));
+          const file = new File([bytes], 'kerto-capture.jpg', {type:'image/jpeg'});
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          input.files = transfer.files;
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+          return 'imported';
+        })()
+        """
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     private var setupView: some View {
@@ -83,8 +122,14 @@ struct ContentView: View {
     }
 }
 
+private struct CaptureSheetMode: Identifiable {
+    let id = UUID()
+    let mode: CaptureImportView.Mode
+}
+
 private struct StudioWebView: UIViewRepresentable {
     let url: URL
+    let onReady: (WKWebView) -> Void
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -98,6 +143,7 @@ private struct StudioWebView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
         webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+        DispatchQueue.main.async { onReady(webView) }
         return webView
     }
 
