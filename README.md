@@ -1,37 +1,54 @@
-# KERŤO CARD
+# KERTO CARD
 
-Existing web-based card graphic studio and the native iOS application foundation.
+Prémiové grafické štúdio klubových a členských kariet v čierno-zlatom dizajne, s existujúcim webovým editorom a natívnym iOS základom.
 
-## Web studio
-The existing root-level `index.html` remains the current graphic studio. Its editor, effects, asset library and PDF workflow are intentionally preserved.
+## Aktuálne grafické štúdio
 
-## Native iOS app
-The `ios/` folder contains a SwiftUI app shell. It hosts the existing studio inside WKWebView and adds a native authentication gate using Face ID / device passcode after five minutes in the background.
+Pôvodné webové štúdio zostáva zachované. Editor podporuje prednú a zadnú stranu, samostatné textové, obrazové a tvarové vrstvy, ich presúvanie, rozmery, rotáciu a priehľadnosť.
 
-### Build locally
-1. Install Xcode and XcodeGen.
-2. Run `xcodegen generate --spec ios/project.yml`.
-3. Set `INFOPLIST_KEY_KERTO_WEB_APP_URL` in `ios/project.yml` to the published HTTPS URL of this repository's web studio.
-4. Open `KertoCard.xcodeproj`, select an Apple Development team and build for a connected iPhone.
+### Fotografické výbery
+- Voľné označovanie štetcom s nastaviteľnou veľkosťou.
+- Polygonálne laso na výber nepravidelných oblastí.
+- Čarovná palička na súvislé oblasti podobnej farby s nastaviteľnou toleranciou.
+- Pridávanie, odoberanie a invertovanie výberu.
+- Vrátenie posledných krokov výberu.
+- Zmäkčenie okrajov alfa masky.
+- Vyrezaná oblasť sa vloží ako samostatná priehľadná PNG vrstva; pôvodná fotografia zostáva zachovaná.
 
-### Automation
-The GitHub Actions workflow builds the iOS app on macOS for the iOS Simulator. After changes reach `main`, it also publishes the existing root web studio to GitHub Pages. GitHub Pages must be enabled with the GitHub Actions source in repository Settings.
+### Úpravy obrazu a vrstiev
+Jas, kontrast, sýtosť, odtieň, sépia, rozostrenie a nepriehľadnosť. Filtre sa zohľadňujú aj pri PNG exporte.
 
-### Current limitations
-This is not yet an App Store-ready release. A successful simulator build, real-device testing, Apple signing, privacy review, and native integration tests for imports, exports and Zebra printer networking are still required. The current native shell deliberately does not replace the existing editor.
+## Export pre Zebra ZC300
 
-## In-app camera, scanning and card templates
+ZC300 používa 300 dpi a špecifikovaný obrazový raster **1006 × 640 px**. KERTO exportuje PNG v tomto rozmere a zachováva filtre vrstiev. Oficiálne parametre: [Zebra ZC300](https://www.zebra.com/us/en/products/spec-sheets/printers/card/zc300-series.html).
 
-The roadmap now includes an in-app camera, iPhone document/card scanning, Photos/Files import, compatible Wi-Fi network scanner support, and a physical-size card-template workspace with front/back sides, bleed and safe-area guides. Captured scans are inserted as editable layers on the active card artboard. Network scanning is model/protocol dependent; Zebra ZC300 is a card printer, not a document scanner. See [the camera, scanning and card-template workflow](docs/camera-scanning-card-template-workflow.md).
+PDF/tlačový dialóg používa rozmer CR80. Presné zarovnanie okrajov sa môže líšiť podľa ovládača a nastavenia tlačiarne; pred sériovou výrobou odporúčame skúšobnú kartu.
 
-## Phone-to-phone sharing
-The roadmap includes a consent-based tap-like handoff between phones. Because iOS does not expose generic app-to-app NFC peer transfer, KERTO will use BLE proximity discovery with a dynamic QR / secure HTTPS handoff fallback, and optional NDEF tags only as launch triggers. See [the phone-to-phone design](docs/phone-to-phone-sharing.md).
+V natívnej aplikácii je zatiaľ dostupná diagnostika dosiahnuteľnosti tlačiarne v lokálnej sieti (TCP port 9100). **Nie je to ešte priame odoslanie tlačovej úlohy**: na to treba overenú kompatibilnú tlačovú cestu/SDK alebo hostiteľský ovládač. ZC300 má USB/Ethernet; Wi‑Fi je voliteľná konfigurácia.
 
-## Precision masks and hologram studio
-KERTO's editor roadmap includes precise freehand, lasso, shape and color-range selection; non-destructive alpha masks; edge refinement; transparent PNG export; and independently editable hologram/foil layers clipped to the exact selected region. The original artwork remains intact outside the mask. See [the precision mask and hologram design](docs/precision-mask-and-hologram-studio.md).
+## Natívna iOS aplikácia
 
-## Slovak interface and AI assistant
-Slovak is the default product language, including tooltips, contextual explanations, tutorials, errors, settings, import/export and the AI assistant. Every tool should explain what it does and how to use it. The integrated KERTO AI assistant is planned to explain, advise, analyze the active design and propose reversible editor operations, with user confirmation before applying changes. See [the Slovak interface and AI assistant specification](docs/slovak-interface-and-ai-assistant.md).
+Priečinok `ios/` obsahuje SwiftUI aplikáciu, ktorá otvára existujúce štúdio cez WKWebView a pridáva:
+- Face ID / kód zariadenia,
+- automatické uzamknutie po návrate z pozadia,
+- kameru a skenovanie dokumentov cez VisionKit,
+- import zachyteného obrázka do grafického editora,
+- obrazovku diagnostiky pripojenia Zebra ZC300.
 
-## Chat and floating voice assistant
-KERTO AI has two modes sharing one conversation: a full chat window and a voice-first mode. The existing web studio now includes a floating microphone control, a compact answer overlay, browser speech recognition where supported, and spoken playback where available. The overlay can open the existing chat and hides after the spoken response. This is an initial browser-side interaction prototype: the production AI service and native iOS speech bridge are not connected yet. Recording is explicitly started and visibly indicated. See [the chat and voice assistant specification](docs/chat-and-voice-assistant.md).
+## Spustenie webového štúdia
+
+Po publikovaní GitHub Pages otvor HTTPS adresu projektu. Na iPhone ju možno pridať na plochu cez Zdieľať → Pridať na plochu.
+
+## Zostavenie natívnej aplikácie
+
+1. Na Macu nainštaluj Xcode a XcodeGen.
+2. Spusti `xcodegen generate --spec ios/project.yml`.
+3. Otvor `ios/KertoCard.xcodeproj`.
+4. Nastav Apple Development Team a URL publikovaného webového štúdia v `ios/project.yml`.
+5. Zostav a otestuj na skutočnom iPhone.
+
+GitHub Actions automaticky zostavuje iOS aplikáciu pre iOS Simulator a publikuje webové štúdio po zmenách v `main`.
+
+## Čo ešte treba pred App Store
+
+Toto ešte nie je podpísaná App Store distribúcia. Pred vydaním treba dokončiť testovanie na reálnom iPhone, Apple podpisovanie a distribúciu (TestFlight/App Store), preveriť import/export na zariadení a implementovať a otestovať skutočnú tlačovú integráciu so ZC300.
