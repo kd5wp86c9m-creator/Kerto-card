@@ -449,6 +449,8 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
    <div class="field"><label for="photoContrast">Kontrast</label><input type="range" id="photoContrast" min="0" max="200" value="100"><span class="small" id="contrastVal">100 %</span></div>
    <div class="field"><label for="photoSaturation">Sýtosť</label><input type="range" id="photoSaturation" min="0" max="200" value="100"><span class="small" id="saturationVal">100 %</span></div>
    <div class="field"><label for="photoBlur">Jemné rozostrenie</label><input type="range" id="photoBlur" min="0" max="8" value="0"><span class="small" id="blurVal">0 px</span></div>
+   <div class="field"><label for="photoHue">Odtieň farieb</label><input type="range" id="photoHue" min="0" max="360" value="0"><span class="small" id="hueVal">0°</span></div>
+   <div class="field"><label for="photoSepia">Teplý / sépiový tón</label><input type="range" id="photoSepia" min="0" max="100" value="0"><span class="small" id="sepiaVal">0 %</span></div>
    <button id="resetPhoto" class="ghost">Obnoviť filtre fotografie</button>
   </div>
   <div class="toolbox">
@@ -494,7 +496,7 @@ const $=id=>document.getElementById(id);
 const card=$('card'), objects=$('objects'); let side='front', selected=null, data={front:[],back:[]}, bg={front:'#173b55',back:'#12243b'}, bgImgs={front:null,back:null}, seq=0;
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2300)}
 function active(){return data[side]}
-function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0}}}
+function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0}}}
 function add(type,text){let o=make(type,text);active().push(o);render();select(o.id)}
 window.kertoInsertAsset=function(src,name='Grafický prvok'){
  let o=make('image');o.src=src;o.text=name;o.w=48;o.h=30;o.x=26;o.y=34;
@@ -504,13 +506,13 @@ function render(){
  card.style.background=bg[side];card.style.backgroundImage=bgImgs[side]?`url("${bgImgs[side]}")`:'none';card.style.backgroundSize='cover';card.style.backgroundPosition='center';card.classList.toggle('transparent',$('transparentMode').checked);
  objects.innerHTML='';
  active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
- if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`;el.appendChild(im)}
+ if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%)`;el.appendChild(im)}
  else if(o.type==='shape'){el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
  else {el.textContent=o.text;el.style.color=o.color;el.style.fontSize=`clamp(7px, ${o.size/650*100}cqw, ${o.size}px)`;el.style.fontFamily=o.font;el.style.fontWeight=o.type==='title'?'800':'600';el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='flex-start';el.style.overflow='hidden';}
  el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?'Obrázok':o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
 }
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;updateFilterLabels()}render()}
+function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;updateFilterLabels()}render()}
 function current(){return active().find(x=>x.id===selected)}
 function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
 ['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
@@ -552,7 +554,7 @@ function exportPNG(exportSide=side){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
-   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`)}
+   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`)}
    else if(o.type==='shape'){x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
    else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';o.text.split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
    x.restore();
@@ -619,10 +621,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  trackCardTilt($('heroTiltArea')||document.querySelector('.hero-visual'),document.querySelector('.card-front'));
  trackCardTilt($('card'),$('card'));
 });
-function updateFilterLabels(){$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px'}
-function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value};updateFilterLabels();render()}
-['photoBrightness','photoContrast','photoSaturation','photoBlur'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
-$('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0};$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
+function updateFilterLabels(){$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px';$('hueVal').textContent=$('photoHue').value+'°';$('sepiaVal').textContent=$('photoSepia').value+' %'}
+function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value,hue:+$('photoHue').value,sepia:+$('photoSepia').value};updateFilterLabels();render()}
+['photoBrightness','photoContrast','photoSaturation','photoBlur','photoHue','photoSepia'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
+$('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
 
 // Uložené štýly sa ukladajú iba v tomto prehliadači.
 function getPresets(){try{return JSON.parse(localStorage.getItem('kertoCardPresets')||'{}')}catch{return {}}}
