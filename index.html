@@ -1209,6 +1209,119 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  resetTimer();
 })();
 </script>
+
+<style id="kerto-voice-overlay-style">
+#kertoVoiceDock{position:fixed;right:22px;bottom:22px;z-index:10050;display:flex;align-items:flex-end;gap:10px;font-family:inherit}
+#kertoVoiceMic{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(145deg,#f5dc86,#bd8d21 58%,#76500b);border:1px solid #f5dc86;color:#171006;box-shadow:0 8px 28px #0009,0 0 24px #d4af3738;font-size:24px}
+#kertoVoiceMic[aria-pressed="true"]{background:linear-gradient(145deg,#ffb5a8,#a83b32);color:#260b08;border-color:#ffc0b5;animation:kertoVoicePulse 1.2s ease-in-out infinite}
+#kertoVoicePanel{width:min(340px,calc(100vw - 105px));padding:14px 15px;border-radius:16px;border:1px solid #8c6b24;background:linear-gradient(145deg,#211a0e,#0e0d0a);box-shadow:0 14px 45px #000b;color:#f6edcf;display:none}
+#kertoVoicePanel.visible{display:block;animation:kertoVoiceIn .18s ease-out}
+#kertoVoicePanel .voice-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:750;font-size:12px;color:#f4d879}
+#kertoVoicePanel .voice-status{font-size:11px;color:#c9bb95;margin:7px 0;line-height:1.5}
+#kertoVoicePanel .voice-answer{font-size:12px;line-height:1.55;color:#fff8e5;white-space:pre-wrap;max-height:120px;overflow:auto}
+#kertoVoicePanel .voice-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+#kertoVoicePanel .voice-actions button{font-size:10px;min-height:32px;padding:6px 9px}
+#kertoVoicePanel .voice-close{border:0;background:transparent;color:#c9bb95;min-height:26px;padding:2px 6px}
+@keyframes kertoVoicePulse{50%{box-shadow:0 0 0 9px #e35d4930,0 0 30px #e35d49}}
+@keyframes kertoVoiceIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#kertoVoiceDock{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}#kertoVoiceMic{width:54px;height:54px}#kertoVoicePanel{width:min(300px,calc(100vw - 88px))}}
+@media(prefers-reduced-motion:reduce){#kertoVoiceMic[aria-pressed="true"]{animation:none}#kertoVoicePanel.visible{animation:none}}
+</style>
+<div id="kertoVoiceDock" aria-label="Hlasový asistent KERTO">
+ <div id="kertoVoicePanel" role="status" aria-live="polite">
+  <div class="voice-heading"><span>✦ KERTO – hlasový asistent</span><button type="button" class="voice-close" id="kertoVoiceHide" aria-label="Skryť odpoveď">✕</button></div>
+  <div class="voice-status" id="kertoVoiceStatus">Ťukni na mikrofón a polož otázku.</div>
+  <div class="voice-answer" id="kertoVoiceAnswer"></div>
+  <div class="voice-actions"><button type="button" id="kertoVoiceOpenChat">Otvoriť chat</button><button type="button" id="kertoVoiceStop">Zastaviť hlas</button></div>
+ </div>
+ <button type="button" id="kertoVoiceMic" aria-label="Spustiť hlasového asistenta" aria-pressed="false" title="Hovoriť s KERTO">🎙</button>
+</div>
+<script id="kerto-voice-overlay-script">
+(function(){
+ const mic=document.getElementById('kertoVoiceMic');
+ const panel=document.getElementById('kertoVoicePanel');
+ const status=document.getElementById('kertoVoiceStatus');
+ const answer=document.getElementById('kertoVoiceAnswer');
+ const chatInput=document.getElementById('chatPrompt');
+ const send=document.getElementById('sendChat');
+ const messages=document.getElementById('chatMessages');
+ if(!mic||!panel||!status||!answer)return;
+ let recognition=null,listening=false,hideTimer=null,lastAssistantCount=0;
+ const show=(message)=>{panel.classList.add('visible');if(message)status.textContent=message};
+ const hide=()=>{panel.classList.remove('visible');answer.textContent='';clearTimeout(hideTimer)};
+ const stopListening=()=>{if(recognition){try{recognition.stop()}catch(e){}}};
+ const stopSpeech=()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel()};
+ const speak=(text)=>{
+  if(!text||!('speechSynthesis'in window)){status.textContent='Odpoveď je zobrazená. Hlasové prehrávanie tento prehliadač nepodporuje.';return}
+  stopSpeech();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='sk-SK';utterance.rate=1;utterance.pitch=1;
+  const voices=window.speechSynthesis.getVoices();
+  const slovak=voices.find(v=>(v.lang||'').toLowerCase().startsWith('sk'));
+  if(slovak)utterance.voice=slovak;
+  utterance.onstart=()=>{status.textContent='KERTO odpovedá…'};
+  utterance.onend=()=>{status.textContent='Hotovo. Môžeš pokračovať v práci.';hideTimer=setTimeout(hide,6500)};
+  utterance.onerror=()=>{status.textContent='Text odpovede je pripravený.';hideTimer=setTimeout(hide,6500)};
+  window.speechSynthesis.speak(utterance);
+ };
+ const watchForReply=()=>{
+  if(!messages)return;
+  const observer=new MutationObserver(()=>{
+   const bubbles=[...messages.querySelectorAll('.assistant-bubble')];
+   const latest=bubbles[bubbles.length-1];
+   if(!latest)return;
+   const text=latest.textContent.trim();
+   if(!text||text=== 'Ahoj! Som pomocník KERŤO. Napíš mi, čo chceš vytvoriť alebo upraviť. Môžeš pripojiť fotografiu, súbor alebo hlasovú poznámku.')return;
+   observer.disconnect();
+   answer.textContent=text;
+   speak(text);
+  });
+  observer.observe(messages,{childList:true,subtree:true});
+  setTimeout(()=>observer.disconnect(),15000);
+ };
+ const start=()=>{
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){show('Živé rozpoznávanie reči nie je v tomto prehliadači dostupné. Môžeš otvoriť chat a písať. Natívne hlasové ovládanie iOS bude vyžadovať samostatné systémové prepojenie.');return}
+  try{
+   recognition=new Speech();recognition.lang='sk-SK';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+   listening=true;mic.setAttribute('aria-pressed','true');mic.setAttribute('aria-label','Zastaviť počúvanie');show('Počúvam… povedz, čo potrebuješ.');
+   let finalText='';
+   recognition.onresult=(event)=>{
+    let interim='';
+    for(let i=event.resultIndex;i<event.results.length;i++){
+     const phrase=event.results[i][0]?.transcript||'';
+     if(event.results[i].isFinal)finalText+=phrase;
+     else interim+=phrase;
+    }
+    status.textContent='Rozpoznávam: '+(finalText+interim);
+   };
+   recognition.onerror=(event)=>{
+    status.textContent=event.error==='not-allowed'?'Prístup k mikrofónu nebol povolený. Povoľ ho v nastaveniach prehliadača.':'Hlas sa nepodarilo rozpoznať. Skús to znova alebo otvor chat.';
+   };
+   recognition.onend=()=>{
+    listening=false;mic.setAttribute('aria-pressed','false');mic.setAttribute('aria-label','Spustiť hlasového asistenta');
+    const question=finalText.trim();
+    if(!question){if(!answer.textContent)status.textContent='Nič som nerozpoznal. Ťukni na mikrofón a skús znova.';return}
+    if(!chatInput||!send){status.textContent='Chatovací modul nie je dostupný.';return}
+    chatInput.value=question;
+    show('Otázka: '+question);
+    watchForReply();
+    send.click();
+   };
+   recognition.start();
+  }catch(error){listening=false;mic.setAttribute('aria-pressed','false');show('Mikrofón sa nepodarilo spustiť. Skontroluj povolenie mikrofónu.')}
+ };
+ mic.addEventListener('click',()=>{
+  if(listening){stopListening();return}
+  stopSpeech();answer.textContent='';start();
+ });
+ document.getElementById('kertoVoiceHide')?.addEventListener('click',hide);
+ document.getElementById('kertoVoiceStop')?.addEventListener('click',()=>{stopListening();stopSpeech();status.textContent='Hlas bol zastavený.'});
+ document.getElementById('kertoVoiceOpenChat')?.addEventListener('click',()=>{if(window.kertoShowScreen)window.kertoShowScreen('aiScreen');else document.getElementById('homeAI')?.click()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopListening();stopSpeech()}});
+})();
+</script>
+
 </body></html>');w.document.close();w.onload=()=>w.print();
  };
  render();
