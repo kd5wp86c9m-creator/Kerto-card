@@ -1447,37 +1447,57 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 })();
 
 
-// KERTO precision cut-out v1: freehand alpha mask, source image remains untouched.
+// KERTO precision cut-out v2: separate alpha mask, cropped result, nondestructive source.
 (()=>{
  const modal=$('cutoutModal'),canvas=$('cutoutCanvas');if(!modal||!canvas)return;
- const ctx=canvas.getContext('2d');let source=null,sourceImage=null,drawing=false,last=null;
+ const ctx=canvas.getContext('2d');let source=null,sourceImage=null,drawing=false,last=null,maskCanvas=null,maskCtx=null;
  function chosen(){const o=typeof current==='function'?current():null;return o&&o.type==='image'?o:null}
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
- function stroke(a,b){ctx.save();ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#fff';ctx.lineWidth=+$('cutoutBrush').value*(canvas.width/canvas.getBoundingClientRect().width);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore()}
+ function paint(a,b){
+  const scale=canvas.width/canvas.getBoundingClientRect().width;
+  maskCtx.save();maskCtx.globalCompositeOperation='source-over';maskCtx.strokeStyle='#fff';
+  maskCtx.lineWidth=+$('cutoutBrush').value*scale;maskCtx.lineCap='round';maskCtx.lineJoin='round';
+  maskCtx.beginPath();maskCtx.moveTo(a.x,a.y);maskCtx.lineTo(b.x,b.y);maskCtx.stroke();maskCtx.restore();preview();
+ }
+ function preview(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);
+  ctx.save();ctx.globalAlpha=.48;ctx.globalCompositeOperation='screen';ctx.drawImage(maskCanvas,0,0);ctx.restore();
+ }
  $('openCutout').onclick=()=>{
   const o=chosen();if(!o||!o.src){toast('Najskôr vyber fotografiu na karte');return}
   source=o;sourceImage=new Image();sourceImage.onload=()=>{
    const scale=Math.min(1,1200/sourceImage.naturalWidth,900/sourceImage.naturalHeight);
    canvas.width=Math.max(1,Math.round(sourceImage.naturalWidth*scale));canvas.height=Math.max(1,Math.round(sourceImage.naturalHeight*scale));
-   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);
-   modal.hidden=false;
+   maskCanvas=document.createElement('canvas');maskCanvas.width=canvas.width;maskCanvas.height=canvas.height;maskCtx=maskCanvas.getContext('2d');
+   preview();modal.hidden=false;
   };sourceImage.onerror=()=>toast('Fotografiu sa nepodarilo načítať');sourceImage.src=o.src;
  };
- canvas.addEventListener('pointerdown',e=>{if(!sourceImage)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);stroke(last,{x:last.x+.01,y:last.y+.01})});
- canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);stroke(last,p);last=p});
+ canvas.addEventListener('pointerdown',e=>{if(!sourceImage)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);paint(last,{x:last.x+.01,y:last.y+.01})});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);paint(last,p);last=p});
  const stop=()=>{drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
  $('cutoutBrush').oninput=e=>$('cutoutBrushVal').textContent=e.target.value+' px';
- $('clearCutout').onclick=()=>{if(!sourceImage)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height)};
- $('closeCutout').onclick=()=>{modal.hidden=true;source=null;sourceImage=null};
+ $('clearCutout').onclick=()=>{if(!sourceImage)return;maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);preview()};
+ $('closeCutout').onclick=()=>{modal.hidden=true;source=null;sourceImage=null;maskCanvas=null;maskCtx=null};
  $('applyCutout').onclick=()=>{
-  if(!source||!sourceImage)return;
-  const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;mask.getContext('2d').drawImage(canvas,0,0);
-  const result=document.createElement('canvas');result.width=sourceImage.naturalWidth;result.height=sourceImage.naturalHeight;
-  const rctx=result.getContext('2d');rctx.drawImage(sourceImage,0,0);
-  const scaledMask=document.createElement('canvas');scaledMask.width=result.width;scaledMask.height=result.height;scaledMask.getContext('2d').drawImage(mask,0,0,result.width,result.height);
+  if(!source||!sourceImage||!maskCanvas)return;
+  const pixels=maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height),d=pixels.data;
+  let minX=maskCanvas.width,minY=maskCanvas.height,maxX=-1,maxY=-1;
+  for(let y=0;y<maskCanvas.height;y++)for(let x=0;x<maskCanvas.width;x++)if(d[(y*maskCanvas.width+x)*4+3]>8){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
+  if(maxX<minX||maxY<minY){toast('Najskôr namaľuj oblasť, ktorú chceš vystrihnúť');return}
+  const sx=sourceImage.naturalWidth/maskCanvas.width,sy=sourceImage.naturalHeight/maskCanvas.height;
+  const left=Math.max(0,Math.floor(minX*sx)),top=Math.max(0,Math.floor(minY*sy));
+  const right=Math.min(sourceImage.naturalWidth,Math.ceil((maxX+1)*sx)),bottom=Math.min(sourceImage.naturalHeight,Math.ceil((maxY+1)*sy));
+  const result=document.createElement('canvas');result.width=right-left;result.height=bottom-top;
+  const rctx=result.getContext('2d');rctx.drawImage(sourceImage,left,top,result.width,result.height);
+  const scaledMask=document.createElement('canvas');scaledMask.width=result.width;scaledMask.height=result.height;
+  scaledMask.getContext('2d').drawImage(maskCanvas,minX,minY,maxX-minX+1,maxY-minY+1,0,0,result.width,result.height);
   rctx.globalCompositeOperation='destination-in';rctx.drawImage(scaledMask,0,0);rctx.globalCompositeOperation='source-over';
-  const url=result.toDataURL('image/png');const layer=make('image');layer.src=url;layer.text='Vystrihnutá časť';layer.w=source.w;layer.h=source.h;layer.x=source.x;layer.y=source.y;layer.opacity=100;
-  active().push(layer);render();select(layer.id);modal.hidden=true;source=null;sourceImage=null;toast('Vystrihnutá časť vložená ako samostatná vrstva');
+  const fx=minX/maskCanvas.width,fy=minY/maskCanvas.height,fw=(maxX-minX+1)/maskCanvas.width,fh=(maxY-minY+1)/maskCanvas.height;
+  const layer=make('image');layer.src=result.toDataURL('image/png');layer.text='Vystrihnutá časť';
+  layer.w=Math.max(1,source.w*fw);layer.h=Math.max(1,source.h*fh);
+  layer.x=source.x+source.w*fx;layer.y=source.y+source.h*fy;layer.opacity=100;
+  active().push(layer);render();select(layer.id);modal.hidden=true;source=null;sourceImage=null;maskCanvas=null;maskCtx=null;
+  toast('Presný výrez vložený ako samostatná priehľadná vrstva');
  };
 })();
 
