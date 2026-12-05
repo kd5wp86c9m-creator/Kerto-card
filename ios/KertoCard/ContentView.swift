@@ -4,6 +4,7 @@ import WebKit
 
 struct ContentView: View {
     @EnvironmentObject private var security: AppSecurity
+    @State private var showingNFCReader = false
 
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
@@ -26,6 +27,26 @@ struct ContentView: View {
                     .transition(.opacity)
                     .zIndex(10)
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            if !security.isLocked {
+                Button {
+                    showingNFCReader = true
+                } label: {
+                    Image(systemName: "wave.3.right")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.83, green: 0.68, blue: 0.22))
+                        .padding(12)
+                        .background(.black.opacity(0.82), in: Circle())
+                        .overlay(Circle().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
+                }
+                .accessibilityLabel("Otvoriť NFC čítačku")
+                .padding(.top, 8)
+                .padding(.trailing, 14)
+            }
+        }
+        .sheet(isPresented: $showingNFCReader) {
+            NFCReaderView()
         }
         .animation(.easeInOut(duration: 0.2), value: security.isLocked)
         .preferredColorScheme(.dark)
