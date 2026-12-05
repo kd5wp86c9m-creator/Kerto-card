@@ -1,9 +1,9 @@
 import SwiftUI
+import UIKit
 import WebKit
 
 struct ContentView: View {
     @EnvironmentObject private var security: AppSecurity
-    @State private var reloadID = UUID()
 
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
@@ -15,7 +15,7 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.035, green: 0.032, blue: 0.025).ignoresSafeArea()
             if let appURL {
-                StudioWebView(url: appURL, reloadID: reloadID)
+                StudioWebView(url: appURL)
                     .ignoresSafeArea(edges: .bottom)
             } else {
                 setupView
@@ -24,8 +24,10 @@ struct ContentView: View {
             if security.isLocked {
                 lockView
                     .transition(.opacity)
+                    .zIndex(10)
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: security.isLocked)
         .preferredColorScheme(.dark)
     }
 
@@ -35,7 +37,7 @@ struct ContentView: View {
                 .foregroundStyle(Color(red: 0.83, green: 0.68, blue: 0.22))
             Text("Natívny iOS základ je pripravený.")
                 .font(.headline).foregroundStyle(.white)
-            Text("Pred spustením nastav KERTO_WEB_APP_URL na HTTPS adresu existujúceho webového štúdia. Grafické štúdio zostáva zachované a bude sa zobrazovať priamo v natívnej aplikácii.")
+            Text("Pred spustením nastav KERTO_WEB_APP_URL na HTTPS adresu existujúceho webového štúdia. Grafické štúdio zostáva zachované a zobrazí sa priamo v natívnej aplikácii.")
                 .multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.7))
                 .padding(.horizontal, 28)
         }
@@ -46,7 +48,7 @@ struct ContentView: View {
         VStack(spacing: 18) {
             Text("KERŤO CARD").font(.title2.bold()).foregroundStyle(.white)
             Text("Aplikácia je zamknutá").foregroundStyle(.white.opacity(0.7))
-            Button("Odomknúť pomocou Face ID") {
+            Button("Odomknúť pomocou Face ID alebo kódu") {
                 Task { await security.authenticate() }
             }
             .buttonStyle(.borderedProminent)
@@ -56,20 +58,22 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black.opacity(0.96))
+        .background(.black.opacity(0.97))
     }
 }
 
 private struct StudioWebView: UIViewRepresentable {
     let url: URL
-    let reloadID: UUID
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
+        configuration.allowsInlineMediaPlayback = true
+
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 0.035, green: 0.032, blue: 0.025, alpha: 1)
+        webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
         webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
