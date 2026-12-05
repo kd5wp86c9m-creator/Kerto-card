@@ -16,8 +16,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kerto.card
+        CODE_SIGN_ENTITLEMENTS: KertoCard/KertoCard.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: KERTO CARD
         INFOPLIST_KEY_KERTO_WEB_APP_URL: "https://kd5wp86c9m-creator.github.io/Kerto-card/"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID protects access to your KERTO workspace."
+        INFOPLIST_KEY_NFCReaderUsageDescription: "KERTO CARD uses NFC to read compatible tags and cards."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
