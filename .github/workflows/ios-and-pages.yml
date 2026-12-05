@@ -1,0 +1,49 @@
+name: iOS build and web studio deployment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/native-ios-foundation"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-ios:
+    name: Build native iOS app
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml
+      - name: Build for iOS Simulator
+        run: xcodebuild -project KertoCard.xcodeproj -scheme KertoCard -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+
+  deploy-web-studio:
+    name: Publish existing web studio to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload existing studio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
