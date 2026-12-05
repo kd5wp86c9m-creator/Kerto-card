@@ -17,7 +17,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kerto.card
         INFOPLIST_KEY_CFBundleDisplayName: KERTO CARD
-        INFOPLIST_KEY_KERTO_WEB_APP_URL: ""
+        INFOPLIST_KEY_KERTO_WEB_APP_URL: "https://kd5wp86c9m-creator.github.io/Kerto-card/"
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID protects access to your KERTO workspace."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
