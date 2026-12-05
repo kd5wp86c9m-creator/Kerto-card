@@ -1,0 +1,21 @@
+# KERŤO CARD
+
+Existing web-based card graphic studio and the native iOS application foundation.
+
+## Web studio
+The existing root-level `index.html` remains the current graphic studio. Its editor, effects, asset library and PDF workflow are intentionally preserved.
+
+## Native iOS app
+The `ios/` folder contains a SwiftUI app shell. It hosts the existing studio inside WKWebView and adds a native authentication gate using Face ID / device passcode after five minutes in the background.
+
+### Build locally
+1. Install Xcode and XcodeGen.
+2. Run `xcodegen generate --spec ios/project.yml`.
+3. Set `INFOPLIST_KEY_KERTO_WEB_APP_URL` in `ios/project.yml` to the published HTTPS URL of this repository's web studio.
+4. Open `KertoCard.xcodeproj`, select an Apple Development team and build for a connected iPhone.
+
+### Automation
+The GitHub Actions workflow builds the iOS app on macOS for the iOS Simulator. After changes reach `main`, it also publishes the existing root web studio to GitHub Pages. GitHub Pages must be enabled with the GitHub Actions source in repository Settings.
+
+### Current limitations
+This is not yet an App Store-ready release. A successful simulator build, real-device testing, Apple signing, privacy review, and native integration tests for imports, exports and Zebra printer networking are still required. The current native shell deliberately does not replace the existing editor.
