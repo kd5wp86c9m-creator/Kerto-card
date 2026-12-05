@@ -1266,15 +1266,20 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  };
  const watchForReply=()=>{
   if(!messages)return;
-  const observer=new MutationObserver(()=>{
-   const bubbles=[...messages.querySelectorAll('.assistant-bubble')];
-   const latest=bubbles[bubbles.length-1];
-   if(!latest)return;
-   const text=latest.textContent.trim();
-   if(!text||text=== 'Ahoj! Som pomocník KERŤO. Napíš mi, čo chceš vytvoriť alebo upraviť. Môžeš pripojiť fotografiu, súbor alebo hlasovú poznámku.')return;
-   observer.disconnect();
-   answer.textContent=text;
-   speak(text);
+  const observer=new MutationObserver(records=>{
+   for(const record of records){
+    for(const node of record.addedNodes){
+     if(node.nodeType!==1)continue;
+     const bubble=node.matches?.('.assistant-bubble')?node:node.querySelector?.('.assistant-bubble');
+     if(!bubble)continue;
+     const text=bubble.textContent.trim();
+     if(!text)continue;
+     observer.disconnect();
+     answer.textContent=text;
+     speak(text);
+     return;
+    }
+   }
   });
   observer.observe(messages,{childList:true,subtree:true});
   setTimeout(()=>observer.disconnect(),15000);
