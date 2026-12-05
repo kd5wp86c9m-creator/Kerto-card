@@ -26,7 +26,7 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec ios/project.yml
       - name: Build for iOS Simulator
-        run: xcodebuild -project KertoCard.xcodeproj -scheme KertoCard -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project ios/KertoCard.xcodeproj -scheme KertoCard -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
 
   deploy-web-studio:
     name: Publish existing web studio to GitHub Pages
