@@ -487,6 +487,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
   <div class="kerto-modal-head"><div><h2>Presný výber fotografie</h2><p class="small">Namaľuj prstom oblasť, ktorú chceš ponechať. Biela plocha označuje výber.</p></div><button id="closeCutout" class="ghost">Zavrieť</button></div>
   <div class="field"><label for="cutoutBrush">Veľkosť štetca</label><input id="cutoutBrush" type="range" min="3" max="90" value="28"><span id="cutoutBrushVal" class="small">28 px</span></div>
   <div class="row cutout-tools"><button id="cutoutAdd" class="primary">Pridávať výber</button><button id="cutoutErase">Odobrať výber</button><button id="cutoutInvert">Invertovať výber</button></div>
+  <div class="field"><label for="cutoutFeather">Zmäkčenie okrajov</label><input id="cutoutFeather" type="range" min="0" max="20" value="0"><span id="cutoutFeatherVal" class="small">0 px</span></div>
   <div class="cutout-stage"><canvas id="cutoutCanvas"></canvas></div>
   <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť a vložiť na kartu</button></div>
  </div>
@@ -1477,6 +1478,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);paint(last,p);last=p});
  const stop=()=>{if(drawing&&maskCtx){undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));if(undoStack.length>30)undoStack.shift()}drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
  $('cutoutBrush').oninput=e=>$('cutoutBrushVal').textContent=e.target.value+' px';
+ $('cutoutFeather').oninput=e=>$('cutoutFeatherVal').textContent=e.target.value+' px';
  $('cutoutAdd').onclick=()=>{mode='add';$('cutoutAdd').classList.add('primary');$('cutoutErase').classList.remove('primary')};
  $('cutoutErase').onclick=()=>{mode='erase';$('cutoutErase').classList.add('primary');$('cutoutAdd').classList.remove('primary')};
  $('cutoutInvert').onclick=()=>{if(!maskCtx)return;const old=document.createElement('canvas');old.width=maskCanvas.width;old.height=maskCanvas.height;old.getContext('2d').drawImage(maskCanvas,0,0);maskCtx.globalCompositeOperation='source-over';maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,maskCanvas.width,maskCanvas.height);maskCtx.globalCompositeOperation='destination-out';maskCtx.drawImage(old,0,0);maskCtx.globalCompositeOperation='source-over';undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));preview()};
@@ -1494,7 +1496,8 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   const result=document.createElement('canvas');result.width=right-left;result.height=bottom-top;
   const rctx=result.getContext('2d');rctx.drawImage(sourceImage,left,top,result.width,result.height);
   const scaledMask=document.createElement('canvas');scaledMask.width=result.width;scaledMask.height=result.height;
-  scaledMask.getContext('2d').drawImage(maskCanvas,minX,minY,maxX-minX+1,maxY-minY+1,0,0,result.width,result.height);
+  const smctx=scaledMask.getContext('2d');smctx.drawImage(maskCanvas,minX,minY,maxX-minX+1,maxY-minY+1,0,0,result.width,result.height);
+  const feather=+$('cutoutFeather').value;if(feather>0){const soft=document.createElement('canvas');soft.width=result.width;soft.height=result.height;const sctx=soft.getContext('2d');sctx.filter='blur('+Math.max(0.5,feather*sx/Math.max(sx,sy))+'px)';sctx.drawImage(scaledMask,0,0);smctx.clearRect(0,0,result.width,result.height);smctx.drawImage(soft,0,0)}
   rctx.globalCompositeOperation='destination-in';rctx.drawImage(scaledMask,0,0);rctx.globalCompositeOperation='source-over';
   const fx=minX/maskCanvas.width,fy=minY/maskCanvas.height,fw=(maxX-minX+1)/maskCanvas.width,fh=(maxY-minY+1)/maskCanvas.height;
   const layer=make('image');layer.src=result.toDataURL('image/png');layer.text='Vystrihnutá časť';
