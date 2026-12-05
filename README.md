@@ -20,6 +20,10 @@ The GitHub Actions workflow builds the iOS app on macOS for the iOS Simulator. A
 ### Current limitations
 This is not yet an App Store-ready release. A successful simulator build, real-device testing, Apple signing, privacy review, and native integration tests for imports, exports and Zebra printer networking are still required. The current native shell deliberately does not replace the existing editor.
 
+## In-app camera, scanning and card templates
+
+The roadmap now includes an in-app camera, iPhone document/card scanning, Photos/Files import, compatible Wi-Fi network scanner support, and a physical-size card-template workspace with front/back sides, bleed and safe-area guides. Captured scans are inserted as editable layers on the active card artboard. Network scanning is model/protocol dependent; Zebra ZC300 is a card printer, not a document scanner. See [the camera, scanning and card-template workflow](docs/camera-scanning-card-template-workflow.md).
+
 ## Phone-to-phone sharing
 The roadmap includes a consent-based tap-like handoff between phones. Because iOS does not expose generic app-to-app NFC peer transfer, KERTO will use BLE proximity discovery with a dynamic QR / secure HTTPS handoff fallback, and optional NDEF tags only as launch triggers. See [the phone-to-phone design](docs/phone-to-phone-sharing.md).
 
