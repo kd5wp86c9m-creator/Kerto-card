@@ -552,7 +552,7 @@ function download(blob,name){let a=document.createElement('a');a.href=URL.create
 $('saveBtn').onclick=save;$('loadBtn').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;if(v.surface){Object.assign(surfaceState,v.surface);$('surfaceEffect').value=surfaceState.type;$('surfaceStrength').value=surfaceState.strength;$('surfaceAngle').value=surfaceState.angle;$('surfaceMotion').checked=surfaceState.motion;applySurface()}$('transparentMode').checked=!!v.transparent;if(v.gridSize)$('gridSize').value=v.gridSize;if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;updateGrid();select(null);toast('Projekt otvorený')}catch{toast('Súbor projektu sa nepodarilo načítať')}};r.readAsText(f);e.target.value=''};
 function exportPNG(exportSide=side){
- const W=1011,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
+ const W=1006,H=640;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
  async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
  return new Promise(resolve=>{async function run(){
   if(!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
@@ -560,7 +560,7 @@ function exportPNG(exportSide=side){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
-   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`)}
+   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) blur(${f.blur}px)`)}
    else if(o.type==='shape'){x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
    else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';o.text.split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
    x.restore();
