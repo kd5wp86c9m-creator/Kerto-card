@@ -486,6 +486,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
  <div class="kerto-modal-card">
   <div class="kerto-modal-head"><div><h2>Presný výber fotografie</h2><p class="small">Namaľuj prstom oblasť, ktorú chceš ponechať. Biela plocha označuje výber.</p></div><button id="closeCutout" class="ghost">Zavrieť</button></div>
   <div class="field"><label for="cutoutBrush">Veľkosť štetca</label><input id="cutoutBrush" type="range" min="3" max="90" value="28"><span id="cutoutBrushVal" class="small">28 px</span></div>
+  <div class="row cutout-tools"><button id="cutoutAdd" class="primary">Pridávať výber</button><button id="cutoutErase">Odobrať výber</button><button id="cutoutInvert">Invertovať výber</button></div>
   <div class="cutout-stage"><canvas id="cutoutCanvas"></canvas></div>
   <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť a vložiť na kartu</button></div>
  </div>
@@ -1450,12 +1451,12 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 // KERTO precision cut-out v2: separate alpha mask, cropped result, nondestructive source.
 (()=>{
  const modal=$('cutoutModal'),canvas=$('cutoutCanvas');if(!modal||!canvas)return;
- const ctx=canvas.getContext('2d');let source=null,sourceImage=null,drawing=false,last=null,maskCanvas=null,maskCtx=null;
+ const ctx=canvas.getContext('2d');let source=null,sourceImage=null,drawing=false,last=null,maskCanvas=null,maskCtx=null,mode='add',undoStack=[];
  function chosen(){const o=typeof current==='function'?current():null;return o&&o.type==='image'?o:null}
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
  function paint(a,b){
   const scale=canvas.width/canvas.getBoundingClientRect().width;
-  maskCtx.save();maskCtx.globalCompositeOperation='source-over';maskCtx.strokeStyle='#fff';
+  maskCtx.save();maskCtx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';maskCtx.strokeStyle='#fff';
   maskCtx.lineWidth=+$('cutoutBrush').value*scale;maskCtx.lineCap='round';maskCtx.lineJoin='round';
   maskCtx.beginPath();maskCtx.moveTo(a.x,a.y);maskCtx.lineTo(b.x,b.y);maskCtx.stroke();maskCtx.restore();preview();
  }
@@ -1468,15 +1469,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   source=o;sourceImage=new Image();sourceImage.onload=()=>{
    const scale=Math.min(1,1200/sourceImage.naturalWidth,900/sourceImage.naturalHeight);
    canvas.width=Math.max(1,Math.round(sourceImage.naturalWidth*scale));canvas.height=Math.max(1,Math.round(sourceImage.naturalHeight*scale));
-   maskCanvas=document.createElement('canvas');maskCanvas.width=canvas.width;maskCanvas.height=canvas.height;maskCtx=maskCanvas.getContext('2d');
+   maskCanvas=document.createElement('canvas');maskCanvas.width=canvas.width;maskCanvas.height=canvas.height;maskCtx=maskCanvas.getContext('2d');undoStack=[];mode='add';$('cutoutAdd').classList.add('primary');$('cutoutErase').classList.remove('primary');
    preview();modal.hidden=false;
   };sourceImage.onerror=()=>toast('Fotografiu sa nepodarilo načítať');sourceImage.src=o.src;
  };
  canvas.addEventListener('pointerdown',e=>{if(!sourceImage)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);paint(last,{x:last.x+.01,y:last.y+.01})});
  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);paint(last,p);last=p});
- const stop=()=>{drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ const stop=()=>{if(drawing&&maskCtx){undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));if(undoStack.length>30)undoStack.shift()}drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
  $('cutoutBrush').oninput=e=>$('cutoutBrushVal').textContent=e.target.value+' px';
- $('clearCutout').onclick=()=>{if(!sourceImage)return;maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);preview()};
+ $('cutoutAdd').onclick=()=>{mode='add';$('cutoutAdd').classList.add('primary');$('cutoutErase').classList.remove('primary')};
+ $('cutoutErase').onclick=()=>{mode='erase';$('cutoutErase').classList.add('primary');$('cutoutAdd').classList.remove('primary')};
+ $('cutoutInvert').onclick=()=>{if(!maskCtx)return;const old=document.createElement('canvas');old.width=maskCanvas.width;old.height=maskCanvas.height;old.getContext('2d').drawImage(maskCanvas,0,0);maskCtx.globalCompositeOperation='source-over';maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,maskCanvas.width,maskCanvas.height);maskCtx.globalCompositeOperation='destination-out';maskCtx.drawImage(old,0,0);maskCtx.globalCompositeOperation='source-over';undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));preview()};
+ $('clearCutout').onclick=()=>{if(!sourceImage)return;maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);undoStack=[];preview()};
  $('closeCutout').onclick=()=>{modal.hidden=true;source=null;sourceImage=null;maskCanvas=null;maskCtx=null};
  $('applyCutout').onclick=()=>{
   if(!source||!sourceImage||!maskCanvas)return;
