@@ -1,5 +1,9 @@
 # KERTO CARD — Camera Capture, Document Scanning & Card-Template Workspace
 
+## Primary device target
+
+The first physical-device camera and scanning validation target is **iPhone 18 Pro**. Use Apple's native camera and VisionKit document-scanning frameworks where supported by the app's deployment target. Do not assume undocumented camera or scanner capabilities: verify behavior on the actual iPhone 18 Pro and record the tested iOS version. Keep Photos and Files import as fallbacks.
+
 ## Product goal
 
 A user must be able to create and edit a card-sized design entirely inside KERTO CARD on iPhone. Capture and scanning are first-class ways to bring source artwork into the editor; they must not force the user to leave the app. The existing web studio remains available and must not be replaced.
