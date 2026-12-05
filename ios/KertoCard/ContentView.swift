@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var showingNFCReader = false
     @State private var captureMode: CaptureSheetMode?
     @State private var studioWebView: WKWebView?
+    @State private var showIntro = true
 
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
@@ -67,6 +68,13 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingNFCReader) {
             NFCReaderView()
+        }
+        .overlay {
+            if showIntro { KertoIntroView().transition(.opacity).zIndex(20) }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 2_800_000_000)
+            withAnimation(.easeInOut(duration: 0.8)) { showIntro = false }
         }
         .animation(.easeInOut(duration: 0.2), value: security.isLocked)
         .preferredColorScheme(.dark)
@@ -151,4 +159,26 @@ private struct StudioWebView: UIViewRepresentable {
         guard webView.url == nil else { return }
         webView.load(URLRequest(url: url, timeoutInterval: 30))
     }
+}
+
+private struct KertoIntroView: View {
+ @State private var glow = false
+ @State private var float = false
+ private let gold = Color(red: 0.91, green: 0.73, blue: 0.30)
+ var body: some View {
+  ZStack {
+   LinearGradient(colors:[Color(red:0.035,green:0.032,blue:0.025),.black,Color(red:0.12,green:0.085,blue:0.025)],startPoint:.topLeading,endPoint:.bottomTrailing).ignoresSafeArea()
+   Circle().fill(gold.opacity(glow ? 0.18 : 0.06)).frame(width:290,height:290).blur(radius:75).offset(y:float ? -18 : 18)
+   VStack(spacing:18) {
+    ZStack {
+     RoundedRectangle(cornerRadius:25).fill(LinearGradient(colors:[Color.white.opacity(0.18),gold.opacity(0.18),.black],startPoint:.topLeading,endPoint:.bottomTrailing)).frame(width:112,height:78).overlay(RoundedRectangle(cornerRadius:25).stroke(gold.opacity(0.85),lineWidth:1.4)).shadow(color:gold.opacity(glow ? 0.55 : 0.18),radius:glow ? 28 : 12).rotation3DEffect(.degrees(float ? -13 : 13),axis:(x:1,y:0.7,z:0))
+     Text("K").font(.system(size:48,weight:.black,design:.serif)).foregroundStyle(LinearGradient(colors:[.white,gold,Color(red:0.57,green:0.36,blue:0.08)],startPoint:.top,endPoint:.bottom)).shadow(color:gold.opacity(0.6),radius:10)
+    }
+    VStack(spacing:7) {
+     Text("KERTO CARD").font(.system(size:28,weight:.black,design:.rounded)).tracking(4).foregroundStyle(LinearGradient(colors:[.white,gold,Color(red:0.65,green:0.43,blue:0.12)],startPoint:.topLeading,endPoint:.bottomTrailing))
+     Text("Kerto by Roland").font(.system(size:13,weight:.medium,design:.rounded)).tracking(2.4).foregroundStyle(gold.opacity(0.88))
+    }
+   }.offset(y:float ? -5 : 5)
+  }.onAppear { withAnimation(.easeInOut(duration:1.5).repeatForever(autoreverses:true)) { glow=true; float=true } }.accessibilityElement(children:.combine).accessibilityLabel("KERTO CARD. Kerto by Roland")
+ }
 }
