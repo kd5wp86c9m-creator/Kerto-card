@@ -237,7 +237,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
  </div>
  <div class="actions"><button class="ghost" id="headerHome" style="display:none">← Domov</button>
   <button class="ghost" id="saveBtn">Exportovať JSON</button><button class="ghost" id="saveToProjects">Uložiť do projektov</button><button class="ghost" id="loadBtn">Otvoriť projekt</button>
-  <button id="pngBtn" class="primary">Export PNG</button><button id="pdfBtn">Tlač / PDF</button>
+  <button id="pngBtn" class="primary">Export PNG</button><button id="bothPngBtn">Exportovať prednú + zadnú stranu</button><button id="pdfBtn">Tlač / PDF</button>
  </div>
 </header>
 
@@ -527,12 +527,12 @@ function save(){let obj={version:3,data,bg,bgImgs,seq,transparent:$('transparent
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('saveBtn').onclick=save;$('loadBtn').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;if(v.surface){Object.assign(surfaceState,v.surface);$('surfaceEffect').value=surfaceState.type;$('surfaceStrength').value=surfaceState.strength;$('surfaceAngle').value=surfaceState.angle;$('surfaceMotion').checked=surfaceState.motion;applySurface()}$('transparentMode').checked=!!v.transparent;if(v.gridSize)$('gridSize').value=v.gridSize;if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;updateGrid();select(null);toast('Projekt otvorený')}catch{toast('Súbor projektu sa nepodarilo načítať')}};r.readAsText(f);e.target.value=''};
-function exportPNG(){
+function exportPNG(exportSide=side){
  const W=1012,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
  async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
  async function run(){
-  if(!$('transparentMode').checked){x.fillStyle=bg[side];x.fillRect(0,0,W,H);if(bgImgs[side])await drawImage(bgImgs[side],0,0,W,H)}
-  for(const o of active()){
+  if(!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
+  for(const o of data[exportSide]){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
@@ -560,11 +560,13 @@ function exportPNG(){
    if(surfaceState.type==='glitter'){x.globalAlpha*=.6;for(let i=0;i<180;i++){x.fillStyle='#ffffff';x.fillRect((i*97)%W,(i*193)%H,2,2)}}
    x.restore();
   }
-  c.toBlob(b=>{download(b,`kerto-karta-${side}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1012 × 638 px')},'image/png');
+  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1012 × 638 px');resolve(true)},'image/png');
  }
- run();
+ run();});
 }
-$('pngBtn').onclick=exportPNG;$('pdfBtn').onclick=()=>window.print();
+$('pngBtn').onclick=()=>exportPNG(side);
+$('bothPngBtn').onclick=async()=>{const original=side;toast('Pripravujem prednú a zadnú stranu…');await exportPNG('front');await new Promise(r=>setTimeout(r,350));await exportPNG('back');switchSide(original);toast('Obe strany karty exportované')};
+$('pdfBtn').onclick=()=>window.print();
 add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
 add('text','ČLENSKÁ KARTA  •  2026');let second=active()[1];second.x=8;second.y=72;second.w=72;second.h=12;second.size=15;second.color='#c9e9e7';
 add('shape');let shape=active()[2];shape.x=82;shape.y=15;shape.w=10;shape.h=22;shape.color='#72d8c5';
