@@ -584,7 +584,7 @@ function exportPNG(exportSide=side){
    if(surfaceState.type==='glitter'){x.globalAlpha*=.6;for(let i=0;i<180;i++){x.fillStyle='#ffffff';x.fillRect((i*97)%W,(i*193)%H,2,2)}}
    x.restore();
   }
-  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1011 × 638 px');resolve(true)},'image/png');
+  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1006 × 640 px');resolve(true)},'image/png');
  }
  run();});
 }
