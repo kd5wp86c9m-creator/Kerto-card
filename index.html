@@ -116,6 +116,8 @@ h2,h3,.field label,.small,.hint{color:#c7b17e!important}
 @keyframes kertoMetalSweep{0%,100%{--kerto-shine-x:-35%}50%{--kerto-shine-x:35%}}
 @media(prefers-reduced-motion:reduce){#card,#card:after{animation:none!important;transition:none!important}}
 
+
+.kerto-modal{position:fixed;inset:0;z-index:9999;background:#050505ed;display:grid;place-items:center;padding:16px}.kerto-modal[hidden]{display:none}.kerto-modal-card{width:min(920px,100%);max-height:94vh;overflow:auto;background:#11100d;border:1px solid #b98b2c;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000}.kerto-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.kerto-modal-head h2{margin:0 0 6px;color:#e5bd58}.cutout-stage{background:repeating-conic-gradient(#222 0 25%,#111 0 50%) 50%/22px 22px;border:1px solid #80621e;border-radius:12px;min-height:220px;max-height:62vh;overflow:auto;display:grid;place-items:center;padding:10px;margin:12px 0}.cutout-stage canvas{display:block;max-width:100%;max-height:58vh;touch-action:none;object-fit:contain}.kerto-modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 
 <style>
@@ -450,6 +452,12 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
    <button id="resetPhoto" class="ghost">Obnoviť filtre fotografie</button>
   </div>
   <div class="toolbox">
+   <h3 style="margin-top:0">Presný výber a vystrihnutie</h3>
+   <p class="panel-explain">Vyber fotografiu na karte, otvor výber a prstom namaľuj oblasť, ktorú chceš oddeliť. Vznikne nová samostatná vrstva s priehľadným pozadím.</p>
+   <button id="openCutout" class="primary">Vybrať časť fotografie</button>
+   <p class="small">Po vložení môžeš vystrihnutú časť presúvať, meniť jej veľkosť, otáčať a nastavovať priehľadnosť.</p>
+  </div>
+  <div class="toolbox">
    <h3 style="margin-top:0">KERŤO AI pomocník</h3><p class="panel-explain">Napíš jednoduchý pokyn a lokálny pomocník vykoná podporované základné úpravy. Pokročilé GPT funkcie sa doplnia po pripojení AI služby.</p>
    <p class="small">Napíš, čo chceš upraviť. Pomocník vysvetlí postup a pri podporovaných pokynoch upraví vybranú fotografiu.</p>
    <div class="field"><label for="aiPrompt">Tvoja požiadavka</label><textarea id="aiPrompt" rows="3" placeholder="Napr. zosvetli fotku o 10 %, pridaj jemný kontrast…"></textarea></div>
@@ -472,6 +480,14 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
 </main>
 </div><!-- /studioScreen -->
 <div id="toast"></div>
+<div id="cutoutModal" class="kerto-modal" hidden>
+ <div class="kerto-modal-card">
+  <div class="kerto-modal-head"><div><h2>Presný výber fotografie</h2><p class="small">Namaľuj prstom oblasť, ktorú chceš ponechať. Biela plocha označuje výber.</p></div><button id="closeCutout" class="ghost">Zavrieť</button></div>
+  <div class="field"><label for="cutoutBrush">Veľkosť štetca</label><input id="cutoutBrush" type="range" min="3" max="90" value="28"><span id="cutoutBrushVal" class="small">28 px</span></div>
+  <div class="cutout-stage"><canvas id="cutoutCanvas"></canvas></div>
+  <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť a vložiť na kartu</button></div>
+ </div>
+</div>
 <input type="file" id="projectFile" accept=".json,application/json" hidden>
 <script>
 const $=id=>document.getElementById(id);
@@ -1426,6 +1442,41 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  card.addEventListener('pointermove',move,{passive:true});
  card.addEventListener('pointerleave',reset,{passive:true});
  card.addEventListener('pointerup',()=>{if(matchMedia('(pointer:coarse)').matches)reset()},{passive:true});
+})();
+
+
+// KERTO precision cut-out v1: freehand alpha mask, source image remains untouched.
+(()=>{
+ const modal=$('cutoutModal'),canvas=$('cutoutCanvas');if(!modal||!canvas)return;
+ const ctx=canvas.getContext('2d');let source=null,sourceImage=null,drawing=false,last=null;
+ function chosen(){const o=typeof current==='function'?current():null;return o&&o.type==='image'?o:null}
+ function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+ function stroke(a,b){ctx.save();ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#fff';ctx.lineWidth=+$('cutoutBrush').value*(canvas.width/canvas.getBoundingClientRect().width);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore()}
+ $('openCutout').onclick=()=>{
+  const o=chosen();if(!o||!o.src){toast('Najskôr vyber fotografiu na karte');return}
+  source=o;sourceImage=new Image();sourceImage.onload=()=>{
+   const scale=Math.min(1,1200/sourceImage.naturalWidth,900/sourceImage.naturalHeight);
+   canvas.width=Math.max(1,Math.round(sourceImage.naturalWidth*scale));canvas.height=Math.max(1,Math.round(sourceImage.naturalHeight*scale));
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);
+   modal.hidden=false;
+  };sourceImage.onerror=()=>toast('Fotografiu sa nepodarilo načítať');sourceImage.src=o.src;
+ };
+ canvas.addEventListener('pointerdown',e=>{if(!sourceImage)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);stroke(last,{x:last.x+.01,y:last.y+.01})});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);stroke(last,p);last=p});
+ const stop=()=>{drawing=false;last=null};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ $('cutoutBrush').oninput=e=>$('cutoutBrushVal').textContent=e.target.value+' px';
+ $('clearCutout').onclick=()=>{if(!sourceImage)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height)};
+ $('closeCutout').onclick=()=>{modal.hidden=true;source=null;sourceImage=null};
+ $('applyCutout').onclick=()=>{
+  if(!source||!sourceImage)return;
+  const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;mask.getContext('2d').drawImage(canvas,0,0);
+  const result=document.createElement('canvas');result.width=sourceImage.naturalWidth;result.height=sourceImage.naturalHeight;
+  const rctx=result.getContext('2d');rctx.drawImage(sourceImage,0,0);
+  const scaledMask=document.createElement('canvas');scaledMask.width=result.width;scaledMask.height=result.height;scaledMask.getContext('2d').drawImage(mask,0,0,result.width,result.height);
+  rctx.globalCompositeOperation='destination-in';rctx.drawImage(scaledMask,0,0);rctx.globalCompositeOperation='source-over';
+  const url=result.toDataURL('image/png');const layer=make('image');layer.src=url;layer.text='Vystrihnutá časť';layer.w=source.w;layer.h=source.h;layer.x=source.x;layer.y=source.y;layer.opacity=100;
+  active().push(layer);render();select(layer.id);modal.hidden=true;source=null;sourceImage=null;toast('Vystrihnutá časť vložená ako samostatná vrstva');
+ };
 })();
 
 </script>
