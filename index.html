@@ -860,10 +860,12 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
  }
  window.kertoShowScreen=showScreen;
  document.addEventListener('DOMContentLoaded',()=>{
-  showScreen(location.hash&&screens.includes(location.hash.slice(1))?location.hash.slice(1):'homeScreen',false);
+  const initialScreen=location.hash&&screens.includes(location.hash.slice(1))?location.hash.slice(1):'homeScreen';
+  history.replaceState({kertoScreen:initialScreen},'', '#'+initialScreen);
+  showScreen(initialScreen,false);
   document.getElementById('headerHome')?.addEventListener('click',()=>showScreen('homeScreen'));
-  document.getElementById('navBack')?.addEventListener('click',()=>{if(historyIndex>0){historyIndex--;restoring=true;showScreen(historyStack[historyIndex],false);restoring=false}});
-  document.getElementById('navForward')?.addEventListener('click',()=>{if(historyIndex<historyStack.length-1){historyIndex++;restoring=true;showScreen(historyStack[historyIndex],false);restoring=false}});
+  document.getElementById('navBack')?.addEventListener('click',()=>{if(historyIndex>0)history.back()});
+  document.getElementById('navForward')?.addEventListener('click',()=>{if(historyIndex<historyStack.length-1)history.forward()});
   window.addEventListener('popstate',()=>{const id=history.state?.kertoScreen;if(id&&screens.includes(id)){const idx=historyStack.lastIndexOf(id);if(idx>=0)historyIndex=idx;else{historyStack.push(id);historyIndex=historyStack.length-1}restoring=true;showScreen(id,false);restoring=false}});
   window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='['){e.preventDefault();document.getElementById('navBack')?.click()}if((e.metaKey||e.ctrlKey)&&e.key===']'){e.preventDefault();document.getElementById('navForward')?.click()}});
 
@@ -1385,6 +1387,8 @@ window.kertoDriveRefresh=refresh;refresh();
   select.value=code;localStorage.setItem('kertoLanguage',code);
   Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el){const b=el.querySelector('b');if(id==='homeCreate'||id==='homeAI')el.textContent=(id==='homeCreate'?'＋ ':'✦ ')+d[key];else if(b)b.textContent=d[key]}});
   const title=document.querySelector('#homeScreen .hero h1');if(title)title.innerHTML=d.welcome.replace('KERTO CARD','<span>KERTO CARD</span>');
+  const studioTitle=document.querySelector('#studioScreen .subpage-head h1');if(studioTitle)studioTitle.innerHTML=d.studio+' <span>KERTO</span>';
+  const aiTitle=document.querySelector('#aiScreen .subpage-head h1');if(aiTitle)aiTitle.innerHTML=d.ai+' <span>KERTO</span>';
   const h2=document.querySelector('#homeScreen .home-section-head h2');if(h2&&code!=='sk')h2.textContent=d.what;
   const tiles=[...document.querySelectorAll('.home-tile b')];['club','loyalty','vip','custom'].forEach((k,i)=>{if(tiles[i])tiles[i].textContent=d[k]});
   const aiName=document.getElementById('aiAssistantName');if(aiName)aiName.textContent=d.assistant;
