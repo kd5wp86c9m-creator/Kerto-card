@@ -230,6 +230,20 @@ button:hover,.filebtn:hover{border-color:#e0bd50!important}
 input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
 .badge,.local-tag{border-color:#70551b}
 </style>
+
+<style>
+.drive-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;max-width:1500px;margin:14px auto;padding:0 14px}
+.drive-sidebar,.drive-main{min-width:0}.drive-sidebar h2,.drive-main h2{color:#e4c66e}.drive-sidebar button{width:100%;margin-top:8px}
+.drive-stat{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #51401e;border-radius:9px;margin:8px 0;background:#15120c}.drive-stat b{font-size:18px;color:#f3d879}.drive-stat small{color:#b9ad91}
+.drive-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.drive-toolbar h2{margin:0 0 5px}.drive-toolbar .upload-label{cursor:pointer}.drive-toolbar input{display:none}
+.drive-drop{display:grid;place-items:center;gap:8px;text-align:center;padding:34px 14px;border:1px dashed #98762b;border-radius:14px;margin:16px 0;background:#15120c;color:#c9b67d}.drive-drop>div{font-size:34px}.drive-drop span{font-size:11px}
+.drive-files{display:grid;gap:8px}.drive-file{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #493918;border-radius:10px;background:#12100c;min-width:0}.drive-file-icon{font-size:23px;color:#e0bd50}.drive-file-info{flex:1;min-width:0}.drive-file-info b{display:block;overflow-wrap:anywhere;color:#f4e7c3}.drive-file-info small{color:#a99a74}.drive-file-actions{display:flex;gap:5px;flex-wrap:wrap}.drive-file-actions button{font-size:11px;padding:7px 9px;min-height:34px}.drive-drop.drag{background:#30250f;border-color:#f0d16d}
+@media(max-width:780px){.drive-layout{grid-template-columns:1fr}.drive-file{align-items:flex-start;flex-wrap:wrap}.drive-file-info{min-width:65%}.drive-file-actions{width:100%}}
+</style>
+
+<style>
+.pdf-page-actions button{cursor:pointer}.pdf-page{width:min(100%,900px)}.pdf-tools button{width:100%;margin:5px 0}
+</style>
 </head>
 <body>
 <header>
@@ -286,6 +300,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
   <article class="doc-type-card"><div class="doc-mock idcard"><span class="doc-watermark">VZOR • NEPLATNÉ</span><b>OBČIANSKY PREUKAZ</b><small>SLOVENSKÁ REPUBLIKA · ILUSTRAČNÝ VZOR</small><div class="doc-lines"></div></div><h3>ID karta</h3><p>Neoficiálna ilustračná karta s označením vzor, bez štátneho dizajnu a bezpečnostných prvkov.</p></article>
   <article class="doc-type-card"><div class="doc-mock driving"><span class="doc-watermark">VZOR • NEPLATNÉ</span><b>VODIČSKÝ PREUKAZ</b><small>DRIVER'S LICENSE · ILUSTRAČNÝ VZOR</small><div class="doc-lines"></div></div><h3>Driver's License</h3><p>Ilustračný preukaz na ukážku rozloženia údajov, nie napodobenina skutočného dokladu.</p></article>
  </div>
+<button class="feature-card" id="homeDrive"><span class="feature-symbol">☁</span><div><b>KERTO Drive – moje súbory</b><small>Ukladaj PDF, obrázky a dokumenty do súkromného cloudového úložiska.</small></div><span>→</span></button>
  <div class="pdf-launch"><div><div class="eyebrow">PROFESIONÁLNE DOKUMENTY</div><h2>PDF štúdio</h2><p>Otváraj PDF a obrázky, pripravuj poznámky, upravuj veľkosť výstupu a ukladaj dokumenty.</p></div><button class="primary big" id="homePDF">Otvoriť PDF štúdio →</button></div>
 <div class="pdf-launch security-launch"><div><div class="eyebrow">SÚKROMIE A PRÍSTUP</div><h2>Bezpečnostné centrum</h2><p>Nastav miestny PIN, automatické uzamknutie a priprav si cestu k Face ID cez bezpečné passkeys.</p></div><button class="primary big" id="homeSecurity">Nastaviť zabezpečenie →</button></div>
  <div class="pdf-launch asset-launch"><div><div class="eyebrow">KNIŽNICA GRAFICKÝCH PRVKOV</div><h2>Moje PNG vzory a holografy</h2><p>Ukladaj vlastné priehľadné PNG, dekoratívne holografické pásy, lišty, okraje, pozadia a šablóny súkromných klubových kariet.</p></div><button class="primary big" id="homeAssets">Otvoriť knižnicu →</button></div>
@@ -378,6 +393,35 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
   </div>
  </div>
  <p class="chat-note">Poznámka: tento bezplatný modul umožňuje náhľad PDF, prácu s obrázkami, poznámku a tlačový export do PDF. Pri existujúcom PDF zatiaľ nevie bezpečne prepísať pôvodný text priamo v jeho vnútri; na to bude potrebný ďalší PDF engine. Úpravy úradných dokladov sú obmedzené na legitímne anotácie a nepozmeňujúce úkony.</p>
+</section>
+
+
+<section id="driveScreen" class="app-screen">
+ <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">SÚKROMNÉ CLOUD ÚLOŽISKO</div><h1>KERTO <span>Drive</span></h1></div><span class="local-tag">Frankfurt · súkromné súbory</span></div>
+ <div class="drive-layout">
+  <aside class="panel drive-sidebar">
+   <h2>Účet KERTO</h2>
+   <div id="driveAuthState" class="security-status">Nie si prihlásený</div>
+   <div id="driveAuthForm">
+    <div class="field"><label for="driveEmail">E-mail</label><input id="driveEmail" type="email" autocomplete="email" placeholder="tvoj@email.sk"></div>
+    <div class="field"><label for="drivePassword">Heslo</label><input id="drivePassword" type="password" autocomplete="current-password" placeholder="Min. 8 znakov"></div>
+    <button class="primary" id="driveSignIn">Prihlásiť sa</button>
+    <button id="driveSignUp">Vytvoriť účet</button>
+   </div>
+   <button id="driveSignOut" hidden>Odhlásiť sa</button>
+   <div class="divider"></div>
+   <h2>Moje úložisko</h2>
+   <div class="drive-stat"><b id="driveFileCount">0</b><small>Súbory</small></div>
+   <div class="drive-stat"><b>50 MB</b><small>Max. veľkosť jedného súboru</small></div>
+   <p class="small">Súbory sú súkromné. Po prihlásení vidíš iba svoje vlastné dokumenty. Prihlásenie je potrebné na cloudové ukladanie.</p>
+  </aside>
+  <div class="panel drive-main">
+   <div class="drive-toolbar"><div><h2>Moje súbory</h2><p class="small" id="driveStatus">Prihlás sa a môžeš nahrať súbory.</p></div><label class="primary upload-label" for="driveUpload">＋ Nahrať súbory</label><input id="driveUpload" type="file" multiple accept=".pdf,image/*,.txt,.zip,.doc,.docx,.xls,.xlsx"></div>
+   <div class="drive-drop" id="driveDrop"><div>▤</div><b>Osobné úložisko KERTO</b><span>Pretiahni sem súbory alebo použi tlačidlo Nahrať súbory.</span></div>
+   <div id="driveFiles" class="drive-files"><div class="asset-empty">Zatiaľ tu nie sú žiadne súbory.</div></div>
+  </div>
+ </div>
+ <p class="chat-note">Úložisko je súkromné a používa prihlásenie KERTO. Nikdy sem nevkladaj heslá, platobné údaje ani cudzie citlivé dokumenty, ktoré nemáš oprávnenie uchovávať.</p>
 </section>
 
 <section id="projectsScreen" class="app-screen">
@@ -783,7 +827,7 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 </style>
 <script>
 (function(){
- const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen'];
+ const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen'];
  function showScreen(id){
   screens.forEach(x=>{const el=document.getElementById(x);if(el)el.classList.toggle('active',x===id)});
   const home=id==='homeScreen';
@@ -803,6 +847,7 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
   document.getElementById('homeMembers')?.addEventListener('click',()=>{showScreen('membersScreen');window.kertoRefreshMembers?.()});
   document.getElementById('homeProjects')?.addEventListener('click',()=>showScreen('projectsScreen'));
   document.getElementById('homePDF')?.addEventListener('click',()=>showScreen('pdfScreen'));
+  document.getElementById('homeDrive')?.addEventListener('click',()=>{showScreen('driveScreen');window.kertoDriveRefresh?.()});
   document.getElementById('homeAssets')?.addEventListener('click',()=>showScreen('assetsScreen'));
   document.getElementById('homeSecurity')?.addEventListener('click',()=>showScreen('securityScreen'));
   document.getElementById('projectsCreate')?.addEventListener('click',()=>showScreen('studioScreen'));
@@ -1173,7 +1218,124 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
    ? '<section class="sheet"><p>Vstupný PDF: '+esc(f.name)+'<br>Pre zachovanie pôvodných strán použi „Stiahnuť pôvodný súbor“. PDF stránky nie sú automaticky zlúčené.</p></section>'
    : '<section class="sheet"><img src="'+f.url+'" alt="'+esc(f.name)+'">'+(note?'<div class="note">'+esc(note)+'</div>':'')+'</section>').join('');
   w.document.open();
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>KERTO PDF export</title><style>'+css+'</style></head><body>'+pages+'</body></html>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>KERTO PDF export</title><style>'+css+'</style></head><body>'+pages+'
+<script>
+// KERTO PDF Workbench: page-level assembly and non-destructive annotations.
+(()=> {
+ const $=id=>document.getElementById(id); const input=$('pdfInput'),host=$('pdfPreview');
+ if(!input||!host)return;
+ let sources=[],pages=[],busy=false;
+ const loadLib=()=>new Promise((resolve,reject)=>{
+  if(window.PDFLib)return resolve(window.PDFLib);
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';sc.onload=()=>resolve(window.PDFLib);sc.onerror=()=>reject(new Error('PDF engine sa nepodarilo načítať'));document.head.append(sc);
+ });
+ const status=t=>$('pdfStatus').textContent=t;
+ const safeName=s=>String(s||'KERTO-document').replace(/[\\/:*?"<>|]+/g,'_');
+ const render=()=>{
+  host.innerHTML='';
+  if(!pages.length){host.innerHTML='<div class="pdf-empty"><div>▤</div><h2>Pracovná plocha dokumentov</h2><p>Otvor jeden alebo viac PDF súborov. Strany môžeš presúvať, otáčať, mazať a doplniť vlastnou poznámkou.</p></div>';return}
+  pages.forEach((p,i)=>{
+   const row=document.createElement('div');row.className='pdf-page';row.style.display='flex';row.style.alignItems='center';row.style.gap='12px';
+   const icon=document.createElement('div');icon.style.cssText='font-size:32px;color:#b58c2f';icon.textContent='▤';
+   const meta=document.createElement('div');meta.style.flex='1';const b=document.createElement('b');b.textContent='Strana '+(i+1);const small=document.createElement('div');small.className='pdf-page-label';small.textContent=p.name+' · '+(p.rotation||0)+'°';meta.append(b,small);
+   const acts=document.createElement('div');acts.className='pdf-page-actions';
+   const up=document.createElement('button');up.textContent='↑';up.disabled=i===0;up.onclick=()=>{[pages[i-1],pages[i]]=[pages[i],pages[i-1]];render()};
+   const down=document.createElement('button');down.textContent='↓';down.disabled=i===pages.length-1;down.onclick=()=>{[pages[i+1],pages[i]]=[pages[i],pages[i+1]];render()};
+   const rot=document.createElement('button');rot.textContent='↻ 90°';rot.onclick=()=>{p.rotation=(p.rotation+90)%360;render()};
+   const del=document.createElement('button');del.textContent='Odstrániť';del.onclick=()=>{pages.splice(i,1);render();status(pages.length+' strán v pracovnom priestore')};
+   acts.append(up,down,rot,del);row.append(icon,meta,acts);host.append(row);
+  });
+ };
+ input.addEventListener('change',async e=>{
+  const picked=[...e.target.files].filter(f=>f.type==='application/pdf');
+  if(!picked.length){status('Vyber PDF súbor.');return}
+  busy=true;status('Načítavam PDF…');
+  try{
+   const lib=await loadLib();
+   for(const file of picked){const bytes=await file.arrayBuffer();const doc=await lib.PDFDocument.load(bytes,{ignoreEncryption:false});const src={name:file.name,bytes};sources.push(src);for(let i=0;i<doc.getPageCount();i++)pages.push({source:src,index:i,name:file.name,rotation:0})}
+   $('pdfFileName').textContent=picked.map(f=>f.name).join(', ');status(pages.length+' strán načítaných');render();
+  }catch(err){status(err.message||'PDF sa nepodarilo načítať');alert('PDF sa nepodarilo načítať. Súbor môže byť poškodený alebo chránený heslom.')}
+  finally{busy=false;input.value=''}
+ });
+ $('pdfScale').addEventListener('input',e=>$('pdfScaleValue').textContent=e.target.value+' %');
+ $('pdfClear').onclick=()=>{sources=[];pages=[];$('pdfFileName').textContent='Žiadny dokument nie je otvorený';$('pdfNote').value='';status('Vyber PDF súbory');render()};
+ $('pdfDownloadOriginal').onclick=()=>{if(!sources.length){alert('Najprv otvor PDF.');return}const src=sources[0],url=URL.createObjectURL(new Blob([src.bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=src.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ $('pdfPrint').onclick=async()=>{
+  if(busy)return;if(!pages.length){alert('Najprv otvor aspoň jeden PDF.');return}
+  busy=true;status('Pripravujem nový PDF dokument…');
+  try{
+   const lib=await loadLib(),out=await lib.PDFDocument.create();
+   const cache=new Map();
+   for(const p of pages){
+    let src=cache.get(p.source);if(!src){src=await lib.PDFDocument.load(p.source.bytes);cache.set(p.source,src)}
+    const [copied]=await out.copyPages(src,[p.index]);if(p.rotation)copied.setRotation(lib.degrees((copied.getRotation().angle+p.rotation)%360));out.addPage(copied);
+   }
+   const note=$('pdfNote').value.trim();
+   if(note){const font=await out.embedFont(lib.StandardFonts.Helvetica);out.getPages().forEach(page=>{const {width}=page.getSize();page.drawText(note.slice(0,500),{x:28,y:18,size:9,font,color:lib.rgb(.28,.28,.28),maxWidth:width-56})})}
+   const bytes=await out.save(),blob=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=safeName($('pdfFileName').textContent.replace(/,.*$/,''))+'-KERTO.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   status('Hotovo · '+pages.length+' strán exportovaných');
+  }catch(err){console.error(err);status('Export sa nepodaril');alert('Export PDF zlyhal: '+(err.message||err))}
+  finally{busy=false}
+ };
+ render();
+})();
+</script>
+
+
+<script type="module">
+// KERTO Drive — Supabase Auth + private per-user Storage.
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://whihtiomocbeorpygkpm.supabase.co','sb_publishable_U_J9fCtEGH97_9AVUAJTUA_uctCBVOt');
+const $=id=>document.getElementById(id);
+const bucket='kerto-drive';let currentUser=null;
+const say=t=>$('driveStatus').textContent=t;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n<1024? n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+async function refresh(){
+ const {data:{user}}=await supabase.auth.getUser();currentUser=user||null;
+ $('driveAuthState').textContent=user?'Prihlásený účet: '+user.email:'Nie si prihlásený';
+ $('driveAuthForm').hidden=!!user;$('driveSignOut').hidden=!user;
+ if(!user){$('driveFiles').innerHTML='<div class="asset-empty">Prihlás sa, aby sa zobrazili tvoje súbory.</div>';$('driveFileCount').textContent='0';return}
+ say('Načítavam tvoje súbory…');
+ const {data,error}=await supabase.from('kerto_drive_files').select('*').order('updated_at',{ascending:false});
+ if(error){say('Chyba: '+error.message);return}
+ $('driveFileCount').textContent=data.length;$('driveFiles').innerHTML='';
+ if(!data.length){$('driveFiles').innerHTML='<div class="asset-empty">Tvoje úložisko je zatiaľ prázdne. Nahraj prvý súbor.</div>';say('Úložisko je pripravené.');return}
+ for(const f of data){
+  const row=document.createElement('div');row.className='drive-file';
+  const icon=document.createElement('div');icon.className='drive-file-icon';icon.textContent=f.mime_type==='application/pdf'?'▤':f.mime_type.startsWith('image/')?'▧':'▣';
+  const info=document.createElement('div');info.className='drive-file-info';const name=document.createElement('b');name.textContent=f.name;const meta=document.createElement('small');meta.textContent=fmt(f.size_bytes)+' · '+new Date(f.updated_at).toLocaleString('sk-SK');info.append(name,meta);
+  const actions=document.createElement('div');actions.className='drive-file-actions';
+  const dl=document.createElement('button');dl.textContent='Stiahnuť';dl.onclick=async()=>{const {data,error}=await supabase.storage.from(bucket).createSignedUrl(f.storage_path,60);if(error){say(error.message);return}const a=document.createElement('a');a.href=data.signedUrl;a.download=f.name;a.click()};
+  const del=document.createElement('button');del.textContent='Vymazať';del.onclick=async()=>{if(!confirm('Vymazať súbor '+f.name+'?'))return;const rm=await supabase.storage.from(bucket).remove([f.storage_path]);if(rm.error){say(rm.error.message);return}const db=await supabase.from('kerto_drive_files').delete().eq('id',f.id);if(db.error){say(db.error.message);return}await refresh()};
+  actions.append(dl,del);row.append(icon,info,actions);$('driveFiles').append(row);
+ }
+ say(data.length+' súborov v súkromnom úložisku.');
+}
+$('driveSignIn').onclick=async()=>{const email=$('driveEmail').value.trim(),password=$('drivePassword').value;if(!email||!password){say('Vyplň e-mail a heslo.');return}const {error}=await supabase.auth.signInWithPassword({email,password});if(error){say(error.message);return}await refresh()};
+$('driveSignUp').onclick=async()=>{const email=$('driveEmail').value.trim(),password=$('drivePassword').value;if(!email||password.length<8){say('Zadaj e-mail a heslo s aspoň 8 znakmi.');return}const {error}=await supabase.auth.signUp({email,password});say(error?'Registrácia: '+error.message:'Skontroluj e-mail a potvrď registráciu. Potom sa prihlás.')};
+$('driveSignOut').onclick=async()=>{await supabase.auth.signOut();await refresh()};
+async function upload(files){
+ if(!currentUser){say('Najprv sa prihlás.');return}
+ for(const file of files){
+  if(file.size>50*1024*1024){say(file.name+' presahuje limit 50 MB.');continue}
+  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^\p{L}\p{N}._-]+/gu,'_');
+  say('Nahrávam '+file.name+'…');
+  const up=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+  if(up.error){say('Nahrávanie zlyhalo: '+up.error.message);continue}
+  const db=await supabase.from('kerto_drive_files').insert({user_id:currentUser.id,name:file.name,folder:'/',storage_path:path,mime_type:file.type||'application/octet-stream',size_bytes:file.size});
+  if(db.error){await supabase.storage.from(bucket).remove([path]);say('Chyba evidencie súboru: '+db.error.message);continue}
+ }
+ $('driveUpload').value='';await refresh();
+}
+$('driveUpload').addEventListener('change',e=>upload([...e.target.files]));
+const drop=$('driveDrop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');upload([...e.dataTransfer.files])});
+supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+window.kertoDriveRefresh=refresh;refresh();
+</script>
+
+</body></html>');
   w.document.close();
   w.onload=()=>w.print();
  };
