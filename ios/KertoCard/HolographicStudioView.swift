@@ -1,0 +1,399 @@
+import SwiftUI
+
+private enum HoloPalette {
+    static let gold = Color(red: 0.88, green: 0.72, blue: 0.31)
+    static let dark = Color(red: 0.035, green: 0.032, blue: 0.025)
+    static let panel = Color(red: 0.10, green: 0.09, blue: 0.07)
+    static let muted = Color.white.opacity(0.62)
+}
+
+private enum HoloTool: String, CaseIterable, Identifiable {
+    case inspect = "Detail"
+    case brush = "Štetec"
+    case lasso = "Laso"
+    case mask = "Maska"
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .inspect: return "viewfinder"
+        case .brush: return "paintbrush.pointed"
+        case .lasso: return "lasso"
+        case .mask: return "circle.lefthalf.filled"
+        }
+    }
+}
+
+private struct HoloLayer: Identifiable {
+    let id: Int
+    let name: String
+    let detail: String
+    let symbol: String
+    var isVisible: Bool
+}
+
+struct HolographicStudioView: View {
+    @State private var zoom: CGFloat = 1
+    @State private var gestureZoom: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var dragStart: CGSize = .zero
+    @State private var selectedTool: HoloTool = .inspect
+    @State private var selectedLayer = 2
+    @State private var showChip = true
+    @State private var showHologram = true
+    @State private var showMicroPattern = true
+    @State private var showFoil = true
+    @State private var showGrid = false
+    @State private var status = "Pripravené na detailnú úpravu"
+
+    private var effectiveZoom: CGFloat { min(max(zoom * gestureZoom, 1), 12) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                editorHeader
+                zoomCanvas
+                zoomControls
+                layerPanel
+                toolPanel
+                detailStatus
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
+        }
+        .background(HoloPalette.dark.ignoresSafeArea())
+        .navigationTitle("Holographic Studio")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Uložiť") { status = "Návrh je pripravený na uloženie projektu." }
+                    .fontWeight(.semibold)
+            }
+        }
+        .tint(HoloPalette.gold)
+        .preferredColorScheme(.dark)
+    }
+
+    private var editorHeader: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("PRECISION CARD WORKSPACE")
+                .font(.caption.weight(.bold))
+                .tracking(1.5)
+                .foregroundStyle(HoloPalette.gold)
+            Text("Preskúmaj každý detail")
+                .font(.title2.bold())
+                .foregroundStyle(.white)
+            Text("Priblíženie, posúvanie a samostatné grafické vrstvy")
+                .font(.footnote)
+                .foregroundStyle(HoloPalette.muted)
+        }
+    }
+
+    private var zoomCanvas: some View {
+        GeometryReader { proxy in
+            ZStack {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.black)
+                if showGrid {
+                    Canvas { context, size in
+                        let step: CGFloat = 20
+                        var path = Path()
+                        stride(from: CGFloat.zero, through: size.width, by: step).forEach { x in
+                            path.move(to: CGPoint(x: x, y: 0))
+                            path.addLine(to: CGPoint(x: x, y: size.height))
+                        }
+                        stride(from: CGFloat.zero, through: size.height, by: step).forEach { y in
+                            path.move(to: CGPoint(x: 0, y: y))
+                            path.addLine(to: CGPoint(x: size.width, y: y))
+                        }
+                        context.stroke(path, with: .color(.white.opacity(0.08)), lineWidth: 0.5)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                }
+
+                CardArtwork(showChip: showChip,
+                            showHologram: showHologram,
+                            showMicroPattern: showMicroPattern,
+                            showFoil: showFoil)
+                    .frame(width: proxy.size.width * 0.88, height: proxy.size.height * 0.62)
+                    .scaleEffect(effectiveZoom)
+                    .offset(offset)
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { value in gestureZoom = value }
+                            .onEnded { value in
+                                zoom = min(max(zoom * value, 1), 12)
+                                gestureZoom = 1
+                                status = "Priblíženie: \(Int(zoom * 100)) %"
+                            }
+                    )
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                offset = CGSize(width: dragStart.width + value.translation.width,
+                                                height: dragStart.height + value.translation.height)
+                            }
+                            .onEnded { _ in dragStart = offset }
+                    )
+                    .accessibilityLabel("Náhľad grafickej karty. Použi gesto dvoch prstov na priblíženie a potiahnutie na posun.")
+            }
+            .overlay(alignment: .topLeading) {
+                Text("NÁHĽAD • \(Int(effectiveZoom * 100)) %")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(HoloPalette.gold)
+                    .padding(10)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Text("PINCH TO ZOOM")
+                    .font(.system(size: 8, weight: .bold))
+                    .tracking(1.2)
+                    .foregroundStyle(.white.opacity(0.55))
+                    .padding(10)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(HoloPalette.gold.opacity(0.3), lineWidth: 1))
+        }
+        .frame(height: 300)
+    }
+
+    private var zoomControls: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Label("Priblíženie", systemImage: "plus.magnifyingglass")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("\(zoom, specifier: "%.1f")×")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(HoloPalette.gold)
+                    .monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(zoom) }, set: { zoom = CGFloat($0) }), in: 1...12)
+                .tint(HoloPalette.gold)
+            HStack {
+                Button("Celá karta") { resetView() }
+                Spacer()
+                Text("1× – 12×")
+                    .font(.caption)
+                    .foregroundStyle(HoloPalette.muted)
+                Spacer()
+                Button("Mikrodetail") { zoom = 12 }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(HoloPalette.gold)
+        }
+        .padding(14)
+        .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 15))
+    }
+
+    private var layerPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("SAMOSTATNÉ VRSTVY")
+                    .font(.caption.weight(.bold))
+                    .tracking(1.3)
+                    .foregroundStyle(HoloPalette.gold)
+                Spacer()
+                Text("Nedestruktívne")
+                    .font(.caption2)
+                    .foregroundStyle(HoloPalette.muted)
+            }
+            layerRow(name: "Holografická fólia", detail: "Dúhový difrakčný efekt", symbol: "sparkles", isOn: $showHologram, index: 0)
+            layerRow(name: "Čip – grafický prvok", detail: "Samostatná vrstva", symbol: "cpu", isOn: $showChip, index: 1)
+            layerRow(name: "Mikročiary a vzor", detail: "Jemná textúra", symbol: "line.3.horizontal", isOn: $showMicroPattern, index: 2)
+            layerRow(name: "Metalická fólia", detail: "Reflexná farebná vrstva", symbol: "circle.lefthalf.filled", isOn: $showFoil, index: 3)
+        }
+        .padding(15)
+        .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    private func layerRow(name: String, detail: String, symbol: String, isOn: Binding<Bool>, index: Int) -> some View {
+        Button {
+            selectedLayer = index
+            status = "Vybraná vrstva: \(name)"
+        } label: {
+            HStack(spacing: 11) {
+                Image(systemName: symbol)
+                    .font(.system(size: 17))
+                    .foregroundStyle(HoloPalette.gold)
+                    .frame(width: 30)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text(detail).font(.caption2).foregroundStyle(HoloPalette.muted)
+                }
+                Spacer()
+                Toggle(name, isOn: isOn).labelsHidden().tint(HoloPalette.gold)
+            }
+            .padding(9)
+            .background(selectedLayer == index ? HoloPalette.gold.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selectedLayer == index ? HoloPalette.gold.opacity(0.45) : .clear, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var toolPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("NÁSTROJE")
+                .font(.caption.weight(.bold))
+                .tracking(1.3)
+                .foregroundStyle(HoloPalette.gold)
+            HStack(spacing: 8) {
+                ForEach(HoloTool.allCases) { tool in
+                    Button {
+                        selectedTool = tool
+                        status = "Aktívny nástroj: \(tool.rawValue)"
+                    } label: {
+                        VStack(spacing: 7) {
+                            Image(systemName: tool.symbol).font(.system(size: 18))
+                            Text(tool.rawValue).font(.caption2.weight(.semibold))
+                        }
+                        .foregroundStyle(selectedTool == tool ? .black : .white.opacity(0.8))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(selectedTool == tool ? HoloPalette.gold : HoloPalette.panel, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Toggle("Zobraziť pomocnú mriežku", isOn: $showGrid)
+                .font(.footnote)
+                .tint(HoloPalette.gold)
+        }
+        .padding(15)
+        .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    private var detailStatus: some View {
+        Label(status, systemImage: "info.circle")
+            .font(.caption)
+            .foregroundStyle(HoloPalette.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func resetView() {
+        zoom = 1
+        gestureZoom = 1
+        offset = .zero
+        dragStart = .zero
+        status = "Zobrazená celá karta"
+    }
+}
+
+private struct CardArtwork: View {
+    let showChip: Bool
+    let showHologram: Bool
+    let showMicroPattern: Bool
+    let showFoil: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack {
+                RoundedRectangle(cornerRadius: size.height * 0.09)
+                    .fill(LinearGradient(colors: [Color(red: 0.06, green: 0.10, blue: 0.16), Color(red: 0.025, green: 0.035, blue: 0.065), Color(red: 0.16, green: 0.10, blue: 0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                if showMicroPattern {
+                    MicroLinePattern()
+                        .stroke(Color.cyan.opacity(0.38), lineWidth: 0.55)
+                        .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
+                }
+                if showHologram {
+                    HologramPatch()
+                        .fill(AngularGradient(colors: [.cyan, .blue, .purple, .pink, .yellow, .green, .cyan], center: .center))
+                        .overlay(HologramPatch().stroke(.white.opacity(0.75), lineWidth: 0.7))
+                        .frame(width: size.width * 0.29, height: size.height * 0.56)
+                        .rotationEffect(.degrees(-8))
+                        .position(x: size.width * 0.79, y: size.height * 0.52)
+                        .opacity(showFoil ? 0.95 : 0.55)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text("KERTO  /  DESIGN LAB")
+                            .font(.system(size: size.height * 0.055, weight: .bold, design: .rounded))
+                            .tracking(1.3)
+                        Spacer()
+                        Image(systemName: "circle.hexagongrid.fill")
+                            .font(.system(size: size.height * 0.13))
+                    }
+                    .foregroundStyle(.white.opacity(0.9))
+                    Spacer()
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("PRECISION ARTWORK")
+                                .font(.system(size: size.height * 0.055, weight: .bold))
+                                .foregroundStyle(HoloPalette.gold)
+                            Text("HOLOGRAPHIC LAYER STUDY")
+                                .font(.system(size: size.height * 0.042, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.72))
+                        }
+                        Spacer()
+                        if showChip { ChipArtwork().frame(width: size.width * 0.19, height: size.height * 0.25) }
+                    }
+                }
+                .padding(size.height * 0.09)
+                if showFoil {
+                    RoundedRectangle(cornerRadius: size.height * 0.09)
+                        .stroke(LinearGradient(colors: [.white.opacity(0.8), .clear, HoloPalette.gold.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.1)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
+            .overlay(RoundedRectangle(cornerRadius: size.height * 0.09).stroke(.white.opacity(0.2), lineWidth: 1))
+            .shadow(color: .cyan.opacity(0.12), radius: 16)
+        }
+    }
+}
+
+private struct ChipArtwork: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 7)
+                .fill(LinearGradient(colors: [Color(red: 0.95, green: 0.78, blue: 0.35), Color(red: 0.55, green: 0.36, blue: 0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: 5)
+                .stroke(Color.black.opacity(0.65), lineWidth: 1.2)
+                .padding(4)
+            Path { path in
+                path.move(to: CGPoint(x: 0.5, y: 0.25)); path.addLine(to: CGPoint(x: 0.5, y: 0.75))
+                path.move(to: CGPoint(x: 0.25, y: 0.5)); path.addLine(to: CGPoint(x: 0.75, y: 0.5))
+                path.move(to: CGPoint(x: 0.25, y: 0.25)); path.addLine(to: CGPoint(x: 0.75, y: 0.25))
+                path.move(to: CGPoint(x: 0.25, y: 0.75)); path.addLine(to: CGPoint(x: 0.75, y: 0.75))
+            }
+            .stroke(Color.black.opacity(0.75), lineWidth: 1)
+            .padding(7)
+        }
+    }
+}
+
+private struct HologramPatch: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.width * 0.18, y: 0))
+        path.addLine(to: CGPoint(x: rect.width * 0.82, y: rect.height * 0.04))
+        path.addLine(to: CGPoint(x: rect.width, y: rect.height * 0.48))
+        path.addLine(to: CGPoint(x: rect.width * 0.77, y: rect.height))
+        path.addLine(to: CGPoint(x: rect.width * 0.08, y: rect.height * 0.92))
+        path.addLine(to: CGPoint(x: 0, y: rect.height * 0.42))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct MicroLinePattern: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for index in 0..<42 {
+            let y = CGFloat(index) * rect.height / 41
+            path.move(to: CGPoint(x: 0, y: y))
+            path.addCurve(to: CGPoint(x: rect.width, y: y + 10),
+                          control1: CGPoint(x: rect.width * 0.32, y: y - 22),
+                          control2: CGPoint(x: rect.width * 0.68, y: y + 28))
+        }
+        for index in 0..<22 {
+            let x = CGFloat(index) * rect.width / 21
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x + rect.width * 0.16, y: rect.height))
+        }
+        return path
+    }
+}
