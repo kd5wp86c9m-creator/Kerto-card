@@ -322,89 +322,231 @@ private struct KertoModuleView: View {
     }
 }
 
-private struct KertoCardsView: View {
-    @State private var selectedCard = 1
-    @State private var showBack = false
-    @State private var zoom: Double = 3.2
+private struct KertoCardProject: Codable, Identifiable, Equatable {
+    var id: UUID
+    var name: String
+    var variant: Int
+    var createdAt: Date
 
-    private let cardNames = ["KERTO Member", "KERTO Club", "KERTO Studio Pass"]
+    static func sample(_ name: String, variant: Int) -> KertoCardProject {
+        KertoCardProject(id: UUID(), name: name, variant: variant, createdAt: .now)
+    }
+}
+
+private struct KertoCardsView: View {
+    @AppStorage("kerto_card_projects_v1") private var savedProjects = ""
+    @State private var projects: [KertoCardProject] = []
+    @State private var selectedProjectID: UUID?
+    @State private var showBack = false
+    @State private var zoom: Double = 1
+    @State private var showNewProject = false
+    @State private var newProjectName = ""
+    @State private var showRenameProject = false
+    @State private var renameProjectName = ""
+    @State private var editingProjectID: UUID?
+
+    private var selectedProject: KertoCardProject? {
+        projects.first { $0.id == selectedProjectID }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("MOJE KARTY")
-                        .font(.caption.weight(.bold)).tracking(1.5)
-                        .foregroundStyle(KertoPalette.gold)
-                    Text("Karty a projekty")
-                        .font(.title2.bold()).foregroundStyle(.white)
-                    Text("Tri ukážkové projekty. Otvor kartu a prepínaj prednú a zadnú stranu.")
-                        .font(.footnote).foregroundStyle(KertoPalette.muted)
+                header
+                HStack {
+                    Label("\(projects.count) projektov", systemImage: "square.stack.3d.up")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(KertoPalette.muted)
+                    Spacer()
+                    Button { newProjectName = ""; showNewProject = true } label: {
+                        Label("Nový projekt", systemImage: "plus")
+                            .font(.caption.weight(.bold))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(KertoPalette.gold)
                 }
 
-                ForEach(cardNames.indices, id: \.self) { index in
-                    Button {
-                        selectedCard = index
-                        showBack = false
-                    } label: {
-                        VStack(alignment: .leading, spacing: 9) {
-                            HStack {
-                                Text(String(format: "%02d", index + 1))
-                                    .font(.system(.caption, design: .monospaced).bold())
-                                    .foregroundStyle(KertoPalette.gold)
-                                Text(cardNames[index])
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.white)
-                                Spacer()
-                                Image(systemName: selectedCard == index ? "checkmark.circle.fill" : "chevron.right")
-                                    .foregroundStyle(KertoPalette.gold)
-                            }
-                            KertoSampleCard(back: selectedCard == index && showBack, variant: index)
-                                .aspectRatio(1.586, contentMode: .fit)
-                        }
-                        .padding(11)
-                        .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(selectedCard == index ? KertoPalette.gold.opacity(0.8) : .white.opacity(0.1), lineWidth: 1))
+                if projects.isEmpty {
+                    ContentUnavailableView("Zatiaľ žiadne projekty", systemImage: "rectangle.stack",
+                        description: Text("Vytvor nový návrh alebo obnov ukážkové projekty."))
+                    Button("Pridať ukážkové projekty") { restoreSamples() }
+                        .buttonStyle(.bordered)
+                        .tint(KertoPalette.gold)
+                } else {
+                    ForEach(Array(projects.enumerated()), id: \.element.id) { index, project in
+                        projectRow(project, index: index)
                     }
-                    .buttonStyle(.plain)
                 }
 
-                if selectedCard >= 0 {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("DETAIL VYBRANEJ KARTY")
-                            .font(.caption.weight(.bold)).tracking(1.3)
-                            .foregroundStyle(KertoPalette.gold)
-                        Picker("Strana karty", selection: $showBack) {
-                            Text("Predná strana").tag(false)
-                            Text("Zadná strana").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        KertoSampleCard(back: showBack, variant: selectedCard)
-                            .scaleEffect(zoom / 3.2)
-                            .frame(height: 210)
-                            .clipped()
-                            .background(.black, in: RoundedRectangle(cornerRadius: 14))
-                        HStack {
-                            Text("Priblíženie")
-                                .font(.caption).foregroundStyle(.white)
-                            Spacer()
-                            Text("\(zoom, specifier: "%.1f")×")
-                                .font(.caption.monospacedDigit().bold())
-                                .foregroundStyle(KertoPalette.gold)
-                        }
-                        Slider(value: $zoom, in: 1...3.2, step: 0.1).tint(KertoPalette.gold)
-                        Text("Až 320 % – detailný náhľad návrhu. Skutočné rozlíšenie závisí od zdrojového obrázka.")
-                            .font(.caption2).foregroundStyle(KertoPalette.muted)
-                    }
-                    .padding(14)
-                    .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+                if let selectedProject {
+                    selectedProjectPanel(selectedProject)
                 }
+                Text("Projekty sa ukladajú lokálne v tomto zariadení. Zatiaľ nejde o synchronizáciu medzi zariadeniami.")
+                    .font(.caption2)
+                    .foregroundStyle(KertoPalette.muted)
             }
             .padding(16)
         }
         .background(KertoPalette.background)
         .navigationTitle("Moje karty")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: loadProjects)
+        .onChange(of: projects) { _, value in saveProjects(value) }
+        .alert("Nový projekt", isPresented: $showNewProject) {
+            TextField("Názov projektu", text: $newProjectName)
+            Button("Zrušiť", role: .cancel) {}
+            Button("Vytvoriť") { createProject() }
+        } message: {
+            Text("Vytvor lokálny návrhový projekt.")
+        }
+        .alert("Premenovať projekt", isPresented: $showRenameProject) {
+            TextField("Názov projektu", text: $renameProjectName)
+            Button("Zrušiť", role: .cancel) { editingProjectID = nil }
+            Button("Uložiť") { renameProject() }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("MOJE KARTY")
+                .font(.caption.weight(.bold)).tracking(1.5)
+                .foregroundStyle(KertoPalette.gold)
+            Text("Karty a projekty")
+                .font(.title2.bold()).foregroundStyle(.white)
+            Text("Spravuj vlastné návrhy, vytváraj projekty a prezri si obe strany karty.")
+                .font(.footnote).foregroundStyle(KertoPalette.muted)
+        }
+    }
+
+    private func projectRow(_ project: KertoCardProject, index: Int) -> some View {
+        Button {
+            selectedProjectID = project.id
+            showBack = false
+        } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    Text(String(format: "%02d", index + 1))
+                        .font(.system(.caption, design: .monospaced).bold())
+                        .foregroundStyle(KertoPalette.gold)
+                    Text(project.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Image(systemName: selectedProjectID == project.id ? "checkmark.circle.fill" : "chevron.right")
+                        .foregroundStyle(KertoPalette.gold)
+                }
+                KertoSampleCard(back: selectedProjectID == project.id && showBack, variant: project.variant)
+                    .aspectRatio(1.586, contentMode: .fit)
+            }
+            .padding(11)
+            .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(selectedProjectID == project.id ? KertoPalette.gold.opacity(0.8) : .white.opacity(0.1), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button { duplicate(project) } label: { Label("Duplikovať", systemImage: "plus.square.on.square") }
+            Button {
+                editingProjectID = project.id
+                renameProjectName = project.name
+                showRenameProject = true
+            } label: { Label("Premenovať", systemImage: "pencil") }
+            Button(role: .destructive) { delete(project) } label: { Label("Vymazať", systemImage: "trash") }
+        }
+    }
+
+    private func selectedProjectPanel(_ project: KertoCardProject) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("DETAIL VYBRANEJ KARTY")
+                .font(.caption.weight(.bold)).tracking(1.3)
+                .foregroundStyle(KertoPalette.gold)
+            Picker("Strana karty", selection: $showBack) {
+                Text("Predná strana").tag(false)
+                Text("Zadná strana").tag(true)
+            }
+            .pickerStyle(.segmented)
+            KertoSampleCard(back: showBack, variant: project.variant)
+                .scaleEffect(zoom)
+                .frame(height: 210)
+                .clipped()
+                .background(.black, in: RoundedRectangle(cornerRadius: 14))
+            HStack {
+                Text("Priblíženie").font(.caption).foregroundStyle(.white)
+                Spacer()
+                Text("\(zoom, specifier: "%.1f")×")
+                    .font(.caption.monospacedDigit().bold())
+                    .foregroundStyle(KertoPalette.gold)
+            }
+            Slider(value: $zoom, in: 0.5...3.2, step: 0.1).tint(KertoPalette.gold)
+            Text("Náhľad do 320 %. Detail a ostrosť pri exporte závisia od zdrojového obrázka.")
+                .font(.caption2).foregroundStyle(KertoPalette.muted)
+            HStack {
+                Button { duplicate(project) } label: { Label("Duplikovať", systemImage: "plus.square.on.square") }
+                Spacer()
+                Button(role: .destructive) { delete(project) } label: { Label("Vymazať", systemImage: "trash") }
+            }
+            .font(.caption.weight(.semibold))
+            .tint(KertoPalette.gold)
+        }
+        .padding(14)
+        .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func loadProjects() {
+        if let data = savedProjects.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode([KertoCardProject].self, from: data) {
+            projects = decoded
+        } else {
+            restoreSamples()
+        }
+        if selectedProjectID == nil { selectedProjectID = projects.first?.id }
+    }
+
+    private func saveProjects(_ value: [KertoCardProject]) {
+        guard let data = try? JSONEncoder().encode(value),
+              let json = String(data: data, encoding: .utf8) else { return }
+        savedProjects = json
+    }
+
+    private func restoreSamples() {
+        projects = [
+            .sample("KERTO Member", variant: 0),
+            .sample("KERTO Club", variant: 1),
+            .sample("KERTO Studio Pass", variant: 2)
+        ]
+        selectedProjectID = projects.first?.id
+    }
+
+    private func createProject() {
+        let cleanName = newProjectName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        let project = KertoCardProject.sample(cleanName, variant: projects.count % 3)
+        projects.insert(project, at: 0)
+        selectedProjectID = project.id
+        showBack = false
+    }
+
+    private func duplicate(_ project: KertoCardProject) {
+        var copy = KertoCardProject.sample("\(project.name) – kópia", variant: project.variant)
+        copy.createdAt = .now
+        projects.insert(copy, at: 0)
+        selectedProjectID = copy.id
+    }
+
+    private func renameProject() {
+        guard let id = editingProjectID,
+              let index = projects.firstIndex(where: { $0.id == id }) else { return }
+        let cleanName = renameProjectName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        projects[index].name = cleanName
+        editingProjectID = nil
+    }
+
+    private func delete(_ project: KertoCardProject) {
+        projects.removeAll { $0.id == project.id }
+        if selectedProjectID == project.id {
+            selectedProjectID = projects.first?.id
+            showBack = false
+        }
     }
 }
 
