@@ -614,6 +614,9 @@ private struct KertoSampleCard: View {
                         Text("PROJECT \(variant + 1)  •  SAMPLE ARTWORK")
                             .font(.system(size: proxy.size.width * 0.025, weight: .medium, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.6))
+                        Text("www.kertokart.com")
+                            .font(.system(size: proxy.size.width * 0.029, weight: .bold, design: .monospaced))
+                            .foregroundStyle(accent)
                     } else {
                         Text(["MEMBER CARD", "CLUB CARD", "STUDIO PASS"][variant % 3])
                             .font(.system(size: proxy.size.width * 0.055, weight: .bold))
@@ -621,6 +624,9 @@ private struct KertoSampleCard: View {
                         Text("PREDNÁ STRANA  •  NÁVRH")
                             .font(.system(size: proxy.size.width * 0.026, weight: .medium, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.65))
+                        Text("www.kertokart.com")
+                            .font(.system(size: proxy.size.width * 0.029, weight: .bold, design: .monospaced))
+                            .foregroundStyle(accent)
                     }
                 }
                 .padding(proxy.size.width * 0.07)
