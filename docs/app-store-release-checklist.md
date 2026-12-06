@@ -33,7 +33,13 @@ This checklist separates repository work from tasks that require the Apple Devel
 - [ ] Use only user-owned or licensed artwork and clearly label decorative holographic effects as artwork, not authentic security features.
 - [ ] Ensure card templates and marketing do not enable impersonation or counterfeit government, payment or access credentials.
 
-## 3. Apple Developer account actions (account owner required)
+## 3. Brand, website and public launch
+- [x] Use the public brand address www.kertokart.com on native sample card artwork and the web studio card preview/footer.
+- [ ] Verify domain ownership, DNS, HTTPS certificate and that www.kertokart.com resolves to the intended public website.
+- [ ] Publish public Privacy Policy, Support and contact pages on the verified domain; add working links in the app and App Store Connect.
+- [ ] Confirm the public site is production-ready on mobile and desktop; remove placeholder branding and unfinished feature claims.
+
+## 4. Apple Developer account actions (account owner required)
 
 - [ ] Confirm active Apple Developer Program membership.
 - [ ] Register the final explicit Bundle ID and confirm availability/ownership.
@@ -47,7 +53,7 @@ This checklist separates repository work from tasks that require the Apple Devel
 - [ ] Test the uploaded build with TestFlight on real supported iPhones, including NFC and camera permissions.
 - [ ] Resolve all App Store Connect processing and review issues before submitting for review.
 
-## 4. Current known release blockers
+## 5. Current known release blockers
 
 1. Current automated verification is a Simulator build, not a signed device archive.
 2. The repository uses the provisional bundle identifier com.kerto.card; final ownership and App Store registration must be confirmed.
@@ -57,6 +63,6 @@ This checklist separates repository work from tasks that require the Apple Devel
 6. Zebra ZC300 network printing has not been physically verified.
 7. The current NFC implementation reads NDEF only; it is not a universal smart-card reader or emulator.
 
-## 5. Release acceptance criteria
+## 6. Release acceptance criteria
 
 A release candidate is ready for submission only when all applicable unchecked items above are completed, a signed Release archive passes validation, TestFlight device tests pass, privacy declarations match the binary's actual behavior, and the App Store Connect record is complete. A green GitHub Actions Simulator build alone does not meet this standard.
