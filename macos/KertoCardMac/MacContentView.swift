@@ -115,8 +115,8 @@ private struct WebViewContainer: NSViewRepresentable {
 }
 
 private final class MacWebNavigationDelegate: NSObject, WKNavigationDelegate {
-    let onFailure: (String) -> Void
-    init(onFailure: @escaping (String) -> Void) { self.onFailure = onFailure }
+    let onFailure: (String?) -> Void
+    init(onFailure: @escaping (String?) -> Void) { self.onFailure = onFailure }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         onFailure(error.localizedDescription)
     }
@@ -124,6 +124,6 @@ private final class MacWebNavigationDelegate: NSObject, WKNavigationDelegate {
         onFailure(error.localizedDescription)
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        onFailure("")
+        onFailure(nil)
     }
 }
