@@ -75,11 +75,15 @@ struct HolographicStudioView: View {
         .navigationTitle("Holographic Studio")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 PhotosPicker(selection: $selectedPhoto, matching: .images) {
                     Image(systemName: "photo.badge.plus").foregroundStyle(HoloPalette.gold)
                 }
                 .accessibilityLabel("Importovať obrázok")
+                ShareLink(item: exportPreview, preview: SharePreview("KERTO – grafický návrh")) {
+                    Image(systemName: "square.and.arrow.up").foregroundStyle(HoloPalette.gold)
+                }
+                .accessibilityLabel("Exportovať náhľad")
             }
         }
         .onChange(of: selectedPhoto) { _, item in
@@ -98,6 +102,25 @@ struct HolographicStudioView: View {
         }
         .tint(HoloPalette.gold)
         .preferredColorScheme(.dark)
+    }
+
+    private var exportPreview: Image {
+        let renderer = ImageRenderer(content:
+            CardArtwork(
+                showChip: showChip,
+                showHologram: showHologram,
+                showMicroPattern: showMicroPattern,
+                showFoil: showFoil,
+                importedImage: importedImage,
+                hologramOpacity: hologramOpacity,
+                chipOpacity: chipOpacity,
+                patternOpacity: patternOpacity,
+                foilOpacity: foilOpacity
+            )
+            .frame(width: 1011, height: 638)
+        )
+        renderer.scale = 1
+        return Image(uiImage: renderer.uiImage ?? UIImage())
     }
 
     private var editorHeader: some View {
