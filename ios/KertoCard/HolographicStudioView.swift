@@ -26,8 +26,8 @@ private enum HoloTool: String, CaseIterable, Identifiable {
     }
 }
 
-private struct HoloSelectionPoint: Codable { var x: Double; var y: Double }
-private struct HoloSelection: Codable, Identifiable {
+private struct HoloSelectionPoint: Codable, Equatable { var x: Double; var y: Double }
+private struct HoloSelection: Codable, Identifiable, Equatable {
     var id = UUID()
     var points: [HoloSelectionPoint]
     var isClosed: Bool
