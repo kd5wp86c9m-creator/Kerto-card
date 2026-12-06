@@ -1,7 +1,7 @@
 {
-  "name": "KERŤO CARD",
-  "short_name": "KERŤO CARD",
-  "description": "CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY",
+  "name": "KERTO CARD",
+  "short_name": "KERTO",
+  "description": "KERTO CARD – profesionálne grafické štúdio na návrh členských a PVC kariet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
