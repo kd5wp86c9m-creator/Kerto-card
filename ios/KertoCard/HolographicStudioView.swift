@@ -203,10 +203,14 @@ struct HolographicStudioView: View {
                     .simultaneousGesture(
                         DragGesture()
                             .onChanged { value in
+                                guard selectedTool == .inspect else { return }
                                 offset = CGSize(width: dragStart.width + value.translation.width,
                                                 height: dragStart.height + value.translation.height)
                             }
-                            .onEnded { _ in dragStart = offset }
+                            .onEnded { _ in
+                                guard selectedTool == .inspect else { return }
+                                dragStart = offset
+                            }
                     )
                     .accessibilityLabel("Náhľad grafickej karty. Použi gesto dvoch prstov na priblíženie a potiahnutie na posun.")
             }
