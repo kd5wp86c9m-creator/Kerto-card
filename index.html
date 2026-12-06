@@ -939,7 +939,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 
 
-<div id="kertoLock" class="kerto-lock" aria-modal="true" role="dialog" aria-labelledby="lockTitle">
+<div id="kertoVoiceLock" class="kerto-lock" aria-modal="true" role="dialog" aria-labelledby="lockTitle">
  <div class="lock-card">
   <div class="lock-mark">K</div><div class="lock-kicker">CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</div>
   <h1 id="lockTitle">KERŤO je zamknuté</h1>
@@ -963,7 +963,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 <script>
 (()=> {
- const $=id=>document.getElementById(id), overlay=$('kertoLock'),form=$('lockForm');
+ const $=id=>document.getElementById(id), overlay=$('kertoVoiceLock'),form=$('lockForm');
  if(!overlay||!form)return;
  // Pevná kontrolná hodnota; samotná fráza sa do úložiska neukladá.
  const EXPECTED='d39f4798b751de4adbeb77039aaabfa4695dcf47bccbb3193ff7d2e314e6d2b2';
