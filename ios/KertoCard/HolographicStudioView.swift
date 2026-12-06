@@ -499,7 +499,7 @@ private struct CardArtwork: View {
             let size = proxy.size
             ZStack {
                 RoundedRectangle(cornerRadius: size.height * 0.09)
-                    .fill(LinearGradient(colors: [Color(red: 0.06, green: 0.10, blue: 0.16), Color(red: 0.025, green: 0.035, blue: 0.065), Color(red: 0.16, green: 0.10, blue: 0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: [Color(red: 0.12, green: 0.095, blue: 0.045), Color(red: 0.025, green: 0.023, blue: 0.018), Color(red: 0.20, green: 0.15, blue: 0.065)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 if let importedImage {
                     Image(uiImage: importedImage)
                         .resizable()
@@ -510,15 +510,15 @@ private struct CardArtwork: View {
                 }
                 if showMicroPattern {
                     MicroLinePattern()
-                        .stroke(Color.cyan.opacity(0.38), lineWidth: 0.55)
+                        .stroke(HoloPalette.gold.opacity(0.38), lineWidth: 0.55)
                         .opacity(patternOpacity)
                         .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
                         .modifier(SelectionEffectClip(selections: selections, enabled: clipEffectsToSelection))
                 }
                 if showHologram {
                     HologramPatch()
-                        .fill(AngularGradient(colors: [.cyan, .blue, .purple, .pink, .yellow, .green, .cyan], center: .center))
-                        .overlay(HologramPatch().stroke(.white.opacity(0.75), lineWidth: 0.7))
+                        .fill(AngularGradient(colors: [Color(red: 0.32, green: 0.22, blue: 0.08), HoloPalette.gold, Color.white.opacity(0.9), Color(red: 0.58, green: 0.42, blue: 0.16), Color(red: 0.12, green: 0.10, blue: 0.06), HoloPalette.gold], center: .center))
+                        .overlay(HologramPatch().stroke(HoloPalette.gold.opacity(0.85), lineWidth: 0.7))
                         .frame(width: size.width * 0.29, height: size.height * 0.56)
                         .rotationEffect(.degrees(-8))
                         .position(x: size.width * 0.79, y: size.height * 0.52)
@@ -527,7 +527,7 @@ private struct CardArtwork: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text("KERTO  /  DESIGN LAB")
+                        Text("KERTO CARD")
                             .font(.system(size: size.height * 0.055, weight: .bold, design: .rounded))
                             .tracking(1.3)
                         Spacer()
@@ -541,7 +541,7 @@ private struct CardArtwork: View {
                             Text("PRECISION ARTWORK")
                                 .font(.system(size: size.height * 0.055, weight: .bold))
                                 .foregroundStyle(HoloPalette.gold)
-                            Text("HOLOGRAPHIC LAYER STUDY")
+                            Text("BLACK • GOLD • HOLOGRAPHIC")
                                 .font(.system(size: size.height * 0.042, weight: .medium, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.72))
                         }
