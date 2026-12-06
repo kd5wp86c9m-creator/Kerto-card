@@ -261,30 +261,36 @@ private struct KertoModuleView: View {
     let module: KertoModule
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Image(systemName: module.symbol)
-                    .font(.system(size: 42))
-                    .foregroundStyle(KertoPalette.gold)
-                Text(module.rawValue)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
-                Text(module.subtitle)
-                    .font(.headline)
-                    .foregroundStyle(KertoPalette.muted)
-                Text(description)
-                    .font(.body)
-                    .foregroundStyle(.white.opacity(0.82))
-                Label("Modul je zaradený do natívnej architektúry. Funkcie sa budú dopĺňať a testovať po jednotlivých krokoch.", systemImage: "hammer")
-                    .font(.footnote)
-                    .foregroundStyle(KertoPalette.gold)
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 14))
+        Group {
+            if module == .hologram {
+                HolographicStudioView()
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        Image(systemName: module.symbol)
+                            .font(.system(size: 42))
+                            .foregroundStyle(KertoPalette.gold)
+                        Text(module.rawValue)
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(.white)
+                        Text(module.subtitle)
+                            .font(.headline)
+                            .foregroundStyle(KertoPalette.muted)
+                        Text(description)
+                            .font(.body)
+                            .foregroundStyle(.white.opacity(0.82))
+                        Label("Modul je zaradený do natívnej architektúry. Funkcie sa budú dopĺňať a testovať po jednotlivých krokoch.", systemImage: "hammer")
+                            .font(.footnote)
+                            .foregroundStyle(KertoPalette.gold)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(20)
+                }
+                .background(KertoPalette.background)
             }
-            .padding(20)
         }
-        .background(KertoPalette.background)
         .navigationTitle(module.rawValue)
         .navigationBarTitleDisplayMode(.inline)
     }
