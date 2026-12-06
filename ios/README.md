@@ -7,6 +7,9 @@ KERTO CARD is being developed as one integrated card-design and card-management 
 - SwiftUI application shell with the existing studio hosted in WKWebView.
 - Native LocalAuthentication lock (Face ID / device passcode) with a five-minute background timeout.
 - Native NFC entry point and first NDEF tag reader using Apple's Core NFC framework.
+- Local card-project library with create, rename, duplicate, delete and persistent project metadata.
+- Holographic workspace with photo import, independent artwork layers, zoom/pan, freehand/lasso-style selections, undo/redo and local selection persistence.
+- Optional clipping of holographic and micro-pattern effects to closed selection paths.
 - NFC reader reports decoded NDEF records and their payloads.
 - XcodeGen project configuration and NFC reader-session entitlement.
 
@@ -32,4 +35,4 @@ The current implementation reads NDEF-compatible NFC tags. It is not a universal
 4. Run `xcodegen generate --spec ios/project.yml`.
 5. Open `KertoCard.xcodeproj`, configure the Apple development team and NFC capability for the App ID, then build and test on a supported physical iPhone.
 
-This branch is a working foundation, not a completed or signed App Store application. Physical-device testing and Apple Developer capability configuration are still required.
+This branch is a working foundation, not a completed or signed App Store application. Physical-device testing, full-resolution export validation, project asset persistence, accessibility review, privacy disclosures, App Store metadata/screenshots, Apple Developer capability configuration and signing are still required. See `docs/app-store-release-checklist.md`.
