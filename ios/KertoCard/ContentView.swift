@@ -16,6 +16,7 @@ private enum KertoModule: String, CaseIterable, Identifiable {
     case assistant = "KERTO AI"
     case library = "Library"
     case security = "Security"
+    case settings = "Nastavenia"
 
     var id: String { rawValue }
 
@@ -27,6 +28,7 @@ private enum KertoModule: String, CaseIterable, Identifiable {
         case .assistant: return "waveform"
         case .library: return "square.grid.2x2"
         case .security: return "lock.shield"
+        case .settings: return "gearshape"
         }
     }
 
@@ -38,6 +40,7 @@ private enum KertoModule: String, CaseIterable, Identifiable {
         case .assistant: return "Textový a hlasový pomocník"
         case .library: return "Šablóny, projekty a materiály"
         case .security: return "Face ID a ochrana aplikácie"
+        case .settings: return "Nastavenie pracovného priestoru"
         }
     }
 }
@@ -95,7 +98,7 @@ struct ContentView: View {
 private struct KertoHomeView: View {
     @Binding var showingNFCReader: Bool
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 9), count: 3)
 
     var body: some View {
         ScrollView {
@@ -106,21 +109,23 @@ private struct KertoHomeView: View {
                     .font(.caption.weight(.bold))
                     .tracking(1.8)
                     .foregroundStyle(KertoPalette.gold)
-                LazyVGrid(columns: columns, spacing: 12) {
-                    Button {
-                        showingNFCReader = true
-                    } label: {
-                        ModuleTile(title: "Scan & NFC", subtitle: "Čítanie kompatibilných NFC štítkov", symbol: "wave.3.right")
-                    }
-                    .buttonStyle(.plain)
+                LazyVGrid(columns: columns, spacing: 10) {
+                    NavigationLink { KertoStudioView() } label: {
+                        ModuleTile(title: "KERTO Studio", subtitle: "Editor kariet", symbol: "pencil.tip.crop.circle")
+                    }.buttonStyle(.plain)
 
-                    ForEach(KertoModule.allCases) { module in
-                        NavigationLink {
-                            KertoModuleView(module: module)
-                        } label: {
+                    NavigationLink { KertoModuleView(module: .cards) } label: {
+                        ModuleTile(title: "Moje karty", subtitle: "Správa a projekty", symbol: "rectangle.stack")
+                    }.buttonStyle(.plain)
+
+                    Button { showingNFCReader = true } label: {
+                        ModuleTile(title: "Scan & NFC", subtitle: "Čítanie čipov", symbol: "wave.3.right")
+                    }.buttonStyle(.plain)
+
+                    ForEach([KertoModule.hologram, .printer, .assistant, .library, .security, .settings]) { module in
+                        NavigationLink { KertoModuleView(module: module) } label: {
                             ModuleTile(title: module.rawValue, subtitle: module.subtitle, symbol: module.symbol)
-                        }
-                        .buttonStyle(.plain)
+                        }.buttonStyle(.plain)
                     }
                 }
                 footer
@@ -227,8 +232,8 @@ private struct ModuleTile: View {
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
-        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
+        .padding(9)
         .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 17))
         .overlay(RoundedRectangle(cornerRadius: 17).stroke(.white.opacity(0.08), lineWidth: 1))
         .contentShape(RoundedRectangle(cornerRadius: 17))
@@ -264,6 +269,8 @@ private struct KertoModuleView: View {
         Group {
             if module == .hologram {
                 HolographicStudioView()
+            } else if module == .cards {
+                KertoCardsView()
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
@@ -309,7 +316,160 @@ private struct KertoModuleView: View {
             return "Knižnica šablón, grafických prvkov, materiálov a uložených projektov. Zachováme kompatibilitu s existujúcim webovým štúdiom."
         case .security:
             return "Natívne zamknutie aplikácie používa systémové overenie Face ID alebo kód zariadenia. Opätovné overenie sa vyžaduje po piatich minútach na pozadí."
+        case .settings:
+            return "Nastavenia pracovného priestoru, vzhľadu, importu a exportu. Ďalšie nastavenia sa sprístupnia po implementácii jednotlivých modulov."
         }
+    }
+}
+
+private struct KertoCardsView: View {
+    @State private var selectedCard = 1
+    @State private var showBack = false
+    @State private var zoom: Double = 3.2
+
+    private let cardNames = ["KERTO Member", "KERTO Club", "KERTO Studio Pass"]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 17) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("MOJE KARTY")
+                        .font(.caption.weight(.bold)).tracking(1.5)
+                        .foregroundStyle(KertoPalette.gold)
+                    Text("Karty a projekty")
+                        .font(.title2.bold()).foregroundStyle(.white)
+                    Text("Tri ukážkové projekty. Otvor kartu a prepínaj prednú a zadnú stranu.")
+                        .font(.footnote).foregroundStyle(KertoPalette.muted)
+                }
+
+                ForEach(cardNames.indices, id: \.self) { index in
+                    Button {
+                        selectedCard = index
+                        showBack = false
+                    } label: {
+                        VStack(alignment: .leading, spacing: 9) {
+                            HStack {
+                                Text(String(format: "%02d", index + 1))
+                                    .font(.system(.caption, design: .monospaced).bold())
+                                    .foregroundStyle(KertoPalette.gold)
+                                Text(cardNames[index])
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                Spacer()
+                                Image(systemName: selectedCard == index ? "checkmark.circle.fill" : "chevron.right")
+                                    .foregroundStyle(KertoPalette.gold)
+                            }
+                            KertoSampleCard(back: selectedCard == index && showBack, variant: index)
+                                .aspectRatio(1.586, contentMode: .fit)
+                        }
+                        .padding(11)
+                        .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(selectedCard == index ? KertoPalette.gold.opacity(0.8) : .white.opacity(0.1), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if selectedCard >= 0 {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("DETAIL VYBRANEJ KARTY")
+                            .font(.caption.weight(.bold)).tracking(1.3)
+                            .foregroundStyle(KertoPalette.gold)
+                        Picker("Strana karty", selection: $showBack) {
+                            Text("Predná strana").tag(false)
+                            Text("Zadná strana").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        KertoSampleCard(back: showBack, variant: selectedCard)
+                            .scaleEffect(zoom / 3.2)
+                            .frame(height: 210)
+                            .clipped()
+                            .background(.black, in: RoundedRectangle(cornerRadius: 14))
+                        HStack {
+                            Text("Priblíženie")
+                                .font(.caption).foregroundStyle(.white)
+                            Spacer()
+                            Text("\(zoom, specifier: "%.1f")×")
+                                .font(.caption.monospacedDigit().bold())
+                                .foregroundStyle(KertoPalette.gold)
+                        }
+                        Slider(value: $zoom, in: 1...3.2, step: 0.1).tint(KertoPalette.gold)
+                        Text("Až 320 % – detailný náhľad návrhu. Skutočné rozlíšenie závisí od zdrojového obrázka.")
+                            .font(.caption2).foregroundStyle(KertoPalette.muted)
+                    }
+                    .padding(14)
+                    .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }
+            .padding(16)
+        }
+        .background(KertoPalette.background)
+        .navigationTitle("Moje karty")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct KertoSampleCard: View {
+    let back: Bool
+    let variant: Int
+
+    private var accent: Color {
+        [Color(red: 0.25, green: 0.65, blue: 0.82), KertoPalette.gold, Color(red: 0.68, green: 0.34, blue: 0.82)][variant % 3]
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                RoundedRectangle(cornerRadius: 13)
+                    .fill(LinearGradient(colors: [.black, Color(red: 0.10, green: 0.10, blue: 0.12), accent.opacity(0.38)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                CardHoloTexture().stroke(accent.opacity(0.65), lineWidth: 0.6)
+                    .clipShape(RoundedRectangle(cornerRadius: 13))
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text("KERTO CARD")
+                            .font(.system(size: proxy.size.width * 0.045, weight: .black, design: .rounded))
+                            .tracking(1.4)
+                        Spacer()
+                        Image(systemName: "circle.hexagongrid.fill")
+                            .font(.system(size: proxy.size.width * 0.06))
+                    }
+                    .foregroundStyle(accent)
+                    Spacer()
+                    if back {
+                        Text("DESIGNED WITH KERTO")
+                            .font(.system(size: proxy.size.width * 0.035, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.85))
+                        Text("PROJECT \(variant + 1)  •  SAMPLE ARTWORK")
+                            .font(.system(size: proxy.size.width * 0.025, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.6))
+                    } else {
+                        Text(["MEMBER CARD", "CLUB CARD", "STUDIO PASS"][variant % 3])
+                            .font(.system(size: proxy.size.width * 0.055, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text("PREDNÁ STRANA  •  NÁVRH")
+                            .font(.system(size: proxy.size.width * 0.026, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                }
+                .padding(proxy.size.width * 0.07)
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(LinearGradient(colors: [.white.opacity(0.8), accent.opacity(0.8), .clear], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+                    .padding(1)
+            }
+        }
+    }
+}
+
+private struct CardHoloTexture: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for i in 0..<18 {
+            let y = CGFloat(i) * rect.height / 17
+            path.move(to: CGPoint(x: 0, y: y))
+            path.addCurve(to: CGPoint(x: rect.width, y: rect.height - y),
+                          control1: CGPoint(x: rect.width * 0.28, y: y - 25),
+                          control2: CGPoint(x: rect.width * 0.72, y: rect.height - y + 25))
+        }
+        return path
     }
 }
 
