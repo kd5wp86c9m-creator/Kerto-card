@@ -26,6 +26,10 @@ The roadmap includes a consent-based tap-like handoff between phones. Because iO
 ## Precision masks and hologram studio
 KERTO's editor roadmap includes precise freehand, lasso, shape and color-range selection; non-destructive alpha masks; edge refinement; transparent PNG export; and independently editable hologram/foil layers clipped to the exact selected region. The original artwork remains intact outside the mask. See [the precision mask and hologram design](docs/precision-mask-and-hologram-studio.md).
 
+## Creative Studio and Zebra ZC300
+
+The product direction for a professional layered card editor, watermark artwork, print-ready CR80 output and verified Zebra ZC300 integration is documented in [the studio and ZC300 specification](docs/creative-studio-and-zc300-spec.md). It distinguishes confirmed printer specifications from integration work that still requires SDK review and physical testing.
+
 ## App Store release readiness
 
 The release checklist distinguishes completed repository work from remaining engineering and Apple Developer account actions. A green simulator build is not an App Store release. See [the App Store release checklist](docs/app-store-release-checklist.md).
