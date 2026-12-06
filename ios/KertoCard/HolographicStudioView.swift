@@ -369,7 +369,7 @@ struct HolographicStudioView: View {
                 }
             }
             .contentShape(Rectangle())
-            .gesture(selectedTool == .inspect ? nil : DragGesture(minimumDistance: 0)
+            .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
                     let point = HoloSelectionPoint(
                         x: min(max(value.location.x / max(proxy.size.width, 1), 0), 1),
