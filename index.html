@@ -120,6 +120,8 @@ h2,h3,.field label,.small,.hint{color:#c7b17e!important}
 .kerto-modal{position:fixed;inset:0;z-index:9999;background:#050505ed;display:grid;place-items:center;padding:16px}.kerto-modal[hidden]{display:none}.kerto-modal-card{width:min(920px,100%);max-height:94vh;overflow:auto;background:#11100d;border:1px solid #b98b2c;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000}.kerto-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.kerto-modal-head h2{margin:0 0 6px;color:#e5bd58}.cutout-stage{background:repeating-conic-gradient(#222 0 25%,#111 0 50%) 50%/22px 22px;border:1px solid #80621e;border-radius:12px;min-height:220px;max-height:62vh;overflow:auto;display:grid;place-items:center;padding:10px;margin:12px 0}.cutout-stage canvas{display:block;max-width:100%;max-height:58vh;touch-action:none;object-fit:contain}.kerto-modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #printBothRoot{display:none}
 @media print{
+ @page{size:85.6mm 54mm;margin:0}
+ html,body{width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important}
  body{margin:0!important;background:#fff!important}
  #printBothRoot{display:block!important;position:static!important}
  #printBothRoot #card{width:85.6mm!important;height:54mm!important;aspect-ratio:auto!important;break-after:page;page-break-after:always;border-radius:0!important;transform:none!important;box-shadow:none!important}
