@@ -282,27 +282,26 @@ struct HolographicStudioView: View {
     }
 
     private func layerRow(name: String, detail: String, symbol: String, isOn: Binding<Bool>, index: Int) -> some View {
-        Button {
+        HStack(spacing: 11) {
+            Image(systemName: symbol)
+                .font(.system(size: 17))
+                .foregroundStyle(HoloPalette.gold)
+                .frame(width: 30)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Text(detail).font(.caption2).foregroundStyle(HoloPalette.muted)
+            }
+            Spacer()
+            Toggle(name, isOn: isOn).labelsHidden().tint(HoloPalette.gold)
+        }
+        .padding(9)
+        .background(selectedLayer == index ? HoloPalette.gold.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(selectedLayer == index ? HoloPalette.gold.opacity(0.45) : .clear, lineWidth: 1))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .onTapGesture {
             selectedLayer = index
             status = "Vybraná vrstva: \(name)"
-        } label: {
-            HStack(spacing: 11) {
-                Image(systemName: symbol)
-                    .font(.system(size: 17))
-                    .foregroundStyle(HoloPalette.gold)
-                    .frame(width: 30)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    Text(detail).font(.caption2).foregroundStyle(HoloPalette.muted)
-                }
-                Spacer()
-                Toggle(name, isOn: isOn).labelsHidden().tint(HoloPalette.gold)
-            }
-            .padding(9)
-            .background(selectedLayer == index ? HoloPalette.gold.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selectedLayer == index ? HoloPalette.gold.opacity(0.45) : .clear, lineWidth: 1))
         }
-        .buttonStyle(.plain)
     }
 
     private var toolPanel: some View {
