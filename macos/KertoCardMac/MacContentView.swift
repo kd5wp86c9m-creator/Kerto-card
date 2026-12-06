@@ -2,34 +2,9 @@ import SwiftUI
 import WebKit
 import AppKit
 
-@main
-struct KertoCardMacApp: App {
-    var body: some Scene {
-        WindowGroup {
-            MacContentView()
-                .frame(minWidth: 980, minHeight: 680)
-                .preferredColorScheme(.dark)
-        }
-        .defaultSize(width: 1440, height: 920)
-        .windowResizability(.contentMinSize)
-        .commands {
-            CommandGroup(replacing: .newItem) { }
-            CommandGroup(after: .windowSize) {
-                Button("Reload KERTO CARD") {
-                    NotificationCenter.default.post(name: .kertoReload, object: nil)
-                }
-                .keyboardShortcut("r", modifiers: .command)
-            }
-        }
-    }
-}
-
-private extension Notification.Name {
-    static let kertoReload = Notification.Name("KertoReloadWebStudio")
-}
-
 struct MacContentView: View {
     @State private var webView: WKWebView?
+    @State private var navigationDelegate: MacWebNavigationDelegate?
     @State private var isLoading = true
     @State private var loadError: String?
 
@@ -98,9 +73,11 @@ struct MacContentView: View {
             let view = WKWebView(frame: .zero, configuration: configuration)
             view.setValue(false, forKey: "drawsBackground")
             view.allowsBackForwardNavigationGestures = true
-            view.navigationDelegate = MacWebNavigationDelegate { message in
+            let delegate = MacWebNavigationDelegate { message in
                 loadError = message
             }
+            navigationDelegate = delegate
+            view.navigationDelegate = delegate
             webView = view
             view.load(URLRequest(url: appURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         }
