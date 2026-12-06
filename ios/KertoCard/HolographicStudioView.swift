@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 private enum HoloPalette {
     static let gold = Color(red: 0.88, green: 0.72, blue: 0.31)
@@ -46,6 +47,9 @@ struct HolographicStudioView: View {
     @State private var showFoil = true
     @State private var showGrid = false
     @State private var status = "Pripravené na detailnú úpravu"
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var importedImage: UIImage?
+    @State private var layerOpacity: Double = 1
 
     private var effectiveZoom: CGFloat { min(max(zoom * gestureZoom, 1), 12) }
 
@@ -57,6 +61,7 @@ struct HolographicStudioView: View {
                 zoomControls
                 layerPanel
                 toolPanel
+                selectedLayerControls
                 detailStatus
             }
             .padding(.horizontal, 16)
@@ -68,8 +73,24 @@ struct HolographicStudioView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Uložiť") { status = "Návrh je pripravený na uloženie projektu." }
-                    .fontWeight(.semibold)
+                PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                    Image(systemName: "photo.badge.plus").foregroundStyle(HoloPalette.gold)
+                }
+                .accessibilityLabel("Importovať obrázok")
+            }
+        }
+        .onChange(of: selectedPhoto) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data) {
+                    await MainActor.run {
+                        importedImage = image
+                        status = "Obrázok bol importovaný do grafického náhľadu"
+                    }
+                } else {
+                    await MainActor.run { status = "Import obrázka sa nepodaril" }
+                }
             }
         }
         .tint(HoloPalette.gold)
@@ -116,7 +137,12 @@ struct HolographicStudioView: View {
                 CardArtwork(showChip: showChip,
                             showHologram: showHologram,
                             showMicroPattern: showMicroPattern,
-                            showFoil: showFoil)
+                            showFoil: showFoil,
+                            importedImage: importedImage,
+                            hologramOpacity: layerOpacity,
+                            chipOpacity: layerOpacity,
+                            patternOpacity: layerOpacity,
+                            foilOpacity: layerOpacity)
                     .frame(width: proxy.size.width * 0.88, height: proxy.size.height * 0.62)
                     .scaleEffect(effectiveZoom)
                     .offset(offset)
@@ -266,6 +292,28 @@ struct HolographicStudioView: View {
         .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 17))
     }
 
+    private var selectedLayerControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("VLASTNOSTI VYBRANEJ VRSTVY")
+                    .font(.caption.weight(.bold))
+                    .tracking(1.1)
+                    .foregroundStyle(HoloPalette.gold)
+                Spacer()
+                Text("\(Int(layerOpacity * 100)) %")
+                    .font(.caption.monospacedDigit().bold())
+                    .foregroundStyle(HoloPalette.gold)
+            }
+            Slider(value: $layerOpacity, in: 0...1)
+                .tint(HoloPalette.gold)
+            Text("Krytie vybratej grafickej vrstvy")
+                .font(.caption2)
+                .foregroundStyle(HoloPalette.muted)
+        }
+        .padding(14)
+        .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 15))
+    }
+
     private var detailStatus: some View {
         Label(status, systemImage: "info.circle")
             .font(.caption)
@@ -287,6 +335,11 @@ private struct CardArtwork: View {
     let showHologram: Bool
     let showMicroPattern: Bool
     let showFoil: Bool
+    let importedImage: UIImage?
+    let hologramOpacity: Double
+    let chipOpacity: Double
+    let patternOpacity: Double
+    let foilOpacity: Double
 
     var body: some View {
         GeometryReader { proxy in
@@ -294,9 +347,18 @@ private struct CardArtwork: View {
             ZStack {
                 RoundedRectangle(cornerRadius: size.height * 0.09)
                     .fill(LinearGradient(colors: [Color(red: 0.06, green: 0.10, blue: 0.16), Color(red: 0.025, green: 0.035, blue: 0.065), Color(red: 0.16, green: 0.10, blue: 0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                if let importedImage {
+                    Image(uiImage: importedImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: size.width, height: size.height)
+                        .clipped()
+                        .opacity(0.62)
+                }
                 if showMicroPattern {
                     MicroLinePattern()
                         .stroke(Color.cyan.opacity(0.38), lineWidth: 0.55)
+                        .opacity(patternOpacity)
                         .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
                 }
                 if showHologram {
@@ -306,7 +368,7 @@ private struct CardArtwork: View {
                         .frame(width: size.width * 0.29, height: size.height * 0.56)
                         .rotationEffect(.degrees(-8))
                         .position(x: size.width * 0.79, y: size.height * 0.52)
-                        .opacity(showFoil ? 0.95 : 0.55)
+                        .opacity(hologramOpacity)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -329,13 +391,14 @@ private struct CardArtwork: View {
                                 .foregroundStyle(.white.opacity(0.72))
                         }
                         Spacer()
-                        if showChip { ChipArtwork().frame(width: size.width * 0.19, height: size.height * 0.25) }
+                        if showChip { ChipArtwork().frame(width: size.width * 0.19, height: size.height * 0.25).opacity(chipOpacity) }
                     }
                 }
                 .padding(size.height * 0.09)
                 if showFoil {
                     RoundedRectangle(cornerRadius: size.height * 0.09)
                         .stroke(LinearGradient(colors: [.white.opacity(0.8), .clear, HoloPalette.gold.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.1)
+                        .opacity(foilOpacity)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
