@@ -29,7 +29,19 @@ PDF workflow podporuje tlač oboch strán ako dvoch strán CR80 výstupu.
 
 V natívnej aplikácii je zatiaľ dostupná diagnostika dosiahnuteľnosti tlačiarne v lokálnej sieti (TCP port 9100). **Nie je to ešte priame odoslanie tlačovej úlohy**: na to treba overenú kompatibilnú tlačovú cestu/SDK alebo hostiteľský ovládač. ZC300 má USB/Ethernet; Wi‑Fi je voliteľná konfigurácia.
 
-## Natívna iOS aplikácia
+## Natívna aplikácia pre iPhone a Mac
+
+Projekt obsahuje dva samostatné natívne ciele: iOS aplikáciu pre iPhone a macOS aplikáciu pre MacBook. Obe používajú existujúce grafické štúdio.
+
+### macOS aplikácia
+
+- Samostatné okno macOS s natívnym horným panelom.
+- Navigácia späť/dopredu, obnovenie a režim celej obrazovky.
+- Podpora macOS 13 Ventura a novších.
+- Výber a import súborov cez systémové rozhranie WebKit.
+- GitHub Actions zostavuje aplikáciu a pripravuje ZIP artefakt `KERTO-CARD-macOS`. Tento automatický build zatiaľ nie je podpísaný ani notársky overený na verejnú distribúciu.
+
+### Natívna iOS aplikácia
 
 Priečinok `ios/` obsahuje SwiftUI aplikáciu, ktorá otvára existujúce štúdio cez WKWebView a pridáva:
 - Face ID / kód zariadenia,
@@ -47,6 +59,10 @@ Po publikovaní GitHub Pages otvor HTTPS adresu projektu. Na iPhone ju možno pr
 Webové štúdio je dostupné ako PWA. Na iPhone otvor v Safari adresu `https://kd5wp86c9m-creator.github.io/Kerto-card/`, stlač Zdieľať a vyber **Pridať na plochu**. Spustí sa v samostatnom okne. Po aktualizácii môže byť potrebné aplikáciu úplne zavrieť a znovu otvoriť, aby sa načítala nová verzia.
 
 PWA je inštalovateľné webové štúdio, nie podpísaná natívna iOS aplikácia. Natívnu aplikáciu treba zostaviť a podpísať cez Xcode s Apple Development certifikátom, prípadne distribuovať cez TestFlight.
+
+## Zostavenie natívnej aplikácie pre iPhone a Mac
+
+XcodeGen generuje oba ciele z jedného projektu: `KertoCard` pre iOS a `KertoCardMac` pre macOS. Na zostavenie Mac verzie vyber v Xcode schému `KertoCardMac` a cieľ `My Mac`. Na distribúciu mimo vlastného Macu bude potrebné podpísať aplikáciu Developer ID a pripraviť notarizáciu cez Apple.
 
 ## Zostavenie natívnej aplikácie
 
