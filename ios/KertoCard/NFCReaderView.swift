@@ -10,10 +10,18 @@ struct NFCReaderView: View {
                 Color(red: 0.035, green: 0.032, blue: 0.025).ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 18) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "rectangle.on.rectangle.angled")
+                                .font(.system(size: 18, weight: .semibold))
+                            Text("KERTO CARD")
+                                .font(.caption.weight(.black))
+                                .tracking(2)
+                        }
+                        .foregroundStyle(Color(red: 0.88, green: 0.72, blue: 0.31))
+                        .padding(.top, 24)
                         Image(systemName: "wave.3.right")
                             .font(.system(size: 48, weight: .medium))
-                            .foregroundStyle(Color(red: 0.83, green: 0.68, blue: 0.22))
-                            .padding(.top, 24)
+                            .foregroundStyle(Color(red: 0.88, green: 0.72, blue: 0.31))
                         Text("KERTO NFC").font(.title.bold()).foregroundStyle(.white)
                         Text("Čítačka NFC štítkov a kariet")
                             .foregroundStyle(.white.opacity(0.7))
