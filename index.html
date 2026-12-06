@@ -1232,7 +1232,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
    if(data.format!=='kerto-assets-v1'||!Array.isArray(data.assets))throw new Error('Neplatný formát zálohy');
    if(!confirm('Importovať '+data.assets.length+' materiálov? Existujúce materiály s rovnakým ID sa aktualizujú.'))return;
    for(const x of data.assets){
-    if(!x||typeof x.name!=='string'||typeof x.data!=='string'||!/^data:image\\//.test(x.data))continue;
+    if(!x||typeof x.name!=='string'||typeof x.data!=='string'||!/^data:image\//.test(x.data))continue;
     await req('readwrite',st=>st.put({id:String(x.id||('asset-'+Date.now()+'-'+Math.random())),name:x.name,category:labels[x.category]?x.category:'other',data:x.data,created:Number(x.created)||Date.now(),type:x.type||'image/png'}));
    }
    alert('Knižnica bola obnovená.');render();
