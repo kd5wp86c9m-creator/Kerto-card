@@ -42,6 +42,12 @@ Priečinok `ios/` obsahuje SwiftUI aplikáciu, ktorá otvára existujúce štúd
 
 Po publikovaní GitHub Pages otvor HTTPS adresu projektu. Na iPhone ju možno pridať na plochu cez Zdieľať → Pridať na plochu.
 
+## Inštalácia na iPhone bez App Store
+
+Webové štúdio je dostupné ako PWA. Na iPhone otvor v Safari adresu `https://kd5wp86c9m-creator.github.io/Kerto-card/`, stlač Zdieľať a vyber **Pridať na plochu**. Spustí sa v samostatnom okne. Po aktualizácii môže byť potrebné aplikáciu úplne zavrieť a znovu otvoriť, aby sa načítala nová verzia.
+
+PWA je inštalovateľné webové štúdio, nie podpísaná natívna iOS aplikácia. Natívnu aplikáciu treba zostaviť a podpísať cez Xcode s Apple Development certifikátom, prípadne distribuovať cez TestFlight.
+
 ## Zostavenie natívnej aplikácie
 
 1. Na Macu nainštaluj Xcode a XcodeGen.
