@@ -9,6 +9,43 @@ private enum KertoPalette {
     static let muted = Color.white.opacity(0.62)
 }
 
+private struct KertoBrandMark: View {
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: compact ? 7 : 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(KertoPalette.gold.opacity(0.55), lineWidth: 1.2)
+                    .frame(width: compact ? 17 : 23, height: compact ? 22 : 29)
+                    .rotationEffect(.degrees(-12))
+                    .offset(x: -3, y: 1)
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(LinearGradient(colors: [KertoPalette.gold, Color(red: 0.48, green: 0.34, blue: 0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: compact ? 17 : 23, height: compact ? 22 : 29)
+                    .overlay {
+                        Image(systemName: "sparkle")
+                            .font(.system(size: compact ? 7 : 9, weight: .bold))
+                            .foregroundStyle(.black)
+                    }
+                    .rotationEffect(.degrees(8))
+                    .offset(x: 3, y: -1)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("KERTO")
+                    .font(.system(size: compact ? 12 : 16, weight: .black, design: .rounded))
+                    .tracking(compact ? 1.3 : 2)
+                Text("CARD")
+                    .font(.system(size: compact ? 6 : 8, weight: .bold, design: .rounded))
+                    .tracking(compact ? 2.2 : 3)
+            }
+            .foregroundStyle(KertoPalette.gold)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("KERTO CARD")
+    }
+}
+
 private enum KertoModule: String, CaseIterable, Identifiable {
     case cards = "Moje karty"
     case hologram = "Holographic Studio"
@@ -140,21 +177,19 @@ private struct KertoHomeView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("KERTO")
-                    .font(.system(size: 31, weight: .black, design: .rounded))
-                    .tracking(3)
-                    .foregroundStyle(KertoPalette.gold)
-                Text("CARD  •  CREATIVE WORKSPACE")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(1.7)
+            VStack(alignment: .leading, spacing: 7) {
+                KertoBrandMark()
+                Text("BLACK & GOLD CREATIVE WORKSPACE")
+                    .font(.system(size: 8, weight: .bold))
+                    .tracking(1.5)
                     .foregroundStyle(KertoPalette.muted)
             }
             Spacer()
             Image(systemName: "circle.hexagongrid.fill")
-                .font(.system(size: 29))
+                .font(.system(size: 27))
                 .foregroundStyle(KertoPalette.gold)
                 .padding(12)
+                .background(KertoPalette.panel, in: Circle())
                 .overlay(Circle().stroke(KertoPalette.gold.opacity(0.35), lineWidth: 1))
         }
         .padding(.vertical, 8)
@@ -168,9 +203,8 @@ private struct KertoHomeView: View {
                 RoundedRectangle(cornerRadius: 22)
                     .fill(LinearGradient(colors: [Color(red: 0.24, green: 0.19, blue: 0.08), KertoPalette.panel, .black], startPoint: .topLeading, endPoint: .bottomTrailing))
                 VStack(alignment: .leading, spacing: 9) {
-                    Image(systemName: "rectangle.on.rectangle.angled")
-                        .font(.system(size: 27, weight: .medium))
-                        .foregroundStyle(KertoPalette.gold)
+                    KertoBrandMark()
+                    .padding(.bottom, 3)
                     Text("OTVORIŤ GRAFICKÉ ŠTÚDIO")
                         .font(.caption.weight(.bold))
                         .tracking(1.3)
@@ -197,10 +231,7 @@ private struct KertoHomeView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("KERTO CARD")
-                .font(.caption.weight(.bold))
-                .tracking(1.5)
-                .foregroundStyle(KertoPalette.gold)
+            KertoBrandMark(compact: true)
             Text("Natívny základ aplikácie. Niektoré moduly sa budú pripájať postupne; ich stav je označený priamo v aplikácii.")
                 .font(.caption)
                 .foregroundStyle(KertoPalette.muted)
@@ -234,8 +265,8 @@ private struct ModuleTile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
         .padding(9)
-        .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 17))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(.white.opacity(0.08), lineWidth: 1))
+        .background(LinearGradient(colors: [Color(red: 0.12, green: 0.10, blue: 0.065), KertoPalette.panel, .black], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 17))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(KertoPalette.gold.opacity(0.20), lineWidth: 0.8))
         .contentShape(RoundedRectangle(cornerRadius: 17))
     }
 }
@@ -555,14 +586,14 @@ private struct KertoSampleCard: View {
     let variant: Int
 
     private var accent: Color {
-        [Color(red: 0.25, green: 0.65, blue: 0.82), KertoPalette.gold, Color(red: 0.68, green: 0.34, blue: 0.82)][variant % 3]
+        [KertoPalette.gold, Color(red: 0.72, green: 0.58, blue: 0.30), Color(red: 0.93, green: 0.82, blue: 0.56)][variant % 3]
     }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
                 RoundedRectangle(cornerRadius: 13)
-                    .fill(LinearGradient(colors: [.black, Color(red: 0.10, green: 0.10, blue: 0.12), accent.opacity(0.38)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: [.black, Color(red: 0.055, green: 0.05, blue: 0.035), accent.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 CardHoloTexture().stroke(accent.opacity(0.65), lineWidth: 0.6)
                     .clipShape(RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 0) {
@@ -577,7 +608,7 @@ private struct KertoSampleCard: View {
                     .foregroundStyle(accent)
                     Spacer()
                     if back {
-                        Text("DESIGNED WITH KERTO")
+                        Text("KERTO CARD  •  DESIGNED WITH KERTO")
                             .font(.system(size: proxy.size.width * 0.035, weight: .bold, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.85))
                         Text("PROJECT \(variant + 1)  •  SAMPLE ARTWORK")
