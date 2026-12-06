@@ -244,6 +244,18 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
 <style>
 .pdf-page-actions button{cursor:pointer}.pdf-page{width:min(100%,900px)}.pdf-tools button{width:100%;margin:5px 0}
 </style>
+
+<style>
+.language-picker{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #4b4229;border-radius:10px;background:#17140d;color:#f0d77f;font-size:12px}
+.language-picker select{max-width:112px;background:transparent;color:#f4e6bd;border:0;outline:none;font:inherit}
+.language-picker option{background:#111827;color:#fff}
+#navBack:disabled,#navForward:disabled{opacity:.35;cursor:not-allowed}
+body[data-screen="studioScreen"] .app-screen.active,body[data-screen="aiScreen"] .app-screen.active,body[data-screen="pdfScreen"] .app-screen.active,body[data-screen="driveScreen"] .app-screen.active{min-height:calc(100dvh - 70px);padding-top:20px}
+body[data-screen="studioScreen"] .layout{min-height:calc(100dvh - 110px)}
+body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:start}
+#aiSpeakToggle{white-space:nowrap}
+@media(max-width:700px){.language-picker{order:-1}.language-picker select{max-width:86px}header{gap:5px;padding:10px}.brand-wordmark small{display:none}.actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}#navBack,#navForward{padding:6px 9px}}
+</style>
 </head>
 <body>
 <header>
@@ -260,7 +272,8 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
   </div>
   <div class="brand-wordmark"><strong>KERŤO CARD</strong><small>CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</small></div>
  </div>
- <div class="actions"><button class="ghost" id="headerHome" style="display:none">← Domov</button>
+ <div class="actions"><button class="ghost" id="navBack" type="button" title="Späť">←</button><button class="ghost" id="navForward" type="button" title="Dopredu">→</button><button class="ghost" id="headerHome" style="display:none">← Home</button>
+  <label class="language-picker" title="Application language"><span>🌐</span><select id="appLanguage" aria-label="Application language"><option value="en">English</option><option value="sk">Slovenčina</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="cs">Čeština</option><option value="pl">Polski</option><option value="pt">Português</option><option value="ar">العربية</option></select></label>
   <button class="ghost" id="saveBtn">Exportovať JSON</button><button class="ghost" id="saveToProjects">Uložiť do projektov</button><button class="ghost" id="loadBtn">Otvoriť projekt</button>
   <button id="pngBtn" class="primary">Export PNG</button><button id="bothPngBtn">Exportovať prednú + zadnú stranu</button><button id="pdfBtn">Tlač / PDF</button><button id="bothPdfBtn">PDF – obe strany</button>
  </div>
@@ -331,7 +344,7 @@ input,select,textarea{background:#0d0c09;border-color:#493918;color:#f6f0df}
  <div class="ai-layout">
   <aside class="ai-intro panel"><div class="ai-orb">✦</div><h2>Tvoj kreatívny partner</h2><p>Opíš, čo chceš na karte alebo fotografii zmeniť. Môžeš pridať súbor alebo nahrať hlasovú poznámku.</p><div class="ai-capability"><b>✧ Grafické úpravy</b><small>Jas, kontrast, farby, rozostrenie a priehľadnosť</small></div><div class="ai-capability"><b>⌁ Práca so súbormi</b><small>Fotografie a projektové podklady</small></div><div class="ai-capability"><b>◉ Hlasový vstup</b><small>Nahratie hlasovej poznámky alebo diktovanie, ak ho prehliadač podporuje</small></div></aside>
   <div class="ai-chat panel">
-   <div class="chat-top"><div class="assistant-avatar">✦</div><div><b>Asistent KERŤO</b><small>Pomoc s návrhom a úpravami</small></div><span class="online-dot"></span></div>
+   <div class="chat-top"><div class="assistant-avatar">✦</div><div><b id="aiAssistantName">KERTO AI Assistant</b><small id="aiAssistantStatus">Voice conversation · preview mode</small></div><button id="aiSpeakToggle" class="attach-btn" type="button" aria-pressed="true">🔊 Voice ON</button><span class="online-dot"></span></div>
    <div id="chatMessages" class="chat-messages"><div class="chat-bubble assistant-bubble">Ahoj! Som pomocník KERŤO. Napíš mi, čo chceš vytvoriť alebo upraviť. Môžeš pripojiť fotografiu, súbor alebo hlasovú poznámku.</div></div>
    <div id="attachmentInfo" class="attachment-info" hidden></div>
    <div class="chat-tools"><label class="attach-btn" for="aiFile">＋ Priložiť súbor</label><input id="aiFile" type="file" accept="image/*,.pdf,.json,.txt,audio/*" hidden><button id="recordVoice" class="attach-btn">● Nahrať hlas</button><button id="dictateVoice" class="attach-btn">🎙 Diktovať</button></div>
@@ -828,9 +841,17 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 <script>
 (function(){
  const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen'];
- function showScreen(id){
+ let activeScreen='homeScreen',historyStack=['homeScreen'],historyIndex=0,restoring=false;
+ function showScreen(id,addHistory=true){
+  if(!screens.includes(id))return;
+  if(addHistory&&!restoring&&id!==activeScreen){historyStack=historyStack.slice(0,historyIndex+1);historyStack.push(id);historyIndex++;history.pushState({kertoScreen:id},'', '#'+id)}
+  activeScreen=id;
   screens.forEach(x=>{const el=document.getElementById(x);if(el)el.classList.toggle('active',x===id)});
+  document.body.dataset.screen=id;
   const home=id==='homeScreen';
+  const back=document.getElementById('navBack'),forward=document.getElementById('navForward');
+  if(back)back.disabled=historyIndex<=0;
+  if(forward)forward.disabled=historyIndex>=historyStack.length-1;
   const headerHome=document.getElementById('headerHome');
   if(headerHome)headerHome.style.display=home?'none':'inline-block';
   const actions=document.querySelector('header .actions');
@@ -839,8 +860,13 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
  }
  window.kertoShowScreen=showScreen;
  document.addEventListener('DOMContentLoaded',()=>{
-  showScreen('homeScreen');
+  showScreen(location.hash&&screens.includes(location.hash.slice(1))?location.hash.slice(1):'homeScreen',false);
   document.getElementById('headerHome')?.addEventListener('click',()=>showScreen('homeScreen'));
+  document.getElementById('navBack')?.addEventListener('click',()=>{if(historyIndex>0){historyIndex--;restoring=true;showScreen(historyStack[historyIndex],false);restoring=false}});
+  document.getElementById('navForward')?.addEventListener('click',()=>{if(historyIndex<historyStack.length-1){historyIndex++;restoring=true;showScreen(historyStack[historyIndex],false);restoring=false}});
+  window.addEventListener('popstate',()=>{const id=history.state?.kertoScreen;if(id&&screens.includes(id)){const idx=historyStack.lastIndexOf(id);if(idx>=0)historyIndex=idx;else{historyStack.push(id);historyIndex=historyStack.length-1}restoring=true;showScreen(id,false);restoring=false}});
+  window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='['){e.preventDefault();document.getElementById('navBack')?.click()}if((e.metaKey||e.ctrlKey)&&e.key===']'){e.preventDefault();document.getElementById('navForward')?.click()}});
+
   document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showScreen('homeScreen')));
   document.getElementById('homeCreate')?.addEventListener('click',()=>showScreen('studioScreen'));
   document.getElementById('homeAI')?.addEventListener('click',()=>showScreen('aiScreen'));
@@ -1333,6 +1359,71 @@ $('driveUpload').addEventListener('change',e=>upload([...e.target.files]));
 const drop=$('driveDrop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');upload([...e.dataTransfer.files])});
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
 window.kertoDriveRefresh=refresh;refresh();
+</script>
+
+
+<script>
+// KERTO multilingual interface. English is the first-run default.
+(()=> {
+ const select=document.getElementById('appLanguage');if(!select)return;
+ const langs=['en','sk','de','fr','es','it','cs','pl','pt','ar'];
+ const t={
+ en:{home:'Home',back:'Back',forward:'Forward',create:'Create a new card',ai:'AI Assistant',members:'Member records',projects:'My projects',drive:'KERTO Drive – my files',pdf:'PDF Studio',security:'Security Center',assets:'My PNG & holographic library',welcome:'Welcome to KERTO CARD',workspace:'WORKSPACE',what:'What would you like to create today?',club:'Club card',loyalty:'Loyalty card',vip:'VIP card',custom:'Custom design',studio:'Graphic Studio',assistant:'KERTO AI Assistant',aihello:'Hello! I am your KERTO assistant. Tell me what you would like to design or change.',send:'Send',attach:'Attach file',dictate:'Speak',voiceon:'Voice ON',voiceoff:'Voice OFF',backhome:'← Home'},
+ sk:{home:'Domov',back:'Späť',forward:'Dopredu',create:'Vytvoriť novú kartu',ai:'AI asistent',members:'Členská evidencia',projects:'Moje projekty',drive:'KERTO Drive – moje súbory',pdf:'PDF štúdio',security:'Bezpečnostné centrum',assets:'Moje PNG vzory a holografy',welcome:'Vitaj v KERŤO CARD',workspace:'PRACOVNÝ PRIESTOR',what:'Čo chceš dnes vytvoriť?',club:'Klubová karta',loyalty:'Vernostná karta',vip:'VIP karta',custom:'Vlastný návrh',studio:'Grafické štúdio',assistant:'Asistent KERŤO',aihello:'Ahoj! Som pomocník KERŤO. Povedz mi, čo chceš navrhnúť alebo zmeniť.',send:'Odoslať',attach:'Priložiť súbor',dictate:'Diktovať',voiceon:'Hlas ZAP',voiceoff:'Hlas VYP',backhome:'← Domov'},
+ de:{home:'Startseite',back:'Zurück',forward:'Weiter',create:'Neue Karte erstellen',ai:'KI-Assistent',members:'Mitgliederverwaltung',projects:'Meine Projekte',drive:'KERTO Drive – meine Dateien',pdf:'PDF Studio',security:'Sicherheitszentrum',assets:'Meine PNGs & Hologramme',welcome:'Willkommen bei KERTO CARD',workspace:'ARBEITSBEREICH',what:'Was möchtest du heute erstellen?',club:'Clubkarte',loyalty:'Treuekarte',vip:'VIP-Karte',custom:'Eigenes Design',studio:'Grafikstudio',assistant:'KERTO KI-Assistent',aihello:'Hallo! Ich bin dein KERTO-Assistent. Was möchtest du gestalten oder ändern?',send:'Senden',attach:'Datei anhängen',dictate:'Sprechen',voiceon:'Sprache AN',voiceoff:'Sprache AUS',backhome:'← Startseite'},
+ fr:{home:'Accueil',back:'Retour',forward:'Suivant',create:'Créer une carte',ai:'Assistant IA',members:'Membres',projects:'Mes projets',drive:'KERTO Drive – mes fichiers',pdf:'Studio PDF',security:'Centre de sécurité',assets:'Mes PNG et hologrammes',welcome:'Bienvenue dans KERTO CARD',workspace:'ESPACE DE TRAVAIL',what:'Que souhaitez-vous créer aujourd’hui ?',club:'Carte de club',loyalty:'Carte de fidélité',vip:'Carte VIP',custom:'Design personnalisé',studio:'Studio graphique',assistant:'Assistant KERTO IA',aihello:'Bonjour ! Je suis votre assistant KERTO. Que souhaitez-vous créer ou modifier ?',send:'Envoyer',attach:'Joindre un fichier',dictate:'Parler',voiceon:'Voix activée',voiceoff:'Voix désactivée',backhome:'← Accueil'},
+ es:{home:'Inicio',back:'Atrás',forward:'Adelante',create:'Crear una tarjeta',ai:'Asistente IA',members:'Miembros',projects:'Mis proyectos',drive:'KERTO Drive – mis archivos',pdf:'Estudio PDF',security:'Centro de seguridad',assets:'Mis PNG y hologramas',welcome:'Bienvenido a KERTO CARD',workspace:'ESPACIO DE TRABAJO',what:'¿Qué quieres crear hoy?',club:'Tarjeta de club',loyalty:'Tarjeta de fidelidad',vip:'Tarjeta VIP',custom:'Diseño personalizado',studio:'Estudio gráfico',assistant:'Asistente KERTO IA',aihello:'¡Hola! Soy tu asistente KERTO. ¿Qué quieres diseñar o cambiar?',send:'Enviar',attach:'Adjuntar archivo',dictate:'Hablar',voiceon:'Voz activada',voiceoff:'Voz desactivada',backhome:'← Inicio'},
+ it:{home:'Home',back:'Indietro',forward:'Avanti',create:'Crea una nuova carta',ai:'Assistente IA',members:'Registro membri',projects:'I miei progetti',drive:'KERTO Drive – i miei file',pdf:'Studio PDF',security:'Centro sicurezza',assets:'I miei PNG e ologrammi',welcome:'Benvenuto in KERTO CARD',workspace:'AREA DI LAVORO',what:'Cosa vuoi creare oggi?',club:'Carta club',loyalty:'Carta fedeltà',vip:'Carta VIP',custom:'Design personalizzato',studio:'Studio grafico',assistant:'Assistente KERTO IA',aihello:'Ciao! Sono il tuo assistente KERTO. Cosa vuoi progettare o modificare?',send:'Invia',attach:'Allega file',dictate:'Parla',voiceon:'Voce attiva',voiceoff:'Voce disattivata',backhome:'← Home'},
+ cs:{home:'Domů',back:'Zpět',forward:'Vpřed',create:'Vytvořit novou kartu',ai:'AI asistent',members:'Evidence členů',projects:'Moje projekty',drive:'KERTO Drive – moje soubory',pdf:'PDF studio',security:'Centrum zabezpečení',assets:'Moje PNG a hologramy',welcome:'Vítej v KERTO CARD',workspace:'PRACOVNÍ PROSTOR',what:'Co chceš dnes vytvořit?',club:'Klubová karta',loyalty:'Věrnostní karta',vip:'VIP karta',custom:'Vlastní návrh',studio:'Grafické studio',assistant:'Asistent KERTO',aihello:'Ahoj! Jsem pomocník KERTO. Co chceš navrhnout nebo změnit?',send:'Odeslat',attach:'Přiložit soubor',dictate:'Diktovat',voiceon:'Hlas zapnut',voiceoff:'Hlas vypnut',backhome:'← Domů'},
+ pl:{home:'Start',back:'Wstecz',forward:'Dalej',create:'Utwórz nową kartę',ai:'Asystent AI',members:'Ewidencja członków',projects:'Moje projekty',drive:'KERTO Drive – moje pliki',pdf:'Studio PDF',security:'Centrum bezpieczeństwa',assets:'Moje PNG i hologramy',welcome:'Witamy w KERTO CARD',workspace:'OBSZAR ROBOCZY',what:'Co chcesz dziś utworzyć?',club:'Karta klubowa',loyalty:'Karta lojalnościowa',vip:'Karta VIP',custom:'Własny projekt',studio:'Studio graficzne',assistant:'Asystent KERTO AI',aihello:'Cześć! Jestem asystentem KERTO. Co chcesz zaprojektować lub zmienić?',send:'Wyślij',attach:'Dołącz plik',dictate:'Mów',voiceon:'Głos włączony',voiceoff:'Głos wyłączony',backhome:'← Start'},
+ pt:{home:'Início',back:'Voltar',forward:'Avançar',create:'Criar novo cartão',ai:'Assistente IA',members:'Registo de membros',projects:'Os meus projetos',drive:'KERTO Drive – os meus ficheiros',pdf:'Estúdio PDF',security:'Centro de segurança',assets:'Os meus PNG e hologramas',welcome:'Bem-vindo ao KERTO CARD',workspace:'ÁREA DE TRABALHO',what:'O que pretende criar hoje?',club:'Cartão de clube',loyalty:'Cartão de fidelidade',vip:'Cartão VIP',custom:'Design personalizado',studio:'Estúdio gráfico',assistant:'Assistente KERTO IA',aihello:'Olá! Sou o assistente KERTO. O que pretende criar ou alterar?',send:'Enviar',attach:'Anexar ficheiro',dictate:'Falar',voiceon:'Voz ligada',voiceoff:'Voz desligada',backhome:'← Início'},
+ ar:{home:'الرئيسية',back:'رجوع',forward:'التالي',create:'إنشاء بطاقة جديدة',ai:'مساعد الذكاء الاصطناعي',members:'سجل الأعضاء',projects:'مشاريعي',drive:'ملفاتي KERTO Drive',pdf:'استوديو PDF',security:'مركز الأمان',assets:'ملفات PNG والهولوغرام',welcome:'مرحباً بك في KERTO CARD',workspace:'مساحة العمل',what:'ماذا تريد أن تنشئ اليوم؟',club:'بطاقة النادي',loyalty:'بطاقة الولاء',vip:'بطاقة VIP',custom:'تصميم مخصص',studio:'استوديو التصميم',assistant:'مساعد KERTO',aihello:'مرحباً! أنا مساعد KERTO. ماذا تريد أن تصمم أو تغير؟',send:'إرسال',attach:'إرفاق ملف',dictate:'تحدث',voiceon:'الصوت يعمل',voiceoff:'الصوت متوقف',backhome:'← الرئيسية'}
+ };
+ const map={homeCreate:'create',homeAI:'ai',homeMembers:'members',homeProjects:'projects',homeDrive:'drive',homePDF:'pdf',homeSecurity:'security',homeAssets:'assets'};
+ function apply(code){
+  const d=t[code]||t.en;document.documentElement.lang=code;document.documentElement.dir=code==='ar'?'rtl':'ltr';
+  select.value=code;localStorage.setItem('kertoLanguage',code);
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el){const b=el.querySelector('b');if(id==='homeCreate'||id==='homeAI')el.textContent=(id==='homeCreate'?'＋ ':'✦ ')+d[key];else if(b)b.textContent=d[key]}});
+  const title=document.querySelector('#homeScreen .hero h1');if(title)title.innerHTML=d.welcome.replace('KERTO CARD','<span>KERTO CARD</span>');
+  const h2=document.querySelector('#homeScreen .home-section-head h2');if(h2&&code!=='sk')h2.textContent=d.what;
+  const tiles=[...document.querySelectorAll('.home-tile b')];['club','loyalty','vip','custom'].forEach((k,i)=>{if(tiles[i])tiles[i].textContent=d[k]});
+  const aiName=document.getElementById('aiAssistantName');if(aiName)aiName.textContent=d.assistant;
+  const aiStatus=document.getElementById('aiAssistantStatus');if(aiStatus)aiStatus.textContent=code==='en'?'Voice conversation · preview mode':'Hlasová konverzácia · ukážkový režim';
+  const send=document.getElementById('sendChat');if(send)send.textContent=d.send+' ↑';
+  const attach=document.querySelector('label[for="aiFile"]');if(attach)attach.textContent='＋ '+d.attach;
+  const dictate=document.getElementById('dictateVoice');if(dictate)dictate.textContent='🎙 '+d.dictate;
+  const back=document.getElementById('headerHome');if(back)back.textContent=d.backhome;
+  document.querySelectorAll('[data-home]').forEach(el=>el.textContent=d.backhome);
+  const speech=document.getElementById('aiSpeakToggle');if(speech)speech.textContent=speech.dataset.enabled==='false'? '🔇 '+d.voiceoff:'🔊 '+d.voiceon;
+ }
+ select.addEventListener('change',()=>apply(select.value));
+ const saved=localStorage.getItem('kertoLanguage');apply(langs.includes(saved)?saved:'en');
+ window.kertoLanguage=()=>select.value;
+ window.kertoSpeechLocale=()=>({en:'en-US',sk:'sk-SK',de:'de-DE',fr:'fr-FR',es:'es-ES',it:'it-IT',cs:'cs-CZ',pl:'pl-PL',pt:'pt-PT',ar:'ar-SA'}[select.value]||'en-US');
+})();
+</script>
+
+
+<script>
+// Voice replies use the device/browser speech engine. AI generation is not connected yet.
+(()=> {
+ const toggle=document.getElementById('aiSpeakToggle');if(!toggle)return;
+ let enabled=true;
+ const speak=text=>{
+  if(!enabled||!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=window.kertoSpeechLocale?.()||'en-US';utterance.rate=1;utterance.pitch=1;
+  const voices=window.speechSynthesis.getVoices();const lang=utterance.lang.toLowerCase().split('-')[0];
+  utterance.voice=voices.find(v=>v.lang.toLowerCase().startsWith(lang))||null;
+  window.speechSynthesis.speak(utterance);
+ };
+ toggle.addEventListener('click',()=>{enabled=!enabled;toggle.dataset.enabled=String(enabled);toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'🔊 Voice ON':'🔇 Voice OFF';if(!enabled)window.speechSynthesis?.cancel()});
+ const messages=document.getElementById('chatMessages');
+ if(messages)new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(node=>{if(node.nodeType===1&&node.classList?.contains('assistant-bubble'))speak(node.textContent)}))).observe(messages,{childList:true});
+ const dictate=document.getElementById('dictateVoice');
+ if(dictate){const original=dictate.onclick;dictate.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;setTimeout(()=>{const prompt=document.getElementById('chatPrompt');if(prompt&&prompt.value){}},250)})}
+})();
 </script>
 
 </body></html>');
