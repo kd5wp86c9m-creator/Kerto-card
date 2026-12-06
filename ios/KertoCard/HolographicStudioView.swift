@@ -49,7 +49,10 @@ struct HolographicStudioView: View {
     @State private var status = "Pripravené na detailnú úpravu"
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var importedImage: UIImage?
-    @State private var layerOpacity: Double = 1
+    @State private var hologramOpacity: Double = 1
+    @State private var chipOpacity: Double = 1
+    @State private var patternOpacity: Double = 1
+    @State private var foilOpacity: Double = 1
 
     private var effectiveZoom: CGFloat { min(max(zoom * gestureZoom, 1), 12) }
 
@@ -139,10 +142,10 @@ struct HolographicStudioView: View {
                             showMicroPattern: showMicroPattern,
                             showFoil: showFoil,
                             importedImage: importedImage,
-                            hologramOpacity: layerOpacity,
-                            chipOpacity: layerOpacity,
-                            patternOpacity: layerOpacity,
-                            foilOpacity: layerOpacity)
+                            hologramOpacity: hologramOpacity,
+                            chipOpacity: chipOpacity,
+                            patternOpacity: patternOpacity,
+                            foilOpacity: foilOpacity)
                     .frame(width: proxy.size.width * 0.88, height: proxy.size.height * 0.62)
                     .scaleEffect(effectiveZoom)
                     .offset(offset)
@@ -292,6 +295,16 @@ struct HolographicStudioView: View {
         .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 17))
     }
 
+    private var selectedLayerOpacity: Binding<Double> {
+        switch selectedLayer {
+        case 0: return $hologramOpacity
+        case 1: return $chipOpacity
+        case 2: return $patternOpacity
+        case 3: return $foilOpacity
+        default: return .constant(1)
+        }
+    }
+
     private var selectedLayerControls: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -300,11 +313,11 @@ struct HolographicStudioView: View {
                     .tracking(1.1)
                     .foregroundStyle(HoloPalette.gold)
                 Spacer()
-                Text("\(Int(layerOpacity * 100)) %")
+                Text("\(Int(selectedLayerOpacity.wrappedValue * 100)) %")
                     .font(.caption.monospacedDigit().bold())
                     .foregroundStyle(HoloPalette.gold)
             }
-            Slider(value: $layerOpacity, in: 0...1)
+            Slider(value: selectedLayerOpacity, in: 0...1)
                 .tint(HoloPalette.gold)
             Text("Krytie vybratej grafickej vrstvy")
                 .font(.caption2)
