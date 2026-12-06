@@ -373,8 +373,8 @@ private struct KertoCardsView: View {
                         .buttonStyle(.bordered)
                         .tint(KertoPalette.gold)
                 } else {
-                    ForEach(Array(projects.enumerated()), id: \.element.id) { index, project in
-                        projectRow(project, index: index)
+                    ForEach(projects) { project in
+                        projectRow(project, index: projects.firstIndex(where: { $0.id == project.id }) ?? 0)
                     }
                 }
 
