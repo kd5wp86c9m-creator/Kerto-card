@@ -9,6 +9,7 @@ Pôvodné webové štúdio zostáva zachované. Editor podporuje prednú a zadn�
 ### Fotografické výbery
 - Voľné označovanie štetcom s nastaviteľnou veľkosťou.
 - Polygonálne laso na výber nepravidelných oblastí.
+- Obdĺžnikový a eliptický výber.
 - Čarovná palička na súvislé oblasti podobnej farby s nastaviteľnou toleranciou.
 - Pridávanie, odoberanie a invertovanie výberu.
 - Vrátenie posledných krokov výberu.
@@ -23,6 +24,8 @@ Jas, kontrast, sýtosť, odtieň, sépia, rozostrenie a nepriehľadnosť. Filtre
 ZC300 používa 300 dpi a špecifikovaný obrazový raster **1006 × 640 px**. KERTO exportuje PNG v tomto rozmere a zachováva filtre vrstiev. Oficiálne parametre: [Zebra ZC300](https://www.zebra.com/us/en/products/spec-sheets/printers/card/zc300-series.html).
 
 PDF/tlačový dialóg používa rozmer CR80. Presné zarovnanie okrajov sa môže líšiť podľa ovládača a nastavenia tlačiarne; pred sériovou výrobou odporúčame skúšobnú kartu.
+
+PDF workflow podporuje tlač oboch strán ako dvoch strán CR80 výstupu.
 
 V natívnej aplikácii je zatiaľ dostupná diagnostika dosiahnuteľnosti tlačiarne v lokálnej sieti (TCP port 9100). **Nie je to ešte priame odoslanie tlačovej úlohy**: na to treba overenú kompatibilnú tlačovú cestu/SDK alebo hostiteľský ovládač. ZC300 má USB/Ethernet; Wi‑Fi je voliteľná konfigurácia.
 
