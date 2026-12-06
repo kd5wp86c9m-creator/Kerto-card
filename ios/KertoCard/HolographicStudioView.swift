@@ -63,6 +63,7 @@ struct HolographicStudioView: View {
     @State private var redoSelections: [[HoloSelection]] = []
     @State private var activePoints: [HoloSelectionPoint] = []
     @State private var brushWidth: Double = 0.025
+    @State private var clipEffectsToSelection = false
     @AppStorage("kerto_holo_selection_v1") private var savedSelections = "[]"
 
     private var effectiveZoom: CGFloat { min(max(zoom * gestureZoom, 1), 12) }
@@ -128,7 +129,9 @@ struct HolographicStudioView: View {
                 hologramOpacity: hologramOpacity,
                 chipOpacity: chipOpacity,
                 patternOpacity: patternOpacity,
-                foilOpacity: foilOpacity
+                foilOpacity: foilOpacity,
+                selections: selections,
+                clipEffectsToSelection: clipEffectsToSelection
             )
             .frame(width: 1011, height: 638)
         )
@@ -181,7 +184,9 @@ struct HolographicStudioView: View {
                             hologramOpacity: hologramOpacity,
                             chipOpacity: chipOpacity,
                             patternOpacity: patternOpacity,
-                            foilOpacity: foilOpacity)
+                            foilOpacity: foilOpacity,
+                            selections: selections,
+                            clipEffectsToSelection: clipEffectsToSelection)
                     .frame(width: proxy.size.width * 0.88, height: proxy.size.height * 0.62)
                     .overlay { selectionCanvas }
                     .scaleEffect(effectiveZoom)
@@ -334,6 +339,10 @@ struct HolographicStudioView: View {
                 }
                 Text(selectedTool == .brush ? "Kresli prstom po karte." : "Potiahni prstom a vytvor uzavretú oblasť.")
                     .font(.caption2).foregroundStyle(HoloPalette.muted)
+                Toggle("Obmedziť efekty na výber", isOn: $clipEffectsToSelection)
+                    .font(.caption)
+                    .tint(HoloPalette.gold)
+                    .disabled(!selections.contains(where: \.isClosed))
                 HStack {
                     Button { undoSelection() } label: { Label("Späť", systemImage: "arrow.uturn.backward") }
                         .disabled(selections.isEmpty)
@@ -479,6 +488,8 @@ private struct CardArtwork: View {
     let chipOpacity: Double
     let patternOpacity: Double
     let foilOpacity: Double
+    let selections: [HoloSelection]
+    let clipEffectsToSelection: Bool
 
     var body: some View {
         GeometryReader { proxy in
@@ -499,6 +510,7 @@ private struct CardArtwork: View {
                         .stroke(Color.cyan.opacity(0.38), lineWidth: 0.55)
                         .opacity(patternOpacity)
                         .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
+                        .modifier(SelectionEffectClip(selections: selections, enabled: clipEffectsToSelection))
                 }
                 if showHologram {
                     HologramPatch()
@@ -508,6 +520,7 @@ private struct CardArtwork: View {
                         .rotationEffect(.degrees(-8))
                         .position(x: size.width * 0.79, y: size.height * 0.52)
                         .opacity(hologramOpacity)
+                        .modifier(SelectionEffectClip(selections: selections, enabled: clipEffectsToSelection))
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -543,6 +556,38 @@ private struct CardArtwork: View {
             .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
             .overlay(RoundedRectangle(cornerRadius: size.height * 0.09).stroke(.white.opacity(0.2), lineWidth: 1))
             .shadow(color: .cyan.opacity(0.12), radius: 16)
+        }
+    }
+}
+
+private struct SelectionMaskShape: Shape {
+    let selections: [HoloSelection]
+
+    func path(in rect: CGRect) -> Path {
+        var result = Path()
+        for selection in selections where selection.isClosed {
+            guard let first = selection.points.first else { continue }
+            var path = Path()
+            path.move(to: CGPoint(x: first.x * rect.width, y: first.y * rect.height))
+            for point in selection.points.dropFirst() {
+                path.addLine(to: CGPoint(x: point.x * rect.width, y: point.y * rect.height))
+            }
+            path.closeSubpath()
+            result.addPath(path)
+        }
+        return result
+    }
+}
+
+private struct SelectionEffectClip: ViewModifier {
+    let selections: [HoloSelection]
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled && selections.contains(where: \.isClosed) {
+            content.clipShape(SelectionMaskShape(selections: selections))
+        } else {
+            content
         }
     }
 }
