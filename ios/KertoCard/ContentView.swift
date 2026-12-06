@@ -102,7 +102,7 @@ struct ContentView: View {
         (() => {
           const input = document.getElementById('logoImage');
           if (!input) return 'missing-input';
-          const bytes = Uint8Array.from(atob('(base64)'), c => c.charCodeAt(0));
+          const bytes = Uint8Array.from(atob('\(base64)'), c => c.charCodeAt(0));
           const file = new File([bytes], 'kerto-capture.jpg', {type:'image/jpeg'});
           const transfer = new DataTransfer();
           transfer.items.add(file);
