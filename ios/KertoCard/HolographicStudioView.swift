@@ -26,6 +26,12 @@ private enum HoloTool: String, CaseIterable, Identifiable {
     }
 }
 
+private struct HoloSelectionPoint: Codable { var x: Double; var y: Double }
+private struct HoloSelection: Codable, Identifiable {
+    var id = UUID()
+    var points: [HoloSelectionPoint]
+    var isClosed: Bool
+}
 private struct HoloLayer: Identifiable {
     let id: Int
     let name: String
@@ -53,6 +59,11 @@ struct HolographicStudioView: View {
     @State private var chipOpacity: Double = 1
     @State private var patternOpacity: Double = 1
     @State private var foilOpacity: Double = 1
+    @State private var selections: [HoloSelection] = []
+    @State private var redoSelections: [[HoloSelection]] = []
+    @State private var activePoints: [HoloSelectionPoint] = []
+    @State private var brushWidth: Double = 0.025
+    @AppStorage("kerto_holo_selection_v1") private var savedSelections = "[]"
 
     private var effectiveZoom: CGFloat { min(max(zoom * gestureZoom, 1), 12) }
 
@@ -100,6 +111,8 @@ struct HolographicStudioView: View {
                 }
             }
         }
+        .onAppear(perform: restoreSelections)
+        .onChange(of: selections) { _, value in persistSelections(value) }
         .tint(HoloPalette.gold)
         .preferredColorScheme(.dark)
     }
@@ -170,6 +183,7 @@ struct HolographicStudioView: View {
                             patternOpacity: patternOpacity,
                             foilOpacity: foilOpacity)
                     .frame(width: proxy.size.width * 0.88, height: proxy.size.height * 0.62)
+                    .overlay { selectionCanvas }
                     .scaleEffect(effectiveZoom)
                     .offset(offset)
                     .gesture(
@@ -313,9 +327,98 @@ struct HolographicStudioView: View {
             Toggle("Zobraziť pomocnú mriežku", isOn: $showGrid)
                 .font(.footnote)
                 .tint(HoloPalette.gold)
+            if selectedTool != .inspect {
+                HStack(spacing: 12) {
+                    Text("Veľkosť nástroja").font(.caption).foregroundStyle(.white)
+                    Slider(value: $brushWidth, in: 0.005...0.09).tint(HoloPalette.gold)
+                }
+                Text(selectedTool == .brush ? "Kresli prstom po karte." : "Potiahni prstom a vytvor uzavretú oblasť.")
+                    .font(.caption2).foregroundStyle(HoloPalette.muted)
+                HStack {
+                    Button { undoSelection() } label: { Label("Späť", systemImage: "arrow.uturn.backward") }
+                        .disabled(selections.isEmpty)
+                    Button { redoSelection() } label: { Label("Znova", systemImage: "arrow.uturn.forward") }
+                        .disabled(redoSelections.isEmpty)
+                    Spacer()
+                    Button("Vymazať výber", role: .destructive) {
+                        guard !selections.isEmpty else { return }
+                        redoSelections.append(selections); selections.removeAll()
+                    }.disabled(selections.isEmpty)
+                }.font(.caption.weight(.semibold)).tint(HoloPalette.gold)
+            }
         }
         .padding(15)
         .background(HoloPalette.panel, in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    private var selectionCanvas: some View {
+        GeometryReader { proxy in
+            Canvas { context, size in
+                for item in selections {
+                    let path = makePath(item, size: size)
+                    if item.isClosed { context.fill(path, with: .color(HoloPalette.gold.opacity(0.20))) }
+                    context.stroke(path, with: .color(.cyan.opacity(0.95)),
+                        style: StrokeStyle(lineWidth: max(1.5, size.width * brushWidth * 0.45), lineCap: .round, lineJoin: .round))
+                }
+                if !activePoints.isEmpty {
+                    let active = HoloSelection(points: activePoints, isClosed: selectedTool != .brush)
+                    let path = makePath(active, size: size)
+                    if active.isClosed { context.fill(path, with: .color(HoloPalette.gold.opacity(0.18))) }
+                    context.stroke(path, with: .color(HoloPalette.gold),
+                        style: StrokeStyle(lineWidth: max(1.5, size.width * brushWidth * 0.45), lineCap: .round, lineJoin: .round))
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(selectedTool == .inspect ? nil : DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let point = HoloSelectionPoint(
+                        x: min(max(value.location.x / max(proxy.size.width, 1), 0), 1),
+                        y: min(max(value.location.y / max(proxy.size.height, 1), 0), 1))
+                    if activePoints.isEmpty { activePoints = [point] } else { activePoints.append(point) }
+                }
+                .onEnded { _ in
+                    guard activePoints.count > 1 else { activePoints = []; return }
+                    redoSelections.removeAll()
+                    selections.append(HoloSelection(points: activePoints, isClosed: selectedTool != .brush))
+                    activePoints = []
+                    status = selectedTool == .brush ? "Výber štetcom uložený" : "Oblasť výberu uložená"
+                })
+            .allowsHitTesting(selectedTool != .inspect)
+        }
+    }
+
+    private func makePath(_ item: HoloSelection, size: CGSize) -> Path {
+        var path = Path()
+        guard let first = item.points.first else { return path }
+        path.move(to: CGPoint(x: first.x * size.width, y: first.y * size.height))
+        for point in item.points.dropFirst() {
+            path.addLine(to: CGPoint(x: point.x * size.width, y: point.y * size.height))
+        }
+        if item.isClosed { path.closeSubpath() }
+        return path
+    }
+
+    private func undoSelection() {
+        guard !selections.isEmpty else { return }
+        redoSelections.append(selections); selections.removeLast()
+        status = "Posledný výber vrátený späť"
+    }
+
+    private func redoSelection() {
+        guard let previous = redoSelections.popLast() else { return }
+        selections = previous; status = "Výber obnovený"
+    }
+
+    private func restoreSelections() {
+        guard let data = savedSelections.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode([HoloSelection].self, from: data) else { return }
+        selections = decoded
+    }
+
+    private func persistSelections(_ value: [HoloSelection]) {
+        guard let data = try? JSONEncoder().encode(value),
+              let json = String(data: data, encoding: .utf8) else { return }
+        savedSelections = json
     }
 
     private var selectedLayerOpacity: Binding<Double> {
