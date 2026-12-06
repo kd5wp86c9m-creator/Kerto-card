@@ -1084,6 +1084,48 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 </style>
 
 
+<style>
+.document-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+.doc-type-card{background:#111c2e;border:1px solid #293950;border-radius:14px;padding:13px;min-width:0}
+.doc-type-card h3{margin:12px 0 5px;color:#eef4ff}
+.doc-type-card p{font-size:11px;line-height:1.5;color:#a9b8cc;margin:0}
+.doc-mock{height:130px;border-radius:10px;padding:13px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;box-shadow:0 12px 28px #0007;transform:perspective(600px) rotateY(-7deg);animation:docFloat 4s ease-in-out infinite alternate}
+.doc-mock:after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,#ffffff66 48%,transparent 56%);transform:translateX(-45%);animation:docShine 5s linear infinite}
+.doc-mock b{font-size:10px;letter-spacing:.6px;z-index:1}.doc-mock small{font-size:8px;z-index:1}.doc-watermark{position:absolute;z-index:2;right:7px;bottom:9px;font-size:10px;font-weight:900;letter-spacing:1px;color:#fff;background:#b52f42d9;padding:4px 6px;transform:rotate(-8deg)}
+.doc-lines{width:55%;height:28px;border-radius:4px;background:repeating-linear-gradient(0deg,#ffffff88 0 2px,transparent 2px 8px);margin-top:auto;opacity:.45}
+.doc-mock.health{background:linear-gradient(125deg,#f4f7f7,#c5e6df 45%,#2b8276);color:#173d48}
+.doc-mock.idcard{background:linear-gradient(125deg,#d8e7f2,#7096b9 55%,#183e63);color:#102c47}
+.doc-mock.driving{background:linear-gradient(125deg,#e5edf4,#9bb2c9 55%,#36516d);color:#172f48}
+@keyframes docFloat{to{transform:perspective(600px) rotateY(7deg) translateY(-5px)}}
+@keyframes docShine{to{transform:translateX(45%)}}
+.pdf-launch{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border:1px solid #31536a;border-radius:15px;background:linear-gradient(115deg,#152a3c,#102131)}
+.pdf-launch h2{font-size:20px;color:#eff7ff;margin:6px 0}.pdf-launch p{font-size:12px;color:#a9b8cc;margin:0}
+.pdf-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;padding:14px;max-width:1500px;margin:auto}
+.pdf-tools{height:max-content}.pdf-workspace{min-height:650px;background:#0c1523}
+.pdf-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #293950}
+.pdf-preview{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px;min-height:560px}
+.pdf-empty{text-align:center;color:#9fb1c7;margin:auto;max-width:420px}.pdf-empty>div{font-size:46px;color:#70d6c3}.pdf-empty h2{font-size:16px;color:#eaf2ff}
+.pdf-page{width:min(100%,760px);background:#fff;color:#172033;padding:12px;border-radius:8px;box-shadow:0 14px 35px #0008}
+.pdf-page-label{font-size:11px;color:#4c5d70;margin-bottom:8px;overflow-wrap:anywhere}
+.pdf-frame{width:100%;height:720px;border:0;background:#fff}.pdf-image{display:block;max-width:100%;max-height:760px;object-fit:contain;margin:auto}
+.pdf-page-actions{display:flex;justify-content:flex-end;gap:6px;padding-top:8px}.pdf-page-actions button{min-height:32px;padding:5px 9px;font-size:11px}
+@media(max-width:850px){.document-types{grid-template-columns:1fr}.doc-mock{height:150px}.pdf-layout{grid-template-columns:1fr}.pdf-launch{align-items:flex-start;flex-direction:column}.pdf-frame{height:520px}}
+@media print{.pdf-page{box-shadow:none}}
+</style>
+<style>
+.asset-launch{margin-top:14px;background:linear-gradient(115deg,#20213d,#14283b);border-color:#4b4b7a}
+.assets-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px auto;max-width:1500px}
+.assets-intro h2{margin:0 0 7px;color:#eef4ff;font-size:19px}.assets-intro p{margin:0;color:#a9b8cc;font-size:12px;line-height:1.6;max-width:620px}
+.asset-upload{display:grid;gap:7px;justify-items:start;flex:0 0 auto}.asset-upload input{display:none}.upload-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:11px 15px;border-radius:9px}.asset-upload small{font-size:10px;color:#8fa5bd}
+.asset-filterbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1500px;margin:12px auto}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px;max-width:1500px;margin:16px auto}
+.asset-card{border:1px solid #2b4059;border-radius:13px;background:#111e30;overflow:hidden;min-width:0}
+.asset-card>img{width:100%;height:155px;object-fit:contain;background-color:#17283b;background-image:linear-gradient(45deg,#ffffff0b 25%,transparent 25%),linear-gradient(-45deg,#ffffff0b 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff0b 75%),linear-gradient(-45deg,transparent 75%,#ffffff0b 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.asset-meta{padding:11px;display:grid;gap:6px}.asset-meta>b{font-size:13px;color:#edf5ff;overflow-wrap:anywhere}.asset-meta>small{font-size:10px;color:#9db1c8}
+.asset-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.asset-actions button{font-size:10px;padding:7px 8px;min-height:32px}.asset-actions .danger{border-color:#70414a;color:#ffb8c0}
+.asset-empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#9fb1c7}.asset-empty>div{font-size:42px;color:#9b9ce9}.asset-empty h3{color:#edf5ff}
+@media(max-width:700px){.assets-intro{align-items:flex-start;flex-direction:column}.asset-filterbar{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-card>img{height:120px}.asset-actions button{flex:1}}
+</style>
 <script>
 // KERŤO PDF Studio – lokálne spracovanie v prehliadači.
 (function(){
@@ -1123,62 +1165,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   if(!files.length){alert('Najprv otvor PDF alebo obrázok.');return}
   const size=$('pdfPageSize').value,orient=$('pdfOrientation').value,scale=Number($('pdfScale').value)/100,note=$('pdfNote').value;
   const w=window.open('','_blank');if(!w){alert('Prehliadač zablokoval nové okno. Povoľ vyskakovacie okná pre export.');return}
-  const css=`@page{size:${size==='fit'?'A4':size} ${orient};margin:12mm}body{margin:0;font-family:Arial,sans-serif;color:#111}.sheet{height:calc(100vh - 24mm);display:flex;align-items:center;justify-content:center;page-break-after:always;position:relative}.sheet img{max-width:${100*scale}%;max-height:${100*scale}%;object-fit:contain}.note{position:absolute;bottom:0;left:0;font-size:10pt}`;
-  w.document.write('<!doctype html><html><head><title>KERŤO PDF export</title><style>'+css+'</style>
-<style>
-.document-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 22px}
-.doc-type-card{background:#111c2e;border:1px solid #293950;border-radius:14px;padding:13px;min-width:0}
-.doc-type-card h3{margin:12px 0 5px;color:#eef4ff}
-.doc-type-card p{font-size:11px;line-height:1.5;color:#a9b8cc;margin:0}
-.doc-mock{height:130px;border-radius:10px;padding:13px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;box-shadow:0 12px 28px #0007;transform:perspective(600px) rotateY(-7deg);animation:docFloat 4s ease-in-out infinite alternate}
-.doc-mock:after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,#ffffff66 48%,transparent 56%);transform:translateX(-45%);animation:docShine 5s linear infinite}
-.doc-mock b{font-size:10px;letter-spacing:.6px;z-index:1}.doc-mock small{font-size:8px;z-index:1}.doc-watermark{position:absolute;z-index:2;right:7px;bottom:9px;font-size:10px;font-weight:900;letter-spacing:1px;color:#fff;background:#b52f42d9;padding:4px 6px;transform:rotate(-8deg)}
-.doc-lines{width:55%;height:28px;border-radius:4px;background:repeating-linear-gradient(0deg,#ffffff88 0 2px,transparent 2px 8px);margin-top:auto;opacity:.45}
-.doc-mock.health{background:linear-gradient(125deg,#f4f7f7,#c5e6df 45%,#2b8276);color:#173d48}
-.doc-mock.idcard{background:linear-gradient(125deg,#d8e7f2,#7096b9 55%,#183e63);color:#102c47}
-.doc-mock.driving{background:linear-gradient(125deg,#e5edf4,#9bb2c9 55%,#36516d);color:#172f48}
-@keyframes docFloat{to{transform:perspective(600px) rotateY(7deg) translateY(-5px)}}
-@keyframes docShine{to{transform:translateX(45%)}}
-.pdf-launch{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border:1px solid #31536a;border-radius:15px;background:linear-gradient(115deg,#152a3c,#102131)}
-.pdf-launch h2{font-size:20px;color:#eff7ff;margin:6px 0}.pdf-launch p{font-size:12px;color:#a9b8cc;margin:0}
-.pdf-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;padding:14px;max-width:1500px;margin:auto}
-.pdf-tools{height:max-content}.pdf-workspace{min-height:650px;background:#0c1523}
-.pdf-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #293950}
-.pdf-preview{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px;min-height:560px}
-.pdf-empty{text-align:center;color:#9fb1c7;margin:auto;max-width:420px}.pdf-empty>div{font-size:46px;color:#70d6c3}.pdf-empty h2{font-size:16px;color:#eaf2ff}
-.pdf-page{width:min(100%,760px);background:#fff;color:#172033;padding:12px;border-radius:8px;box-shadow:0 14px 35px #0008}
-.pdf-page-label{font-size:11px;color:#4c5d70;margin-bottom:8px;overflow-wrap:anywhere}
-.pdf-frame{width:100%;height:720px;border:0;background:#fff}.pdf-image{display:block;max-width:100%;max-height:760px;object-fit:contain;margin:auto}
-.pdf-page-actions{display:flex;justify-content:flex-end;gap:6px;padding-top:8px}.pdf-page-actions button{min-height:32px;padding:5px 9px;font-size:11px}
-@media(max-width:850px){.document-types{grid-template-columns:1fr}.doc-mock{height:150px}.pdf-layout{grid-template-columns:1fr}.pdf-launch{align-items:flex-start;flex-direction:column}.pdf-frame{height:520px}}
-@media print{.pdf-page{box-shadow:none}}
-</style>
-
-<style>
-.asset-launch{margin-top:14px;background:linear-gradient(115deg,#20213d,#14283b);border-color:#4b4b7a}
-.assets-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px auto;max-width:1500px}
-.assets-intro h2{margin:0 0 7px;color:#eef4ff;font-size:19px}.assets-intro p{margin:0;color:#a9b8cc;font-size:12px;line-height:1.6;max-width:620px}
-.asset-upload{display:grid;gap:7px;justify-items:start;flex:0 0 auto}.asset-upload input{display:none}.upload-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:11px 15px;border-radius:9px}.asset-upload small{font-size:10px;color:#8fa5bd}
-.asset-filterbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1500px;margin:12px auto}
-.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px;max-width:1500px;margin:16px auto}
-.asset-card{border:1px solid #2b4059;border-radius:13px;background:#111e30;overflow:hidden;min-width:0}
-.asset-card>img{width:100%;height:155px;object-fit:contain;background-color:#17283b;background-image:linear-gradient(45deg,#ffffff0b 25%,transparent 25%),linear-gradient(-45deg,#ffffff0b 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff0b 75%),linear-gradient(-45deg,transparent 75%,#ffffff0b 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
-.asset-meta{padding:11px;display:grid;gap:6px}.asset-meta>b{font-size:13px;color:#edf5ff;overflow-wrap:anywhere}.asset-meta>small{font-size:10px;color:#9db1c8}
-.asset-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.asset-actions button{font-size:10px;padding:7px 8px;min-height:32px}.asset-actions .danger{border-color:#70414a;color:#ffb8c0}
-.asset-empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#9fb1c7}.asset-empty>div{font-size:42px;color:#9b9ce9}.asset-empty h3{color:#edf5ff}
-@media(max-width:700px){.assets-intro{align-items:flex-start;flex-direction:column}.asset-filterbar{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-card>img{height:120px}.asset-actions button{flex:1}}
-</style>
-</head><body>');
-  let pending=0;
-  files.forEach(f=>{
-   if(f.type==='application/pdf'){
-    w.document.write('<div class="sheet"><p>Vstupný PDF: '+f.name.replace(/[&<>"]/g,'')+'<br>Pre zachovanie pôvodných strán použi „Stiahnuť pôvodný súbor“. Tento prehliadač nevkladá PDF stránky do zlúčeného exportu automaticky.</p></div>');
-   }else{
-    const safe=f.url;
-    w.document.write('<div class="sheet"><img src="'+safe+'">'+(note?'<div class="note">'+note.replace(/[&<>"]/g,'')+'</div>':'')+'</div>');
-   }
-  });
-  w.document.write('
+  const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const css=`@page{size:${size==='fit'?'A4':size} ${orient};margin:12mm}body{margin:0;font-family:Arial,sans-serif;color:#111}.sheet{min-height:calc(100vh - 24mm);display:flex;align-items:center;justify-content:center;page-break-after:always;position:relative;box-sizing:border-box}.sheet img{max-width:${100*scale}%;max-height:${100*scale}%;object-fit:contain}.note{position:absolute;bottom:0;left:0;font-size:10pt}`;
+  const pages=files.map(f=>f.type==='application/pdf'
+   ? '<section class="sheet"><p>Vstupný PDF: '+esc(f.name)+'<br>Pre zachovanie pôvodných strán použi „Stiahnuť pôvodný súbor“. PDF stránky nie sú automaticky zlúčené.</p></section>'
+   : '<section class="sheet"><img src="'+f.url+'" alt="'+esc(f.name)+'">'+(note?'<div class="note">'+esc(note)+'</div>':'')+'</section>').join('');
+  w.document.open();
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>KERTO PDF export</title><style>'+css+'</style></head><body>'+pages+'</body></html>');
+  w.document.close();
+  w.onload=()=>w.print();
+ };
+})();
+</script>
 <script>
 // KERŤO – osobná knižnica PNG a dekoratívnych grafických prvkov (IndexedDB).
 (function(){
