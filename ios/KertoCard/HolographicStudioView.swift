@@ -141,10 +141,21 @@ struct HolographicStudioView: View {
 
     private var editorHeader: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("PRECISION CARD WORKSPACE")
-                .font(.caption.weight(.bold))
-                .tracking(1.5)
-                .foregroundStyle(HoloPalette.gold)
+            HStack(spacing: 8) {
+                Image(systemName: "rectangle.on.rectangle.angled")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(HoloPalette.gold)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("KERTO CARD")
+                        .font(.caption.weight(.black))
+                        .tracking(1.8)
+                        .foregroundStyle(HoloPalette.gold)
+                    Text("PRECISION CREATIVE WORKSPACE")
+                        .font(.system(size: 8, weight: .bold))
+                        .tracking(1.2)
+                        .foregroundStyle(HoloPalette.muted)
+                }
+            }
             Text("Preskúmaj každý detail")
                 .font(.title2.bold())
                 .foregroundStyle(.white)
@@ -369,7 +380,7 @@ struct HolographicStudioView: View {
                 for item in selections {
                     let path = makePath(item, size: size)
                     if item.isClosed { context.fill(path, with: .color(HoloPalette.gold.opacity(0.20))) }
-                    context.stroke(path, with: .color(.cyan.opacity(0.95)),
+                    context.stroke(path, with: .color(HoloPalette.gold.opacity(0.95)),
                         style: StrokeStyle(lineWidth: max(1.5, size.width * brushWidth * 0.45), lineCap: .round, lineJoin: .round))
                 }
                 if !activePoints.isEmpty {
@@ -558,7 +569,7 @@ private struct CardArtwork: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: size.height * 0.09))
             .overlay(RoundedRectangle(cornerRadius: size.height * 0.09).stroke(.white.opacity(0.2), lineWidth: 1))
-            .shadow(color: .cyan.opacity(0.12), radius: 16)
+            .shadow(color: HoloPalette.gold.opacity(0.12), radius: 16)
         }
     }
 }
