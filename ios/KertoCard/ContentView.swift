@@ -272,7 +272,7 @@ private struct ModuleTile: View {
     }
 }
 
-private struct KertoStudioView: View {
+struct KertoStudioView: View {
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
               let url = URL(string: raw), url.scheme == "https", url.host != nil else { return nil }
