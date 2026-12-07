@@ -36,6 +36,37 @@ struct ContentView: View {
                 lockView
                     .transition(.opacity)
                     .zIndex(10)
+            } else {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Button {
+                            showingNFCReader = true
+                        } label: {
+                            Label("NFC čítačka", systemImage: "wave.3.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.12, green: 0.09, blue: 0.03))
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 13)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color(red: 0.98, green: 0.84, blue: 0.48), Color(red: 0.78, green: 0.56, blue: 0.16)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    in: Capsule()
+                                )
+                                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Otvorí natívnu NFC čítačku iPhonu")
+                    }
+                    .padding(.trailing, 18)
+                    .padding(.bottom, 28)
+                }
+                .zIndex(5)
             }
         }
         .overlay {
