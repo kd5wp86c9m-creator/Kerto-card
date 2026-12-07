@@ -332,6 +332,32 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
  .ks-bottom button{border:0;background:transparent;color:#eee3c8;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;min-width:0}
  .ks-bottom b{font-size:22px;color:#eac66a}.ks-bottom small{font-size:9px}
 }
+.ks-side-switch-dock,.ks-adjust-toggle,.ks-adjust-drawer{display:none}
+@media(max-width:700px){
+ body[data-screen="studioScreen"]{padding-bottom:92px}
+ body[data-screen="studioScreen"] .layout{display:block!important;padding:8px 8px 100px!important}
+ body[data-screen="studioScreen"] .layout>.panel{display:none!important}
+ body[data-screen="studioScreen"] .layout>.workspace{display:flex!important;width:100%!important;min-height:calc(100dvh - 170px)!important;padding:12px 8px 24px!important;overflow:visible!important;border:0;background:transparent;box-shadow:none}
+ body[data-screen="studioScreen"] .stage{width:100%;min-height:0;padding:18px 4px 12px}
+ body[data-screen="studioScreen"] #card{width:min(100%,650px)!important;max-width:100%!important}
+ body[data-screen="studioScreen"] .hint{font-size:11px;padding:0 10px}
+ .ks-side-switch-dock{display:flex;position:sticky;top:110px;z-index:28;justify-content:center;gap:7px;padding:8px 10px;background:#0c0b09ed;border-bottom:1px solid #44351e}
+ .ks-side-switch-dock .tabs{display:flex;gap:8px;margin:0;width:min(100%,460px)}
+ .ks-side-switch-dock .tabs button{flex:1;border-radius:13px;padding:11px 8px;font-weight:800}
+ .ks-side-switch-dock .tabs button.active{background:linear-gradient(110deg,#ffe7a5,#c39232);color:#171109}
+ .ks-adjust-toggle{display:flex;position:fixed;z-index:43;left:0;top:42%;border:1px solid #8d6b2a;border-left:0;border-radius:0 14px 14px 0;background:#17130c;color:#f3d47b;padding:12px 9px;writing-mode:vertical-rl;align-items:center;gap:7px;box-shadow:0 5px 20px #0009}
+ .ks-adjust-drawer{display:block;position:fixed;z-index:45;left:0;top:0;bottom:0;width:min(310px,86vw);padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);overflow-y:auto;background:#100f0c;border-right:1px solid #806124;box-shadow:15px 0 45px #000b;transform:translateX(-105%);transition:transform .22s ease;pointer-events:none}
+ .ks-adjust-drawer.open{transform:translateX(0);pointer-events:auto}
+ .ks-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #4b3b20;margin-bottom:12px}
+ .ks-drawer-head strong{display:block;color:#f2d47e;font-size:15px}.ks-drawer-head small{display:block;color:#b9ad91;font-size:11px}
+ .ks-drawer-head button{font-size:25px;border:0;background:transparent;color:#f2d47e}
+ #ksAdjustContent .toolbox{margin:0;background:#15130f;border-color:#5c4825}
+ #ksAdjustContent .field{margin:12px 0}
+ #ksAdjustContent input[type=range]{accent-color:#d8b354}
+ .ks-bottom{grid-template-columns:repeat(6,minmax(0,1fr));left:7px;right:7px;bottom:calc(env(safe-area-inset-bottom) + 7px);padding:8px 4px}
+ .ks-bottom button{min-height:48px}
+ .ks-bottom small{font-size:9px}
+}
 @media(min-width:701px){.ks-topbar,.ks-tabs,.ks-bottom{display:none}}
 </style>
 </head>
@@ -653,8 +679,19 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <p class="small">Štandardná plastová karta CR80 má 85,6 × 54 mm. Pre profesionálnu výrobu si u tlačiarne over spadávku, farebný profil, požadované DPI a bezpečnú zónu. PNG export je určený na grafický náhľad; PDF vytvoríš cez tlačový dialóg.</p>
  </aside>
 </main>
- <nav class="ks-bottom" aria-label="Rýchle nástroje">
-  <button type="button" data-ks-action="text"><b>Ｔ</b><small>Text</small></button><button type="button" data-ks-action="image"><b>▧</b><small>Obrázky</small></button><button type="button" data-ks-action="layers"><b>▱</b><small>Vrstvy</small></button><button type="button" data-ks-action="mask"><b>◉</b><small>Maska</small></button><button type="button" data-ks-action="filter"><b>◌</b><small>Filter</small></button><button type="button" data-ks-action="export"><b>⇧</b><small>Export</small></button>
+ <div id="ksSideSwitchDock" class="ks-side-switch-dock" aria-label="Strana karty"></div>
+ <button id="ksAdjustToggle" class="ks-adjust-toggle" type="button">☷<span>Úpravy</span></button>
+ <aside id="ksAdjustDrawer" class="ks-adjust-drawer" aria-label="Úpravy fotografie" aria-hidden="true">
+  <div class="ks-drawer-head"><div><strong>Úpravy fotografie</strong><small id="ksSelectedHint">Vyber fotografiu na karte</small></div><button id="ksAdjustClose" type="button" aria-label="Zavrieť">×</button></div>
+  <div id="ksAdjustContent"></div>
+ </aside>
+ <nav class="ks-bottom" aria-label="Nástroje tvorby">
+  <button type="button" data-ks-action="image"><b>▧</b><small>Obrázok</small></button>
+  <button type="button" data-ks-action="text"><b>Ｔ</b><small>Text</small></button>
+  <button type="button" data-ks-action="shape"><b>◇</b><small>Tvar</small></button>
+  <button type="button" data-ks-action="templates"><b>▦</b><small>Šablóny</small></button>
+  <button type="button" data-ks-action="layers"><b>▱</b><small>Vrstvy</small></button>
+  <button type="button" data-ks-action="export"><b>⇧</b><small>Export</small></button>
  </nav>
 </div><!-- /studioScreen -->
 <div id="toast"></div>
@@ -1600,15 +1637,29 @@ window.kertoDriveRefresh=refresh;refresh();
   if(t==='effects')scrollToEl('photoBrightness');
   if(t==='export')$('bothPngBtn')?.click();
  }));
+ const sideTabs=document.querySelector('#studioScreen .layout>.panel .tabs');
+ const sideDock=$('ksSideSwitchDock');
+ if(sideTabs&&sideDock)sideDock.appendChild(sideTabs);
+ const filterBox=$('photoBrightness')?.closest('.toolbox');
+ if(filterBox&&$('ksAdjustContent'))$('ksAdjustContent').appendChild(filterBox);
+ const drawer=$('ksAdjustDrawer'),openAdjust=()=>{drawer?.classList.add('open');drawer?.setAttribute('aria-hidden','false')},closeAdjust=()=>{drawer?.classList.remove('open');drawer?.setAttribute('aria-hidden','true')};
+ $('ksAdjustToggle')?.addEventListener('click',openAdjust);$('ksAdjustClose')?.addEventListener('click',closeAdjust);
  document.querySelectorAll('[data-ks-action]').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.ksAction;
   if(a==='text')$('addText')?.click();
   if(a==='image')$('addPhoto')?.click();
-  if(a==='layers')scrollToEl('layers');
+  if(a==='shape')$('addShape')?.click();
+  if(a==='templates'){ $('preset')?.focus(); toast('Vyber formát alebo otvor svoje uložené štýly v nastaveniach návrhu.'); }
+  if(a==='layers'){closeAdjust();$('layers')?.scrollIntoView({behavior:'smooth',block:'center'});toast('Vrstvy nájdeš v hornej karte Vrstvy alebo v paneli na počítači.');}
   if(a==='mask')$('openCutout')?.click();
-  if(a==='filter')scrollToEl('photoBrightness');
+  if(a==='filter')openAdjust();
   if(a==='export')$('pngBtn')?.click();
  }));
+ const selectedHint=$('ksSelectedHint');
+ const updateSelectedHint=()=>{const o=active().find(x=>x.id===selected);if(selectedHint)selectedHint.textContent=o?(o.type==='image'?'Vybraná fotografia':'Vybraný prvok'):'Vyber fotografiu na karte';};
+ $('ksAdjustToggle')?.addEventListener('click',updateSelectedHint);
+ document.querySelectorAll('#frontTab,#backTab').forEach(b=>b.addEventListener('click',()=>{closeAdjust();}));
+
 })();
 </script>
 </body></html>');
