@@ -225,9 +225,9 @@ input,select,textarea{background:#0d0c09;border-color:#59451c;color:#f7f0df}
     <defs><linearGradient id="goldCard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a0"/><stop offset=".52" stop-color="#d5aa3c"/><stop offset="1" stop-color="#98670e"/></linearGradient></defs>
    </svg>
   </div>
-  <div class="brand-wordmark"><strong>KERŤO CARD</strong><small>CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</small></div>
+  <div class="brand-wordmark"><strong>KERTO CARD</strong><span>PREMIUM CARD STUDIO</span></div>
  </div>
- <div class="actions"><button class="ghost" id="headerHome" style="display:none">← Domov</button>
+ <div class="actions"><button class="ghost" id="kertoInstallBtn" type="button">＋ Pridať na plochu</button><button class="ghost" id="headerHome" style="display:none">← Domov</button>
   <button class="ghost" id="saveBtn">Exportovať JSON</button><button class="ghost" id="saveToProjects">Uložiť do projektov</button><button class="ghost" id="loadBtn">Otvoriť projekt</button>
   <button id="pngBtn" class="primary">Export PNG</button><button id="pdfBtn">Tlač / PDF</button>
  </div>
@@ -327,686 +327,6 @@ input,select,textarea{background:#0d0c09;border-color:#59451c;color:#f7f0df}
  </div>
  <p class="chat-note">Dôležité: PIN a automatické uzamknutie v tejto bezplatnej lokálnej verzii chránia bežný prístup k obrazovke. Nechránia súbory pred prístupom k zariadeniu alebo vývojárskymi nástrojmi. Pre citlivé osobné údaje treba serverové prihlásenie a riadenie prístupu.</p>
 </section>
-<div id="kertoLock" class="kerto-lock" hidden><div class="lock-card"><div class="lock-mark">K</div><div class="eyebrow">SÚKROMNÝ PRIESTOR</div><h2>KERŤO je uzamknuté</h2><p>Zadaj svoj PIN na pokračovanie.</p><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button class="primary" id="unlockBtn">Odomknúť</button><small id="unlockMessage">Tento PIN platí iba v tomto prehliadači.</small></div></div>
-<section id="assetsScreen" class="app-screen">
- <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">OSOBNÁ KNIŽNICA DIZAJNU</div><h1>PNG vzory <span>& holografy</span></h1></div><span class="local-tag">Lokálne uloženie</span></div>
- <div class="assets-intro panel"><div><h2>Tvoje grafické materiály na jednom mieste</h2><p>Ulož si vlastné priehľadné PNG a opakovane ich používaj pri návrhoch súkromných klubových, VIP a vernostných kariet.</p></div><div class="asset-upload"><label for="assetFiles" class="primary upload-label">＋ Pridať PNG / obrázky</label><input id="assetFiles" type="file" accept="image/png,image/webp,image/jpeg" multiple><div class="asset-backup-actions"><button id="assetExport">Zálohovať knižnicu</button><label for="assetImport" class="secondary upload-label">Obnoviť zálohu</label><input id="assetImport" type="file" accept="application/json,.json"></div><small>Odporúčame PNG s priehľadným pozadím. Záloha uchová názvy, kategórie aj obrázky.</small></div></div>
- <div class="asset-filterbar panel"><div class="field"><label for="assetCategory">Kategória</label><select id="assetCategory"><option value="all">Všetky materiály</option><option value="club">Vzory klubových kariet</option><option value="holo">Dekoratívne holografické pásy</option><option value="strips">Lišty a pásy</option><option value="borders">Okraje a rámy</option><option value="backgrounds">Pozadia a textúry</option><option value="templates">Šablóny súkromných kariet</option><option value="other">Ostatné PNG</option></select></div><div class="field"><label for="assetSearch">Vyhľadať</label><input id="assetSearch" type="search" placeholder="Názov vzoru…"></div></div>
- <div id="assetGrid" class="asset-grid"></div>
- <p class="chat-note">Knižnica je uložená v tomto prehliadači na tomto zariadení. Pri veľkom množstve obrázkov odporúčame ponechať si aj vlastnú zálohu PNG súborov. Používaj vlastné dekoratívne motívy; nie napodobeniny ochranných prvkov štátnych dokladov.</p>
-</section>
-
-<section id="pdfScreen" class="app-screen">
- <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">DOKUMENTOVÉ NÁSTROJE</div><h1>PDF <span>štúdio</span></h1></div><span class="local-tag">Bezplatné lokálne nástroje</span></div>
- <div class="pdf-layout">
-  <aside class="panel pdf-tools">
-   <h2>Import dokumentu</h2>
-   <div class="field"><label for="pdfInput">Otvoriť PDF alebo obrázok</label><input id="pdfInput" type="file" accept="application/pdf,image/*" multiple></div>
-   <p class="small">PDF sa zobrazí v náhľade. Obrázky môžeš zoradiť a pripraviť na export do jedného PDF.</p>
-   <div class="divider"></div>
-   <h2>Nástroje stránky</h2>
-   <div class="field"><label for="pdfPageSize">Veľkosť strany</label><select id="pdfPageSize"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">US Letter</option><option value="fit">Prispôsobiť obrázku</option></select></div>
-   <div class="field"><label for="pdfOrientation">Orientácia</label><select id="pdfOrientation"><option value="portrait">Na výšku</option><option value="landscape">Na šírku</option></select></div>
-   <div class="field"><label for="pdfScale">Mierka obsahu</label><input id="pdfScale" type="range" min="50" max="150" value="100"><span class="small" id="pdfScaleValue">100 %</span></div>
-   <div class="field"><label for="pdfNote">Textová poznámka / popis</label><textarea id="pdfNote" rows="3" placeholder="Pridaj poznámku k dokumentu…"></textarea></div>
-   <button class="primary" id="pdfPrint">Exportovať / Uložiť ako PDF</button>
-   <button id="pdfDownloadOriginal">Stiahnuť pôvodný súbor</button>
-   <button id="pdfClear">Vymazať pracovný priestor</button>
-  </aside>
-  <div class="pdf-workspace panel">
-   <div class="pdf-toolbar"><b id="pdfFileName">Žiadny dokument nie je otvorený</b><span class="small" id="pdfStatus">Vyber PDF alebo obrázky</span></div>
-   <div id="pdfPreview" class="pdf-preview"><div class="pdf-empty"><div>▤</div><h2>Pracovná plocha dokumentov</h2><p>Vyber PDF alebo jeden či viac obrázkov. Obrázky sa zobrazia ako strany, ktoré môžeš pripraviť na spoločný PDF export.</p></div></div>
-  </div>
- </div>
- <p class="chat-note">Poznámka: tento bezplatný modul umožňuje náhľad PDF, prácu s obrázkami, poznámku a tlačový export do PDF. Pri existujúcom PDF zatiaľ nevie bezpečne prepísať pôvodný text priamo v jeho vnútri; na to bude potrebný ďalší PDF engine. Úpravy úradných dokladov sú obmedzené na legitímne anotácie a nepozmeňujúce úkony.</p>
-</section>
-
-<section id="projectsScreen" class="app-screen">
- <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">TVOJA TVORBA</div><h1>Moje <span>projekty</span></h1></div></div>
- <div class="projects-panel panel"><div class="member-toolbar"><div><h2>Moja knižnica návrhov</h2><p class="small">Projekty sa ukladajú lokálne v tomto prehliadači. Nie je potrebný účet ani platená služba.</p></div><button class="primary" id="projectsCreate">＋ Vytvoriť nový návrh</button></div><div id="savedProjects" class="saved-projects"></div></div>
-</section>
-
-<div id="studioScreen" class="app-screen">
-<main class="layout">
- <aside class="panel">
-  <h2>Vytvoriť návrh</h2><p class="panel-explain">Tu si nastavíš formát, pozadie a základný vzhľad karty. Potom pridáš texty, tvary a fotografie.</p>
-  <div class="tabs"><button id="frontTab" class="active">Predná strana</button><button id="backTab">Zadná strana</button></div>
-  <div class="field"><label for="preset">Formát karty</label><select id="preset"><option value="standard">Štandard CR80 – 85,6 × 54 mm</option><option value="mini">Menšia karta – 80 × 50 mm</option><option value="custom">Vlastný pomer strán (zostane náhľad)</option></select></div>
-  <div class="row">
-   <div class="field"><label for="bgColor">Farba pozadia</label><input type="color" id="bgColor" value="#173b55"></div>
-   <div class="field"><label for="accentColor">Akcent</label><input type="color" id="accentColor" value="#72d8c5"></div>
-  </div>
-  <div class="field"><label for="bgImage">Obrázok pozadia</label><input type="file" id="bgImage" accept="image/*"></div>
-  <div class="field"><label for="logoImage">Logo / fotografia</label><input type="file" id="logoImage" accept="image/*"></div>
-  <div class="toolbox">
-   <h3 style="margin-top:0">Priehľadnosť PNG – mriežka</h3>
-   <label class="toggleline"><input type="checkbox" id="transparentMode"> Zobraziť priehľadné pozadie</label>
-   <div class="field"><label for="gridSize">Veľkosť štvorčekov</label><input type="range" id="gridSize" min="6" max="48" value="18"><span class="small" id="gridSizeVal">18 px</span></div>
-   <div class="field"><label for="gridOpacity">Viditeľnosť mriežky</label><input type="range" id="gridOpacity" min="10" max="100" value="65"><span class="small" id="gridOpacityVal">65 %</span></div>
-   <p class="small">Mriežka je iba pomôcka náhľadu. Pri exporte priehľadného PNG sa neuloží.</p>
-  </div>
-  <div class="toolbox">
-   <h3 style="margin-top:0">Moje uložené štýly</h3>
-   <div class="field"><label for="presetName">Názov štýlu</label><input id="presetName" placeholder="Napr. Jemný matný filter"></div>
-   <div class="row"><button id="savePreset">Uložiť štýl</button><button id="applyPreset">Použiť štýl</button></div>
-   <div class="field"><label for="savedPresets">Uložené štýly</label><select id="savedPresets"><option value="">Vyber štýl…</option></select></div>
-  </div>
-  <div class="divider"></div>
-  <h3>Pridať prvky</h3>
-  <div class="row"><button id="addTitle">+ Nadpis</button><button id="addText">+ Text</button></div>
-  <div class="row"><button id="addShape">+ Tvar</button><button id="addPhoto">+ Obrázok</button></div>
-  <div class="field"><label for="quickText">Text nového prvku</label><input id="quickText" value="ČLENSKÁ KARTA" maxlength="60"></div>
-  <p class="small">Prvky môžeš presúvať priamo na karte. Kliknutím ich vyberieš a upravíš v paneli vpravo.</p>
- </aside>
-
- <section class="workspace">
-  <div class="stage"><div id="card"><div id="objects"></div><div class="card-caption">KERTO CARD • ČLENSKÁ KARTA<br><span>www.kertokart.com</span></div></div></div>
-  <div class="hint">Tip: potiahni text alebo obrázok myšou/prstom. Vybraný prvok upravíš v pravom paneli. Návrh je lokálny – tvoje súbory sa nikam neposielajú.</div>
- </section>
-
- <aside class="panel right">
-  <h2>Vlastnosti prvku</h2>
-  <div id="emptyProps" class="small">Vyber prvok na karte alebo v zozname vrstiev.</div>
-  <div id="props" hidden>
-   <div class="field"><label for="propText">Text / názov</label><textarea id="propText" rows="2"></textarea></div>
-   <div class="row">
-    <div class="field"><label for="propColor">Farba</label><input type="color" id="propColor" value="#ffffff"></div>
-    <div class="field"><label for="propSize">Veľkosť písma</label><input type="number" id="propSize" min="6" max="120" value="24"></div>
-   </div>
-   <div class="row">
-    <div class="field"><label for="propWidth">Šírka (%)</label><input type="number" id="propWidth" min="3" max="100"></div>
-    <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="3" max="100"></div>
-   </div>
-   <div class="field"><label for="propOpacity">Priehľadnosť</label><input type="range" id="propOpacity" min="10" max="100" value="100"></div>
-   <div class="field"><label for="propRotation">Otočenie (stupne)</label><input type="number" id="propRotation" min="-180" max="180" value="0"></div>
-   <div class="field"><label for="propFont">Písmo</label><select id="propFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Trebuchet MS</option><option>Courier New</option></select></div>
-   <div class="row"><button id="layerUp">Vpred ↑</button><button id="layerDown">Vzad ↓</button></div>
-   <div class="row"><button id="duplicate">Duplikovať</button><button id="delete" style="border-color:#8b4652;color:#ffb6bd">Odstrániť</button></div>
-  </div>
-  <div class="toolbox premium-effects">
-   <h3 style="margin-top:0">Prémiové povrchové efekty</h3>
-   <p class="panel-explain">Nastav dekoratívnu fóliu priamo na karte. Náhľad reaguje na pohyb kurzora alebo prsta a odlesky sa menia podľa uhla.</p>
-   <div class="field"><label for="surfaceEffect">Typ povrchu</label><select id="surfaceEffect"><option value="none">Bez efektu</option><option value="holo">Dúhový hologram</option><option value="prism">Prizmatická fólia</option><option value="gold">Zlatá metalíza</option><option value="silver">Strieborný chróm</option><option value="gloss">Vysoký lesk</option><option value="pearl">Perleťový povrch</option><option value="brushed">Brúsený kov</option><option value="carbon">Karbonová štruktúra</option><option value="glitter">Jemné trblietky</option><option value="frost">Matné sklo</option><option value="satin">Saténová metalíza</option><option value="microline">Mikrolíniová fólia</option><option value="uv">Lokálny UV lak</option></select></div>
-   <div class="field"><label for="surfaceStrength">Intenzita efektu</label><input type="range" id="surfaceStrength" min="0" max="100" value="58"><span class="small" id="surfaceStrengthVal">58 %</span></div>
-   <div class="field"><label for="surfaceAngle">Smer svetla</label><input type="range" id="surfaceAngle" min="0" max="360" value="135"><span class="small" id="surfaceAngleVal">135°</span></div>
-   <label class="toggleline"><input type="checkbox" id="surfaceMotion" checked> Živý pohyb odleskov</label>
-   <button id="surfaceReset" class="ghost">Obnoviť povrch</button>
-  </div>
-  <div class="toolbox">
-   <h3 style="margin-top:0">Úprava fotografie</h3><p class="panel-explain">Tieto posuvníky menia vzhľad vybranej fotografie. Zmeny môžeš kedykoľvek obnoviť.</p>
-   <p class="small">Vyber fotografiu na karte a nastav filtre.</p>
-   <div class="field"><label for="photoBrightness">Jas</label><input type="range" id="photoBrightness" min="0" max="200" value="100"><span class="small" id="brightnessVal">100 %</span></div>
-   <div class="field"><label for="photoContrast">Kontrast</label><input type="range" id="photoContrast" min="0" max="200" value="100"><span class="small" id="contrastVal">100 %</span></div>
-   <div class="field"><label for="photoSaturation">Sýtosť</label><input type="range" id="photoSaturation" min="0" max="200" value="100"><span class="small" id="saturationVal">100 %</span></div>
-   <div class="field"><label for="photoBlur">Jemné rozostrenie</label><input type="range" id="photoBlur" min="0" max="8" value="0"><span class="small" id="blurVal">0 px</span></div>
-   <button id="resetPhoto" class="ghost">Obnoviť filtre fotografie</button>
-  </div>
-  <div class="toolbox">
-   <h3 style="margin-top:0">KERŤO AI pomocník</h3><p class="panel-explain">Napíš jednoduchý pokyn a lokálny pomocník vykoná podporované základné úpravy. Pokročilé GPT funkcie sa doplnia po pripojení AI služby.</p>
-   <p class="small">Napíš, čo chceš upraviť. Pomocník vysvetlí postup a pri podporovaných pokynoch upraví vybranú fotografiu.</p>
-   <div class="field"><label for="aiPrompt">Tvoja požiadavka</label><textarea id="aiPrompt" rows="3" placeholder="Napr. zosvetli fotku o 10 %, pridaj jemný kontrast…"></textarea></div>
-   <div class="preset-row">
-    <button data-ai="zosvetli fotku o 10 percent">Zosvetliť</button>
-    <button data-ai="zvýš kontrast o 15 percent">Kontrast</button>
-    <button data-ai="urob fotku čiernobielu">Čiernobiela</button>
-    <button data-ai="obnov pôvodné filtre">Reset</button>
-   </div>
-   <div class="field"><button id="askAI" class="primary">Poradiť a použiť úpravu</button></div>
-   <div id="aiAnswer" class="ai-answer">Som lokálny grafický pomocník. Vyber fotografiu a napíš, čo chceš dosiahnuť.</div>
-   <p class="small">Tento bezplatný režim funguje priamo v prehliadači a nevyžaduje API kľúč. Nie je to živé pripojenie na GPT. Na skutočné GPT generovanie a retušovanie je potrebné bezpečné API pripojenie.</p>
-  </div>
-  <div class="divider"></div>
-  <h2>Vrstvy</h2><p class="panel-explain">Vrstvy určujú, ktoré prvky sú vpredu a ktoré vzadu. Vyber prvok a zmeň jeho poradie.</p><div id="layers" class="layerlist"></div>
-  <div class="divider"></div>
-  <h2>Tipy na tlač</h2>
-  <p class="small">Štandardná plastová karta CR80 má 85,6 × 54 mm. Pre profesionálnu výrobu si u tlačiarne over spadávku, farebný profil, požadované DPI a bezpečnú zónu. PNG export je určený na grafický náhľad; PDF vytvoríš cez tlačový dialóg.</p>
- </aside>
-</main>
-</div><!-- /studioScreen -->
-<div id="toast"></div>
-<input type="file" id="projectFile" accept=".json,application/json" hidden>
-<script>
-const $=id=>document.getElementById(id);
-const card=$('card'), objects=$('objects'); let side='front', selected=null, data={front:[],back:[]}, bg={front:'#173b55',back:'#12243b'}, bgImgs={front:null,back:null}, seq=0;
-function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2300)}
-function active(){return data[side]}
-function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0}}}
-function add(type,text){let o=make(type,text);active().push(o);render();select(o.id)}
-window.kertoInsertAsset=function(src,name='Grafický prvok'){
- let o=make('image');o.src=src;o.text=name;o.w=48;o.h=30;o.x=26;o.y=34;
- active().push(o);render();select(o.id);toast('Grafický prvok vložený do návrhu');
-};
-function render(){
- card.style.background=bg[side];card.style.backgroundImage=bgImgs[side]?`url("${bgImgs[side]}")`:'none';card.style.backgroundSize='cover';card.style.backgroundPosition='center';card.classList.toggle('transparent',$('transparentMode').checked);
- objects.innerHTML='';
- active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
- if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`;el.appendChild(im)}
- else if(o.type==='shape'){el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
- else {el.textContent=o.text;el.style.color=o.color;el.style.fontSize=`clamp(7px, ${o.size/650*100}cqw, ${o.size}px)`;el.style.fontFamily=o.font;el.style.fontWeight=o.type==='title'?'800':'600';el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='flex-start';el.style.overflow='hidden';}
- el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
- $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?'Obrázok':o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
-}
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;updateFilterLabels()}render()}
-function current(){return active().find(x=>x.id===selected)}
-function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
-['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
-function startDrag(e){e.preventDefault();e.stopPropagation();let id=+e.currentTarget.dataset.id;select(id);let o=current(),rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;
- function move(ev){o.x=Math.max(0,Math.min(100-o.w,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(0,Math.min(100-o.h,oy+(ev.clientY-sy)/rect.height*100));render()}
- function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
-card.addEventListener('click',()=>select(null));
-$('addTitle').onclick=()=>add('title',$('quickText').value||'NÁZOV KLUBU');$('addText').onclick=()=>add('text',$('quickText').value||'Meno člena');$('addShape').onclick=()=>add('shape');$('addPhoto').onclick=()=>$('logoImage').click();
-$('frontTab').onclick=()=>switchSide('front');$('backTab').onclick=()=>switchSide('back');
-function switchSide(s){side=s;selected=null;$('frontTab').classList.toggle('active',s==='front');$('backTab').classList.toggle('active',s==='back');$('bgColor').value=bg[side];render();select(null)}
-$('bgColor').oninput=e=>{bg[side]=e.target.value;render()};
-$('accentColor').oninput=e=>{let c=e.target.value;let el=card.querySelector('.card-caption');el.style.color=c};
-$('preset').onchange=e=>{if(e.target.value==='mini')card.style.aspectRatio='80/50';else card.style.aspectRatio='85.6/54';toast('Formát náhľadu aktualizovaný')};
-function loadImage(file,cb){if(!file)return;let r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)}
-$('bgImage').onchange=e=>loadImage(e.target.files[0],src=>{bgImgs[side]=src;render()});
-$('logoImage').onchange=e=>loadImage(e.target.files[0],src=>{let o=make('image');o.src=src;o.w=25;o.h=40;o.x=68;o.y=25;active().push(o);render();select(o.id);e.target.value=''});
-function moveLayer(direction){
- let arr=active(),i=arr.findIndex(x=>x.id===selected);
- if(i<0)return;
- let j=i+direction;
- if(j<0||j>=arr.length){toast('Vrstva je už na tomto okraji poradia');return}
- [arr[i],arr[j]]=[arr[j],arr[i]];
- render();select(selected);toast(direction>0?'Vrstva presunutá dopredu':'Vrstva presunutá dozadu');
-}
-$('layerUp').onclick=()=>moveLayer(1);
-$('layerDown').onclick=()=>moveLayer(-1);
-$('delete').onclick=()=>{data[side]=active().filter(x=>x.id!==selected);select(null)};
-$('duplicate').onclick=()=>{let o=current();if(!o)return;let n=JSON.parse(JSON.stringify(o));n.id=++seq;n.x=Math.min(90-o.w,o.x+3);n.y=Math.min(90-o.h,o.y+3);active().push(n);select(n.id)};
-function save(){let obj={version:3,data,bg,bgImgs,seq,transparent:$('transparentMode').checked,gridSize:$('gridSize').value,gridOpacity:$('gridOpacity').value,surface:surfaceState};let blob=new Blob([JSON.stringify(obj)],{type:'application/json'});download(blob,'card-studio-projekt.json');toast('Projekt uložený do súboru')}
-function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('saveBtn').onclick=save;$('loadBtn').onclick=()=>$('projectFile').click();
-$('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;if(v.surface){Object.assign(surfaceState,v.surface);$('surfaceEffect').value=surfaceState.type;$('surfaceStrength').value=surfaceState.strength;$('surfaceAngle').value=surfaceState.angle;$('surfaceMotion').checked=surfaceState.motion;applySurface()}$('transparentMode').checked=!!v.transparent;if(v.gridSize)$('gridSize').value=v.gridSize;if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;updateGrid();select(null);toast('Projekt otvorený')}catch{toast('Súbor projektu sa nepodarilo načítať')}};r.readAsText(f);e.target.value=''};
-function exportPNG(){
- const W=1012,H=638;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
- async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
- async function run(){
-  if(!$('transparentMode').checked){x.fillStyle=bg[side];x.fillRect(0,0,W,H);if(bgImgs[side])await drawImage(bgImgs[side],0,0,W,H)}
-  for(const o of active()){
-   let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
-   x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
-   let lx=-w/2,ly=-h/2;
-   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px)`)}
-   else if(o.type==='shape'){x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
-   else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';o.text.split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
-   x.restore();
-  }
-  // Povrchová fólia sa vykreslí aj do PNG; pomocná transparentná mriežka sa nikdy neexportuje.
-  if(surfaceState.type!=='none'&&surfaceState.strength>0){
-   x.save();x.globalAlpha=surfaceState.strength/100;
-   const ang=surfaceState.angle*Math.PI/180,cx=W/2,cy=H/2,len=Math.max(W,H);
-   const gx=cx-Math.cos(ang)*len,gy=cy-Math.sin(ang)*len,gx2=cx+Math.cos(ang)*len,gy2=cy+Math.sin(ang)*len;
-   let grad=x.createLinearGradient(gx,gy,gx2,gy2);
-   if(surfaceState.type==='gold'){grad.addColorStop(0,'#9c6a18');grad.addColorStop(.25,'#fff2a8');grad.addColorStop(.48,'#c28b25');grad.addColorStop(.7,'#fff8d1');grad.addColorStop(1,'#8a5a12')}
-   else if(surfaceState.type==='silver'){grad.addColorStop(0,'#68798b');grad.addColorStop(.3,'#fff');grad.addColorStop(.55,'#91a2b5');grad.addColorStop(.78,'#fff');grad.addColorStop(1,'#718094')}
-   else if(surfaceState.type==='gloss'||surfaceState.type==='uv'){grad.addColorStop(0,'#ffffff00');grad.addColorStop(.46,'#ffffffbb');grad.addColorStop(.55,'#ffffff20');grad.addColorStop(1,'#ffffff00')}
-   else if(surfaceState.type==='carbon'){grad.addColorStop(0,'#1b2735aa');grad.addColorStop(.5,'#a9bbc455');grad.addColorStop(1,'#0b111aaa')}
-   else if(surfaceState.type==='frost'){grad.addColorStop(0,'#dbeeff88');grad.addColorStop(.5,'#ffffff77');grad.addColorStop(1,'#b6d5e988')}
-   else if(surfaceState.type==='brushed'||surfaceState.type==='satin'||surfaceState.type==='silver'){grad.addColorStop(0,'#6e8092aa');grad.addColorStop(.3,'#ffffffcc');grad.addColorStop(.55,'#9aaabd99');grad.addColorStop(.8,'#ffffffbb');grad.addColorStop(1,'#667789aa')}
-   else if(surfaceState.type==='pearl'){grad.addColorStop(0,'#fff4dcaa');grad.addColorStop(.35,'#efcaff99');grad.addColorStop(.65,'#b8eeff99');grad.addColorStop(1,'#fff8eaaa')}
-   else{grad.addColorStop(0,'#ff65bf');grad.addColorStop(.2,'#ffe66e');grad.addColorStop(.4,'#68f2c5');grad.addColorStop(.6,'#72b9ff');grad.addColorStop(.8,'#d58aff');grad.addColorStop(1,'#ff65bf')}
-   x.globalCompositeOperation='screen';x.fillStyle=grad;x.fillRect(0,0,W,H);
-   if(['holo','prism','microline'].includes(surfaceState.type)){x.globalAlpha*=.22;for(let i=0;i<24;i++){x.fillStyle=i%2?'#ffffff':'#a9f7ff';x.fillRect(i*W/24,0,2,H)}}
-   if(surfaceState.type==='glitter'){x.globalAlpha*=.6;for(let i=0;i<180;i++){x.fillStyle='#ffffff';x.fillRect((i*97)%W,(i*193)%H,2,2)}}
-   x.restore();
-  }
-  c.toBlob(b=>{download(b,`kerto-karta-${side}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1012 × 638 px')},'image/png');
- }
- run();
-}
-$('pngBtn').onclick=exportPNG;$('pdfBtn').onclick=()=>window.print();
-add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
-add('text','ČLENSKÁ KARTA  •  2026');let second=active()[1];second.x=8;second.y=72;second.w=72;second.h=12;second.size=15;second.color='#c9e9e7';
-add('shape');let shape=active()[2];shape.x=82;shape.y=15;shape.w=10;shape.h=22;shape.color='#72d8c5';
-// Nastaviteľná mriežka priehľadnosti – do exportovaného PNG sa nikdy nekreslí.
-function updateGrid(){let size=+$('gridSize').value,op=+$('gridOpacity').value;$('gridSizeVal').textContent=size+' px';$('gridOpacityVal').textContent=op+' %';$('card').style.setProperty('--grid-size',size+'px');$('card').style.setProperty('--grid-opacity',op/100)}
-$('transparentMode').onchange=()=>{render();updateGrid()};
-$('gridSize').oninput=updateGrid;$('gridOpacity').oninput=updateGrid;
-
-// Filtre fotografie.
-// Dynamické holografické a metalické povrchy pre náhľad aj tlačový export.
-const surfaceState={type:'none',strength:58,angle:135,motion:true,x:50,y:50};
-function applySurface(){
- const el=$('card');if(!el)return;
- el.classList.remove('surface-holo','surface-prism','surface-gold','surface-silver','surface-gloss','surface-pearl','surface-brushed','surface-carbon','surface-glitter','surface-frost','surface-satin','surface-microline','surface-uv');
- if(surfaceState.type!=='none')el.classList.add('surface-'+surfaceState.type);
- el.style.setProperty('--surface-opacity',surfaceState.strength/100);
- el.style.setProperty('--surface-angle',surfaceState.angle+'deg');
- el.style.setProperty('--shine-x',surfaceState.x+'%');el.style.setProperty('--shine-y',surfaceState.y+'%');
- $('surfaceStrengthVal').textContent=surfaceState.strength+' %';$('surfaceAngleVal').textContent=surfaceState.angle+'°';
-}
-['surfaceEffect','surfaceStrength','surfaceAngle','surfaceMotion'].forEach(id=>$(id)?.addEventListener('input',()=>{
- surfaceState.type=$('surfaceEffect').value;surfaceState.strength=+$('surfaceStrength').value;surfaceState.angle=+$('surfaceAngle').value;surfaceState.motion=$('surfaceMotion').checked;applySurface();
-}));
-$('surfaceReset')?.addEventListener('click',()=>{surfaceState.type='none';surfaceState.strength=58;surfaceState.angle=135;surfaceState.x=50;surfaceState.y=50;$('surfaceEffect').value='none';$('surfaceStrength').value=58;$('surfaceAngle').value=135;$('surfaceMotion').checked=true;applySurface()});
-function trackCardTilt(target,el){
- if(!target||!el)return;
- let rect;
- const move=e=>{if(!surfaceState.motion)return;rect=target.getBoundingClientRect();let px=(e.clientX-rect.left)/rect.width,py=(e.clientY-rect.top)/rect.height;surfaceState.x=Math.max(0,Math.min(100,px*100));surfaceState.y=Math.max(0,Math.min(100,py*100));let rx=(.5-py)*12,ry=(px-.5)*18;el.style.transform=`perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;if(el===card)applySurface()};
- const leave=()=>{el.style.transform='';surfaceState.x=50;surfaceState.y=50;if(el===card)applySurface()};
- target.addEventListener('pointermove',move);target.addEventListener('pointerleave',leave);
-}
-document.addEventListener('DOMContentLoaded',()=>{
- applySurface();
- trackCardTilt($('heroTiltArea')||document.querySelector('.hero-visual'),document.querySelector('.card-front'));
- trackCardTilt($('card'),$('card'));
-});
-function updateFilterLabels(){$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px'}
-function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value};updateFilterLabels();render()}
-['photoBrightness','photoContrast','photoSaturation','photoBlur'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
-$('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0};$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
-
-// Uložené štýly sa ukladajú iba v tomto prehliadači.
-function getPresets(){try{return JSON.parse(localStorage.getItem('kertoCardPresets')||'{}')}catch{return {}}}
-function refreshPresets(){let p=getPresets(),sel=$('savedPresets'),old=sel.value;sel.innerHTML='<option value="">Vyber štýl…</option>';Object.keys(p).forEach(k=>{let op=document.createElement('option');op.value=k;op.textContent=k;sel.appendChild(op)});if(p[old])sel.value=old}
-$('savePreset').onclick=()=>{let name=$('presetName').value.trim();if(!name){toast('Zadaj názov štýlu');return}let o=current(),p=getPresets();p[name]={bg:bg[side],transparent:$('transparentMode').checked,filters:o&&o.type==='image'?o.filters:null};localStorage.setItem('kertoCardPresets',JSON.stringify(p));refreshPresets();$('savedPresets').value=name;toast('Štýl uložený v tomto prehliadači')};
-$('applyPreset').onclick=()=>{let p=getPresets()[$('savedPresets').value];if(!p){toast('Vyber uložený štýl');return}bg[side]=p.bg||bg[side];$('bgColor').value=bg[side];$('transparentMode').checked=!!p.transparent;let o=current();if(p.filters&&o&&o.type==='image'){o.filters=p.filters;$('photoBrightness').value=p.filters.brightness;$('photoContrast').value=p.filters.contrast;$('photoSaturation').value=p.filters.saturate;$('photoBlur').value=p.filters.blur}render();updateGrid();updateFilterLabels();toast('Štýl použitý')};
-
-// Lokálny grafický pomocník – bez odosielania fotografií na server.
-function runLocalAI(){let q=$('aiPrompt').value.trim().toLowerCase(),o=current(),ans='';if(!q){$('aiAnswer').textContent='Napíš, čo chceš upraviť. Napríklad: zosvetli fotografiu o 10 percent.';return}
- if(q.includes('priehľad')||q.includes('transparent')){$('transparentMode').checked=true;render();updateGrid();ans='Zapol som náhľad priehľadnosti. Šachovnica označuje priehľadné miesto a pri exporte PNG sa samotná mriežka neuloží.'}
- else if(q.includes('čiernobiel')||q.includes('ciernbiel')){if(o&&o.type==='image'){o.filters={...(o.filters||{}),saturate:0};$('photoSaturation').value=0;render();ans='Fotografia je teraz čiernobiela. Sýtosť som nastavil na 0 %. Kedykoľvek ju môžeš vrátiť.'}else ans='Vyber najskôr fotografiu na karte. Potom môžem znížiť jej sýtosť na 0 %.'}
- else if(q.includes('obnov')||q.includes('reset')){if(o&&o.type==='image'){$('resetPhoto').click();ans='Obnovil som pôvodné hodnoty filtrov vybranej fotografie.'}else ans='Vyber fotografiu, ktorej filtre chceš obnoviť.'}
- else if(q.includes('zosvet')||q.includes('jas')){if(o&&o.type==='image'){let m=q.match(/(\d+)\s*%?/),v=m?Math.min(200,100+Number(m[1])):110;o.filters={...(o.filters||{}),brightness:v};$('photoBrightness').value=v;render();ans=`Zvýšil som jas na ${v} %. Jas mení svetlosť fotografie. Ak sa strácajú detaily vo svetlých miestach, hodnotu zníž.`}else ans='Vyber fotografiu. Jas upraví svetlosť celej fotografie.'}
- else if(q.includes('kontrast')){if(o&&o.type==='image'){let m=q.match(/(\d+)\s*%?/),v=m?Math.min(200,100+Number(m[1])):115;o.filters={...(o.filters||{}),contrast:v};$('photoContrast').value=v;render();ans=`Kontrast som nastavil na ${v} %. Vyšší kontrast zvýrazní rozdiel medzi svetlými a tmavými časťami.`}else ans='Vyber fotografiu. Kontrast zvýrazní rozdiel medzi svetlými a tmavými miestami.'}
- else if(q.includes('rozmaž')||q.includes('rozmaz')||q.includes('blur')){if(o&&o.type==='image'){o.filters={...(o.filters||{}),blur:2};$('photoBlur').value=2;render();ans='Pridal som jemné rozostrenie 2 px. Môžeš ho doladiť posuvníkom.'}else ans='Vyber fotografiu. Jemné rozostrenie zmäkčuje detaily a okraje.'}
- else if(q.includes('sýtos')||q.includes('sytost')||q.includes('farb')){if(o&&o.type==='image'){o.filters={...(o.filters||{}),saturate:125};$('photoSaturation').value=125;render();ans='Zvýšil som sýtosť farieb na 125 %. Farby budú výraznejšie.'}else ans='Vyber fotografiu. Sýtosť ovplyvňuje intenzitu farieb.'}
- else {ans='V tomto bezplatnom lokálnom režime viem priamo meniť jas, kontrast, sýtosť, rozostrenie a náhľad priehľadnosti. Skús napríklad: „zosvetli fotku o 10 percent“ alebo „urob fotku čiernobielu“. Na komplexné AI retušovanie a voľné konverzovanie je potrebné doplniť skutočné GPT/API pripojenie.'}
- $('aiAnswer').textContent=ans}
-$('askAI').onclick=runLocalAI;$('aiPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();runLocalAI()}});
-document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{$('aiPrompt').value=b.dataset.ai;runLocalAI()});
-refreshPresets();updateGrid();updateFilterLabels();
-select(null);
-</script>
-
-<style>
-:root{--bg:#080e19;--panel:#101a2a;--panel2:#17263b;--line:#263850;--txt:#f3f6fc;--muted:#9aabc2;--accent:#76e0ce;--accent2:#93b9ff}
-body{background:radial-gradient(ellipse at 50% -20%,#1b3450 0,#080e19 55%);color:var(--txt)}
-.app-screen{display:none;max-width:1500px;margin:0 auto;padding:34px 30px 50px;min-height:calc(100vh - 70px)}
-.app-screen.active{display:block}
-header{background:#090f1bdd;backdrop-filter:blur(18px);border-bottom-color:#27364b}
-.brand .mark{box-shadow:0 0 24px #76e0ce55}
-.hero{min-height:380px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:28px;padding:38px 5%;border:1px solid #34465e;border-radius:28px;background:linear-gradient(115deg,#14243aee,#101a2bd9 55%,#13263aee);overflow:hidden;position:relative;box-shadow:0 25px 80px #0004}
-.hero:before{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:#62d9c31a;filter:blur(70px);right:4%;top:-35%}
-.eyebrow{font-size:10px;letter-spacing:2.2px;font-weight:800;color:#80dccc}
-.hero h1,.subpage-head h1{font-size:clamp(34px,5vw,60px);letter-spacing:-2px;line-height:1.02;margin:16px 0}
-.hero h1 span,.subpage-head h1 span{color:#7ce0ce}
-.hero p{max-width:540px;color:#b8c7d9;font-size:15px;line-height:1.7}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-button.big{min-height:50px;padding:12px 18px;border-radius:12px}
-.ai-cta{border-color:#53668a;background:linear-gradient(120deg,#263b5b,#352d57);color:#e9e7ff}
-.hero-visual{height:310px;position:relative;display:grid;place-items:center;perspective:900px}
-.floating-card{position:absolute;width:260px;height:164px;border-radius:17px;padding:20px;box-shadow:0 25px 55px #0009;overflow:hidden}
-.card-back{background:linear-gradient(125deg,#293d57,#0d1728);transform:translate(34px,-20px) rotate(12deg);border:1px solid #8294ac66;color:#c7d7e9;display:flex;flex-direction:column;justify-content:space-between}
-.card-back span{font-size:12px;letter-spacing:3px}.card-back i{font-size:9px;letter-spacing:2px}.card-back b{font-size:16px;letter-spacing:3px}
-.card-front{background:linear-gradient(125deg,#1d3a4b,#102130 55%,#263c4d);border:1px solid #9bded177;transform:translate(-20px,25px) rotate(-9deg);z-index:2}
-.card-front:after{content:"";position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 43%,#ffffff2a 48%,transparent 53%);transform:translateX(-25%)}
-.mock-chip{width:30px;height:23px;border-radius:5px;background:linear-gradient(135deg,#d9c38a,#796b4e);border:1px solid #f4e3b2}
-.mock-holo{position:absolute;right:18px;top:18px;width:48px;height:48px;border-radius:50%;background:conic-gradient(#f6c8ef,#9ff5e4,#b7c5ff,#ffe7a3,#f6c8ef);opacity:.8;filter:blur(.3px)}
-.card-front small{display:block;font-size:8px;letter-spacing:2px;color:#b8d6d7;margin-top:12px}
-.card-front strong{display:block;font-size:20px;line-height:1.05;letter-spacing:1px;margin-top:7px}
-.mock-member{position:absolute;bottom:18px;left:20px;font-size:8px;letter-spacing:1.5px;color:#c7d9e4}
-.mock-avatar{position:absolute;right:20px;bottom:18px;border:1px solid #9ee6d4;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:800;color:#a5f1df}
-.orbit{position:absolute;border:1px solid #74ddcc2c;border-radius:50%;width:290px;height:290px}.orbit-two{width:350px;height:350px;border-style:dashed;opacity:.5}
-.home-section-head{display:flex;justify-content:space-between;align-items:end;margin:38px 2px 17px}
-.home-section-head h2{font-size:23px;color:#f1f5fb;letter-spacing:-.5px;text-transform:none;margin:7px 0}
-.live-pill,.local-tag{font-size:11px;color:#a8d9d0;border:1px solid #3d7069;background:#15332f;padding:8px 11px;border-radius:30px}
-.live-pill i,.online-dot{display:inline-block;width:7px;height:7px;background:#6fe0b7;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #6fe0b7}
-.home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
-.home-tile{position:relative;text-align:left;min-height:150px;padding:20px;border-radius:17px;background:linear-gradient(145deg,#15253a,#101a29);border:1px solid #2b4059;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transition:.2s}
-.home-tile:hover,.feature-card:hover{transform:translateY(-3px);border-color:#72d6c5;box-shadow:0 12px 35px #0004}
-.tile-icon{font-size:22px;color:#8ce4d4;background:#21443f;padding:10px 13px;border-radius:11px;margin-bottom:5px}
-.home-tile b{font-size:15px}.home-tile small,.feature-card small{font-size:11px;color:#9eafc4;font-weight:450}.tile-arrow{position:absolute;right:17px;top:17px;color:#7de0ce}
-.home-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
-.feature-card{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:15px;background:#111d2d;border:1px solid #2b3d54;transition:.2s}
-.feature-card div{display:grid;gap:5px;flex:1}.feature-symbol{width:42px;height:42px;border-radius:12px;background:#1b3347;color:#8de5d5;display:grid;place-items:center;font-size:22px}.feature-card>span:last-child{font-size:20px;color:#84ddcd}
-.home-footer{display:flex;justify-content:space-between;color:#71849c;font-size:9px;letter-spacing:2px;margin-top:34px;padding-top:15px;border-top:1px solid #26364b}
-.subpage-head{display:flex;align-items:center;gap:22px;margin:0 0 24px}.subpage-head h1{font-size:34px;margin:6px 0}.back-btn{min-height:44px}
-.ai-layout{display:grid;grid-template-columns:290px 1fr;gap:16px;min-height:590px}
-.ai-intro{padding:24px;background:linear-gradient(160deg,#14263b,#101a2a)}
-.ai-intro h2{font-size:20px;color:#f1f6fc;text-transform:none;letter-spacing:0;margin:16px 0 8px}
-.ai-intro p,.projects-panel p{font-size:13px;color:#a9b9cc;line-height:1.65}
-.ai-orb{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:29px;color:#a9f1e3;background:radial-gradient(circle at 30% 20%,#5b8d93,#273b61 60%,#352b59);box-shadow:0 0 40px #68d8c344}
-.ai-capability{border-top:1px solid #2a3d53;padding:15px 0 4px;margin-top:15px;display:grid;gap:5px}.ai-capability b{font-size:12px;color:#dbe9f7}.ai-capability small{font-size:11px;color:#91a5bb;line-height:1.5}
-.ai-chat{display:flex;flex-direction:column;min-height:590px;padding:0;overflow:hidden}
-.chat-top{display:flex;align-items:center;gap:11px;padding:16px 20px;border-bottom:1px solid #2b3b50}
-.assistant-avatar{width:36px;height:36px;border-radius:12px;background:#294d50;color:#9af0de;display:grid;place-items:center;font-size:20px}
-.chat-top div:nth-child(2){display:grid;gap:3px;flex:1}.chat-top small{font-size:10px;color:#94a8bf}
-.chat-messages{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:280px;max-height:430px;overflow:auto}
-.chat-bubble{max-width:85%;padding:13px 15px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
-.assistant-bubble{background:#1a2b40;border:1px solid #30445e;color:#dce8f5;align-self:flex-start;border-top-left-radius:4px}
-.user-bubble{background:#1e4a49;border:1px solid #39776e;color:#e6fff9;align-self:flex-end;border-top-right-radius:4px}
-.chat-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #29394d}
-.attach-btn{font-size:11px;border:1px solid #344960;border-radius:8px;padding:9px 11px;background:#142338;color:#c6d5e6;cursor:pointer;min-height:38px}
-.chat-compose{display:flex;gap:10px;padding:0 18px 14px}.chat-compose textarea{resize:vertical;min-height:52px}.send-btn{min-width:100px}
-.chat-note{font-size:10px;line-height:1.5;color:#8497ae;padding:0 18px 16px}
-.attachment-info{margin:0 18px 10px;padding:8px 10px;background:#193247;border-radius:8px;color:#bfeee4;font-size:11px}
-.member-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
-.member-summary>div{padding:17px 20px;background:#142338;border:1px solid #2d4058;border-radius:13px;display:grid;gap:5px}
-.member-summary small{font-size:11px;color:#98abc2}.member-summary strong{font-size:27px;color:#8be1d0}
-.member-workspace{padding:20px}.member-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}.member-toolbar h2{font-size:18px;color:#f2f5fb;text-transform:none;letter-spacing:0;margin:0 0 5px}
-.member-form{background:#0c1625;border:1px solid #31465f;border-radius:12px;padding:14px;margin:16px 0}
-.member-list-head,.member-row{display:grid;grid-template-columns:1.5fr 1fr .7fr .8fr .7fr;gap:10px;align-items:center}
-.member-list-head{font-size:9px;letter-spacing:1px;color:#8196af;padding:15px 10px 9px;border-bottom:1px solid #2a3c53}
-.member-row{padding:12px 10px;border-bottom:1px solid #26374b;font-size:12px;color:#d9e4f1}.member-row:last-child{border-bottom:0}
-.member-status{font-size:10px;color:#9ce5cf;background:#173b35;padding:5px 8px;border-radius:20px;width:max-content}.member-status.paused{color:#f2cb9b;background:#49351e}
-.member-actions{display:flex;gap:5px}.member-actions button{min-height:32px;padding:5px 8px;font-size:10px}
-.projects-panel{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.projects-panel h2{font-size:20px;color:#f2f6fc;text-transform:none;letter-spacing:0;margin:12px 0 4px}.projects-panel p{max-width:390px}.project-empty-icon{font-size:40px;color:#80dfcf;background:#1a3b3a;padding:20px 26px;border-radius:20px}
-@media(max-width:850px){.hero{grid-template-columns:1fr;padding:28px}.hero-visual{height:230px}.home-grid{grid-template-columns:repeat(2,1fr)}.ai-layout{grid-template-columns:1fr}.ai-intro{display:none}}
-@media(max-width:560px){.app-screen{padding:18px 12px 35px}.hero{padding:24px 19px;min-height:0}.hero-visual{height:205px;transform:scale(.86);margin:-5px 0}.hero h1{font-size:39px}.home-section-head{align-items:flex-start;gap:10px;flex-direction:column;margin-top:26px}.home-section-head h2{font-size:20px}.home-grid{gap:8px}.home-tile{min-height:137px;padding:14px}.home-bottom-grid{grid-template-columns:1fr}.home-footer{font-size:8px}.subpage-head{gap:10px;align-items:flex-start;flex-wrap:wrap}.subpage-head h1{font-size:29px}.member-summary{gap:6px}.member-summary>div{padding:12px 9px}.member-summary strong{font-size:22px}.member-summary small{font-size:9px}.member-workspace{padding:12px}.member-toolbar{align-items:flex-start;flex-direction:column}.member-list-head,.member-row{grid-template-columns:1.2fr .9fr .5fr .8fr}.member-list-head span:last-child,.member-row .member-actions{display:none}.member-row{font-size:10px;padding:11px 3px}.chat-compose{flex-direction:column}.send-btn{width:100%}.chat-messages{padding:14px}}
-
-
-/* KERŤO live 3D card presentation */
-.hero-visual{perspective:1100px;transform-style:preserve-3d;isolation:isolate}
-.floating-card{transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out,filter .25s}
-.card-front{animation:cardFloat 6s ease-in-out infinite;transform:translate3d(-20px,25px,35px) rotateY(-13deg) rotateX(7deg) rotateZ(-8deg)}
-.card-back{animation:cardFloatBack 7s ease-in-out infinite;transform:translate3d(35px,-18px,-25px) rotateY(16deg) rotateX(5deg) rotateZ(10deg)}
-.card-front:after{inset:-70%;background:linear-gradient(112deg,transparent 35%,#ffffff12 42%,#ffffff72 49%,#b9fff044 52%,transparent 60%);background-size:220% 100%;animation:heroSheen 4.8s ease-in-out infinite;mix-blend-mode:screen}
-.card-front:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 12%,#fff0 32%,#fff5 47%,#a5fff45c 50%,#f5c9ff52 54%,transparent 72%);background-size:240% 100%;mix-blend-mode:screen;animation:heroHolo 5.5s linear infinite}
-.mock-holo{box-shadow:0 0 18px #b9fff9aa,0 0 36px #b98aff66;animation:holoPulse 3s ease-in-out infinite}
-@keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
-@keyframes cardFloatBack{0%,100%{translate:0 0}50%{translate:0 9px}}
-@keyframes heroSheen{0%,18%{background-position:120% 0}65%,100%{background-position:-100% 0}}
-@keyframes heroHolo{0%{background-position:120% 0;filter:hue-rotate(0)}100%{background-position:-120% 0;filter:hue-rotate(80deg)}}
-@keyframes holoPulse{0%,100%{filter:brightness(.9) saturate(1.1);transform:scale(.96)}50%{filter:brightness(1.35) saturate(1.5);transform:scale(1.05)}}
-#card{transform-style:preserve-3d;transition:transform .16s ease-out;will-change:transform}
-#card:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--surface-opacity,0);mix-blend-mode:screen;border-radius:inherit;background:var(--surface-gradient,transparent);background-size:220% 220%;background-position:var(--shine-x,50%) var(--shine-y,50%);transition:opacity .2s}
-#card.surface-holo:after{background-image:linear-gradient(var(--surface-angle,135deg),transparent 5%,#ff6ad51c 17%,#ffe56c8c 28%,#7affd9a0 39%,#8aa9ff9c 50%,#ed9aff80 61%,#fff3a37d 72%,transparent 88%),repeating-linear-gradient(125deg,#ffffff18 0 2px,transparent 2px 8px)}
-#card.surface-prism:after{background-image:conic-gradient(from var(--surface-angle,135deg) at var(--shine-x,50%) var(--shine-y,50%),#ff5d9c66,#ffdb5c77,#69f4b677,#64c9ff88,#a78bfa88,#ff5d9c66),linear-gradient(115deg,transparent 25%,#fff8 50%,transparent 70%)}
-#card.surface-gold:after{background-image:linear-gradient(var(--surface-angle,135deg),#fff7c955,#a7771d66,#fff2a5aa,#d69d2b77,#fff9d9aa,#8c5b1388)}
-#card.surface-silver:after{background-image:linear-gradient(var(--surface-angle,135deg),#ffffff88,#8798a9aa,#f8fcffaa,#66778988,#ffffffaa,#aab8c8aa)}
-#card.surface-gloss:after{background-image:linear-gradient(var(--surface-angle,135deg),transparent 28%,#ffffff99 48%,#ffffff22 53%,transparent 70%)}
-#card.surface-holo:after,#card.surface-prism:after{animation:studioHolo 5s linear infinite}
-@keyframes studioHolo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.premium-effects{border-color:#47766f;background:linear-gradient(145deg,#142b34,#101a2a)}
-.premium-effects h3{color:#a6f2e5}
-.hero-visual.pointer-active .card-front{filter:drop-shadow(0 24px 34px #0009)}
-@media(prefers-reduced-motion:reduce){.card-front,.card-back,.card-front:before,.card-front:after,.mock-holo,#card.surface-holo:after,#card.surface-prism:after{animation:none!important;transition:none!important}}
-
-</style>
-<script>
-(function(){
- const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen'];
- function showScreen(id){
-  screens.forEach(x=>{const el=document.getElementById(x);if(el)el.classList.toggle('active',x===id)});
-  const home=id==='homeScreen';
-  const headerHome=document.getElementById('headerHome');
-  if(headerHome)headerHome.style.display=home?'none':'inline-block';
-  const actions=document.querySelector('header .actions');
-  if(actions){['saveBtn','saveToProjects','loadBtn','pngBtn','pdfBtn'].forEach(x=>{const el=document.getElementById(x);if(el)el.style.display=id==='studioScreen'?'inline-block':'none'})}
-  window.scrollTo({top:0,behavior:'smooth'});
- }
- window.kertoShowScreen=showScreen;
- document.addEventListener('DOMContentLoaded',()=>{
-  showScreen('homeScreen');
-  document.getElementById('headerHome')?.addEventListener('click',()=>showScreen('homeScreen'));
-  document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showScreen('homeScreen')));
-  document.getElementById('homeCreate')?.addEventListener('click',()=>showScreen('studioScreen'));
-  document.getElementById('homeAI')?.addEventListener('click',()=>showScreen('aiScreen'));
-  document.getElementById('homeMembers')?.addEventListener('click',()=>{showScreen('membersScreen');window.kertoRefreshMembers?.()});
-  document.getElementById('homeProjects')?.addEventListener('click',()=>showScreen('projectsScreen'));
-  document.getElementById('homePDF')?.addEventListener('click',()=>showScreen('pdfScreen'));
-  document.getElementById('homeAssets')?.addEventListener('click',()=>showScreen('assetsScreen'));
-  document.getElementById('homeSecurity')?.addEventListener('click',()=>showScreen('securityScreen'));
-  document.getElementById('projectsCreate')?.addEventListener('click',()=>showScreen('studioScreen'));
-  document.querySelectorAll('.home-tile').forEach(b=>b.addEventListener('click',()=>{window.kertoCardKind=b.dataset.kind||'Vlastný návrh';showScreen('studioScreen');const t=document.getElementById('quickText');if(t)t.value=window.kertoCardKind.toUpperCase()}));
- });
-})();
-</script>
-
-
-<script>
-// KERŤO – bezplatná lokálna knižnica projektov.
-(function(){
- const storeKey='kertoSavedProjects';
- const read=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{return []}};
- const write=a=>localStorage.setItem(storeKey,JSON.stringify(a));
- function snapshot(){
-  return {version:3,data,bg,bgImgs,seq,transparent:$('transparentMode').checked,
-   gridSize:$('gridSize').value,gridOpacity:$('gridOpacity').value,
-   surface:typeof surfaceState!=='undefined'?surfaceState:null};
- }
- function restore(v){
-  if(!v||!v.data||!v.bg)throw new Error('Neplatný projekt');
-  data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;
-  if(v.surface&&typeof surfaceState!=='undefined'){
-   Object.assign(surfaceState,v.surface);
-   if($('surfaceEffect'))$('surfaceEffect').value=surfaceState.type;
-   if($('surfaceStrength'))$('surfaceStrength').value=surfaceState.strength;
-   if($('surfaceAngle'))$('surfaceAngle').value=surfaceState.angle;
-   if($('surfaceMotion'))$('surfaceMotion').checked=!!surfaceState.motion;
-   if(typeof applySurface==='function')applySurface();
-  }
-  $('transparentMode').checked=!!v.transparent;
-  if(v.gridSize)$('gridSize').value=v.gridSize;
-  if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;
-  if(typeof updateGrid==='function')updateGrid();
-  if(typeof switchSide==='function')switchSide('front');
-  if(typeof render==='function')render();
-  if(typeof select==='function')select(null);
- }
- function renderProjects(){
-  const host=$('savedProjects');if(!host)return;
-  const projects=read();host.innerHTML='';
-  if(!projects.length){
-   host.innerHTML='<div class="project-empty-state"><div class="project-empty-icon">▤</div><h3>Zatiaľ nemáš uložené projekty</h3><p>Otvor grafické štúdio, vytvor návrh a stlač „Uložiť do projektov“. Návrhy zostanú uložené v tomto zariadení.</p></div>';
-   return;
-  }
-  projects.sort((a,b)=>b.updated-a.updated).forEach(item=>{
-   const card=document.createElement('article');card.className='saved-project-card';
-   const preview=document.createElement('div');preview.className='saved-project-preview';
-   preview.style.background=item.preview||'#18344b';preview.textContent='KERŤO';
-   const info=document.createElement('div');info.className='saved-project-info';
-   const title=document.createElement('b');title.textContent=item.name;
-   const date=document.createElement('small');date.textContent='Upravené: '+new Date(item.updated).toLocaleString('sk-SK');
-   const buttons=document.createElement('div');buttons.className='saved-project-actions';
-   const open=document.createElement('button');open.className='primary';open.textContent='Otvoriť';
-   open.onclick=()=>{try{restore(item.payload);window.kertoShowScreen('studioScreen');toast('Projekt bol otvorený')}catch(e){toast('Projekt sa nepodarilo otvoriť')}};
-   const rename=document.createElement('button');rename.textContent='Premenovať';
-   rename.onclick=()=>{const n=prompt('Nový názov projektu:',item.name);if(!n||!n.trim())return;const a=read(),x=a.find(p=>p.id===item.id);if(x){x.name=n.trim();x.updated=Date.now();write(a);renderProjects()}};
-   const del=document.createElement('button');del.className='danger';del.textContent='Vymazať';
-   del.onclick=()=>{if(!confirm('Naozaj chceš vymazať projekt „'+item.name+'“?'))return;write(read().filter(p=>p.id!==item.id));renderProjects();toast('Projekt bol vymazaný')};
-   buttons.append(open,rename,del);info.append(title,date,buttons);card.append(preview,info);host.append(card);
-  });
- }
- $('saveToProjects')?.addEventListener('click',()=>{
-  const name=prompt('Pomenuj svoj projekt:',window.kertoCardKind||'Môj návrh KERŤO');
-  if(!name||!name.trim())return;
-  try{
-   const payload=snapshot(),a=read();
-   const item={id:'kp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:name.trim(),
-    updated:Date.now(),preview:bg[side]||'#18344b',payload};
-   a.push(item);write(a);toast('Projekt uložený v Moje projekty');
-  }catch(e){toast('Uloženie sa nepodarilo – úložisko môže byť plné')}
- });
- document.addEventListener('DOMContentLoaded',renderProjects);
- const oldShow=window.kertoShowScreen;
- if(oldShow)window.kertoShowScreen=function(id){oldShow(id);if(id==='projectsScreen')renderProjects()};
- window.kertoRenderProjects=renderProjects;
-})();
-</script>
-
-<script>
-// Členská evidencia – lokálne demo dáta, uložené v tomto prehliadači.
-function kertoMemberStore(){try{return JSON.parse(localStorage.getItem('kertoMembers')||'[]')}catch{return []}}
-function kertoSaveMembers(a){localStorage.setItem('kertoMembers',JSON.stringify(a));kertoRefreshMembers()}
-window.kertoRefreshMembers=function(){
- let a=kertoMemberStore(),list=document.getElementById('memberList');if(!list)return;
- document.getElementById('memberCount').textContent=a.length;
- document.getElementById('activeCount').textContent=a.filter(x=>x.status==='Aktívne').length;
- document.getElementById('pointsCount').textContent=a.reduce((n,x)=>n+(+x.points||0),0);
- list.innerHTML='';
- if(!a.length){list.innerHTML='<div class="small" style="padding:22px 10px;text-align:center">Zatiaľ tu nie sú žiadni členovia. Pridaj prvého člena klubu.</div>';return}
- a.forEach((m,i)=>{let row=document.createElement('div');row.className='member-row';let name=document.createElement('b');name.textContent=m.name;let num=document.createElement('span');num.textContent=m.number;let pts=document.createElement('span');pts.textContent=m.points;let st=document.createElement('span');st.className='member-status'+(m.status==='Aktívne'?'':' paused');st.textContent=m.status;let acts=document.createElement('div');acts.className='member-actions';let add=document.createElement('button');add.textContent='+ bod';add.onclick=()=>{a[i].points=(+a[i].points||0)+1;kertoSaveMembers(a)};let sub=document.createElement('button');sub.textContent='− bod';sub.onclick=()=>{a[i].points=Math.max(0,(+a[i].points||0)-1);kertoSaveMembers(a)};acts.append(add,sub);row.append(name,num,pts,st,acts);list.append(row)});
-};
-document.addEventListener('DOMContentLoaded',()=>{
- window.kertoRefreshMembers();
- document.getElementById('addMember')?.addEventListener('click',()=>{document.getElementById('memberForm').hidden=!document.getElementById('memberForm').hidden});
- document.getElementById('saveMember')?.addEventListener('click',()=>{let name=document.getElementById('memberName').value.trim();if(!name){toast('Zadaj meno člena');return}let a=kertoMemberStore(),number=document.getElementById('memberNumber').value.trim()||('K-'+String(Date.now()).slice(-6));a.push({name,number,points:Math.max(0,+document.getElementById('memberPoints').value||0),status:document.getElementById('memberStatus').value});kertoSaveMembers(a);document.getElementById('memberName').value='';document.getElementById('memberNumber').value='';document.getElementById('memberPoints').value=0;document.getElementById('memberForm').hidden=true;toast('Člen bol pridaný')});
- function chat(text,cls){let d=document.createElement('div');d.className='chat-bubble '+cls;d.textContent=text;document.getElementById('chatMessages').append(d);document.getElementById('chatMessages').scrollTop=document.getElementById('chatMessages').scrollHeight}
- document.getElementById('sendChat')?.addEventListener('click',()=>{
-  let q=document.getElementById('chatPrompt').value.trim();if(!q)return;chat(q,'user-bubble');document.getElementById('chatPrompt').value='';
-  let lower=q.toLowerCase(),reply='';
-  if(lower.includes('otvor')&&lower.includes('štúdio')){reply='Otváram grafické štúdio.';setTimeout(()=>window.kertoShowScreen('studioScreen'),300)}
-  else if(lower.includes('vytvor')&&lower.includes('kartu')){reply='Otvorím grafické štúdio, kde môžeš pokračovať v návrhu karty.';setTimeout(()=>window.kertoShowScreen('studioScreen'),300)}
-  else if(typeof runLocalAI==='function'){document.getElementById('aiPrompt').value=q;runLocalAI();reply=document.getElementById('aiAnswer').textContent}
-  else reply='V tomto prototype sú dostupné základné grafické pokyny. Na skutočné GPT konverzovanie a automatické AI spracovanie súborov treba pripojiť AI službu.';
-  setTimeout(()=>chat(reply,'assistant-bubble'),180);
- });
- document.getElementById('chatPrompt')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('sendChat').click()}});
- document.getElementById('aiFile')?.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let info=document.getElementById('attachmentInfo');info.hidden=false;info.textContent='Priložené: '+f.name+' ('+Math.round(f.size/1024)+' KB). Súbor zostáva v tomto prehliadači.';if(f.type.startsWith('image/')){let u=URL.createObjectURL(f);chat('Priložil si obrázok: '+f.name+'. Napíš, akú úpravu chceš.','assistant-bubble');let img=document.createElement('img');img.src=u;img.style.maxWidth='180px';img.style.maxHeight='120px';img.style.borderRadius='10px';document.getElementById('chatMessages').append(img)}else chat('Súbor '+f.name+' je priložený. Jeho automatická analýza zatiaľ nie je zapojená.','assistant-bubble')});
- let recorder=null,chunks=[],stream=null;
- document.getElementById('recordVoice')?.addEventListener('click',async()=>{
-  if(recorder&&recorder.state==='recording'){recorder.stop();document.getElementById('recordVoice').textContent='● Nahrať hlas';return}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){chat('Tento prehliadač nepodporuje nahrávanie zvuku. Skús tlačidlo Diktovať.','assistant-bubble');return}
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='kerto-hlasova-poznamka.webm';a.textContent='Uložiť hlasovú poznámku';chat('Hlasová poznámka bola nahraná. Automatický prepis zatiaľ nie je zapojený.','assistant-bubble');document.getElementById('chatMessages').append(a);stream.getTracks().forEach(t=>t.stop())};recorder.start();document.getElementById('recordVoice').textContent='■ Zastaviť nahrávanie';chat('Nahrávanie je spustené. Po skončení stlač tlačidlo znova.','assistant-bubble')}catch(err){chat('Mikrofón sa nepodarilo spustiť. Skontroluj povolenie mikrofónu a zabezpečené pripojenie stránky.','assistant-bubble')}
- });
- document.getElementById('dictateVoice')?.addEventListener('click',()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){chat('Diktovanie reči tento prehliadač nepodporuje. Môžeš použiť nahrávanie hlasu.','assistant-bubble');return}let r=new SR();r.lang='sk-SK';r.interimResults=false;r.onresult=e=>{document.getElementById('chatPrompt').value+=(document.getElementById('chatPrompt').value?' ':'')+e.results[0][0].transcript};r.onerror=()=>chat('Diktovanie sa nepodarilo. Skontroluj povolenie mikrofónu.','assistant-bubble');r.start()});
-});
-</script>
-
-
-<style>
-.guide-section{margin-top:42px}.guide-section>h2{font-size:25px;color:#f1f5fb;text-transform:none;letter-spacing:-.5px;margin:8px 0}
-.guide-lead{max-width:680px;color:#9fb1c7;font-size:13px;line-height:1.65;margin:0 0 18px}
-.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.guide-card{display:flex;gap:14px;padding:17px;border:1px solid #2a3d55;border-radius:15px;background:linear-gradient(145deg,#142338,#101a29)}
-.guide-icon{flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#1b3b3a;color:#91ead9;display:grid;place-items:center;font-size:21px}
-.guide-card h3{margin:1px 0 6px;font-size:14px;color:#eaf2fa}
-.guide-card p{margin:0 0 8px;color:#a9b9cc;font-size:11px;line-height:1.6}
-.guide-card small{color:#83d8c8;font-size:10px;line-height:1.5}
-.guide-disclaimer{font-size:10px;line-height:1.6;color:#8194aa;margin-top:14px;max-width:900px}
-.tile-more{font-size:10px;line-height:1.5;color:#80dcca;border-top:1px solid #2c4c55;padding-top:7px;margin-top:2px}
-.panel-explain{font-size:11px;line-height:1.55;color:#94a9bf;margin:-5px 0 10px}
-@media(max-width:650px){.guide-grid{grid-template-columns:1fr}.guide-card{padding:14px}.guide-section>h2{font-size:21px}}
-</style>
-
-
-<div id="kertoLock" class="kerto-lock" aria-modal="true" role="dialog" aria-labelledby="lockTitle">
- <div class="lock-card">
-  <div class="lock-mark">K</div><div class="lock-kicker">CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</div>
-  <h1 id="lockTitle">KERŤO je zamknuté</h1>
-  <p id="lockMessage">Podrž tlačidlo mikrofónu, povedz svoje heslo a potom ho pusť. Rozpoznaný text sa automaticky overí.</p>
-  <form id="lockForm">
-   <label for="lockPin">Tajná fráza</label>
-   <input id="lockPin" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Zadaj svoju frázu" required>
-   <div class="lock-actions">
-    <button class="primary" id="lockSubmit" type="submit">Odomknúť KERŤO</button>
-    <button class="ghost hold-to-talk" id="voiceUnlock" type="button" aria-label="Podrž mikrofón a povedz heslo">
-    <span class="mic-orb"><span class="mic-glyph">🎙</span><i></i></span>
-    <span class="mic-copy"><b>Podrž a hovor</b><small id="voiceStatus">Mikrofón sa zapne iba počas držania</small></span>
-   </button>
-   </div>
-   <p id="lockError" role="alert"></p>
-  </form>
-  <small>Fráza je pevne nastavená a v aplikácii nie je dostupná jej zmena. Hlasové rozpoznanie prevádza reč na text; samo osebe neoveruje totožnosť hlasu. Pre skutočné Face ID bude potrebné serverové prihlásenie cez passkey.</small>
- </div>
-</div>
-
-
-<script>
-(()=> {
- const $=id=>document.getElementById(id), overlay=$('kertoLock'),form=$('lockForm');
- if(!overlay||!form)return;
- // Pevná kontrolná hodnota; samotná fráza sa do úložiska neukladá.
- const EXPECTED='d39f4798b751de4adbeb77039aaabfa4695dcf47bccbb3193ff7d2e314e6d2b2';
- let fails=0,blockedUntil=0,recognition=null;
- const normalize=value=>{
-  return value.toLocaleLowerCase('sk')
-   .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-   .replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
- };
- const digest=async value=>{
-  if(!crypto?.subtle)throw new Error('Odomykanie vyžaduje zabezpečené HTTPS pripojenie.');
-  const bytes=new TextEncoder().encode('KERTO_FIXED_PASSPHRASE_V1:'+normalize(value));
-  const hash=await crypto.subtle.digest('SHA-256',bytes);
-  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
- };
- const show=()=>{
-  $('lockPin').value='';$('lockError').textContent='';
-  overlay.classList.add('visible');
-  setTimeout(()=>$('lockPin').focus(),180);
- };
- const hide=()=>{overlay.classList.remove('visible');if(recognition){try{recognition.stop()}catch(e){}}};
- form.addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(Date.now()<blockedUntil){$('lockError').textContent='Príliš veľa pokusov. Počkaj 30 sekúnd.';return}
-  try{
-   const value=$('lockPin').value;
-   if(!value.trim()){$('lockError').textContent='Zadaj alebo nadiktuj svoju frázu.';return}
-   const hash=await digest(value);
-   if(hash===EXPECTED){fails=0;hide();return}
-   fails++;if(fails>=5){blockedUntil=Date.now()+30000;fails=0}
-   $('lockError').textContent='Fráza nesúhlasí. Skús to znova.';
-   $('lockPin').value='';$('lockPin').focus();
-  }catch(err){$('lockError').textContent=err.message||'Odomknutie sa nepodarilo.'}
- });
- const micButton=$('voiceUnlock'),voiceStatus=$('voiceStatus');
- let holding=false,gotSpeech=false,finalTranscript='';
- const tone=(freq=660,duration=.09)=>{
-  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration);o.onended=()=>c.close()}catch(e){}
- };
- const listening=(on)=>{
-  micButton.classList.toggle('listening',on);
-  voiceStatus.textContent=on?'POČÚVAM… Povedz heslo':'Mikrofón sa zapne iba počas držania';
-  micButton.querySelector('.mic-copy b').textContent=on?'Počúvam ťa':'Podrž a hovor';
- };
- const stopTalk=()=>{
-  if(!holding)return;holding=false;
-  try{if(recognition)recognition.stop()}catch(e){}
-  listening(false);tone(440,.12);
-  if(navigator.vibrate)navigator.vibrate(25);
-  if(gotSpeech&&finalTranscript.trim()){
-   $('lockPin').value=finalTranscript.trim();
-   $('lockError').textContent='Heslo rozpoznané. Overujem…';
-   form.requestSubmit();
-  }else if(voiceStatus){$('lockError').textContent='Nič som nerozpoznal. Skús podržať mikrofón a povedať heslo znova.'}
- };
- const startTalk=()=>{
-  if(holding)return;
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){$('lockError').textContent='Tento prehliadač nepodporuje živé rozpoznávanie reči. Skús Safari s povoleným mikrofónom alebo zadaj heslo ručne.';return}
-  if(Date.now()<blockedUntil){$('lockError').textContent='Príliš veľa pokusov. Počkaj 30 sekúnd.';return}
-  try{
-   if(recognition){try{recognition.abort()}catch(e){}}
-   recognition=new Speech();recognition.lang='sk-SK';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
-   gotSpeech=false;finalTranscript='';holding=true;
-   $('lockPin').value='';$('lockError').textContent='';
-   listening(true);tone(780,.1);if(navigator.vibrate)navigator.vibrate([35,35,35]);
-   recognition.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-     const t=e.results[i][0]?.transcript||'';
-     if(e.results[i].isFinal){finalTranscript+=t+' ';gotSpeech=true}else interim+=t;
-    }
-    $('lockPin').value=(finalTranscript+interim).trim();
-    voiceStatus.textContent='POČÚVAM… '+( $('lockPin').value||'hovor teraz' );
-   };
-   recognition.onerror=e=>{
-    if(e.error==='not-allowed')$('lockError').textContent='Povoľ prístup k mikrofónu v nastaveniach prehliadača.';
-    else if(e.error!=='aborted'&&e.error!=='no-speech')$('lockError').textContent='Mikrofón alebo rozpoznávanie sa prerušilo. Skús znova.';
-    holding=false;listening(false);
-   };
-   recognition.onend=()=>{if(holding){holding=false;listening(false);if(gotSpeech&&finalTranscript.trim()){ $('lockPin').value=finalTranscript.trim();form.requestSubmit();}}};
-   recognition.start();
-  }catch(err){holding=false;listening(false);$('lockError').textContent='Mikrofón sa nepodarilo spustiť. Skontroluj povolenie mikrofónu.'}
- };
- micButton.addEventListener('pointerdown',e=>{e.preventDefault();startTalk()});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>micButton.addEventListener(ev,e=>{e.preventDefault();stopTalk()}));
- micButton.addEventListener('contextmenu',e=>e.preventDefault());
- micButton.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!holding){e.preventDefault();startTalk()}});
- micButton.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopTalk()}});
- const headerActions=document.querySelector('header .actions');
- if(headerActions){const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent='🔒 Zamknúť';b.addEventListener('click',show);headerActions.prepend(b)}
- let idle;
- const resetIdle=()=>{clearTimeout(idle);if(!overlay.classList.contains('visible'))idle=setTimeout(show,5*60*1000)};
- ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(idle);else show()});
- show();
-})();
-</script>
 <script>
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
@@ -1345,6 +665,78 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  document.getElementById('kertoVoiceStop')?.addEventListener('click',()=>{stopListening();stopSpeech();status.textContent='Hlas bol zastavený.'});
  document.getElementById('kertoVoiceOpenChat')?.addEventListener('click',()=>{if(window.kertoShowScreen)window.kertoShowScreen('aiScreen');else document.getElementById('homeAI')?.click()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopListening();stopSpeech()}});
+})();
+</script>
+
+
+<style id="kerto-install-ui">
+#kertoInstallBtn{border-color:#d4af37;color:#f3d879;font-weight:800}
+#kertoInstallGuide{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:#000c;backdrop-filter:blur(9px)}
+#kertoInstallGuide.open{display:flex}
+#kertoInstallGuide .install-card{width:min(440px,100%);padding:24px;border:1px solid #9a782c;border-radius:20px;background:linear-gradient(145deg,#211a0b,#090909 68%);box-shadow:0 24px 80px #000;color:#f6efd9}
+#kertoInstallGuide h2{font-size:20px;color:#f5d879;margin:0 0 10px}
+#kertoInstallGuide p,#kertoInstallGuide li{font-size:13px;line-height:1.6;color:#ded2ad}
+#kertoInstallGuide ol{padding-left:22px}
+#kertoInstallGuide .install-close{float:right;border:0;background:transparent;color:#f5d879;font-size:23px;padding:0 5px;min-height:32px}
+#kertoInstallGuide .install-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+#kertoInstallGuide .install-actions button{flex:1}
+@media(max-width:650px){#kertoInstallBtn{font-size:11px;padding:8px 10px}.brand-wordmark strong{font-size:18px}.brand-wordmark span{font-size:9px;letter-spacing:3px}}
+</style>
+<div id="kertoInstallGuide" role="dialog" aria-modal="true" aria-labelledby="kertoInstallTitle">
+ <section class="install-card">
+  <button class="install-close" id="kertoInstallClose" aria-label="Zavrieť">×</button>
+  <h2 id="kertoInstallTitle">KERTO CARD na tvojej ploche</h2>
+  <p id="kertoInstallIntro">Pridaj si KERTO CARD na plochu iPhonu. Otvorí sa potom samostatne ako aplikácia.</p>
+  <ol id="kertoInstallSteps">
+   <li>V Safari stlač tlačidlo <b>Zdieľať</b> (štvorec so šípkou hore).</li>
+   <li>Vyber <b>Pridať na plochu</b>.</li>
+   <li>Potvrď názov <b>KERTO CARD</b> a stlač <b>Pridať</b>.</li>
+  </ol>
+  <p id="kertoInstallNote">Použi Safari, nie vstavaný prehliadač v inej aplikácii. Po pridaní otvor KERTO ikonou na ploche.</p>
+  <div class="install-actions"><button class="primary" id="kertoInstallDone">Rozumiem</button></div>
+ </section>
+</div>
+<script id="kerto-install-script">
+(()=>{
+ const button=document.getElementById('kertoInstallBtn');
+ const guide=document.getElementById('kertoInstallGuide');
+ if(!button||!guide)return;
+ let deferredPrompt=null;
+ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const close=()=>guide.classList.remove('open');
+ const show=()=>guide.classList.add('open');
+ const update=()=>{
+  if(isStandalone){button.textContent='✓ Aplikácia nainštalovaná';button.disabled=true}
+ };
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;button.textContent='＋ Nainštalovať aplikáciu'});
+ button.addEventListener('click',async()=>{
+  if(deferredPrompt){
+   deferredPrompt.prompt();
+   await deferredPrompt.userChoice;
+   deferredPrompt=null;
+   update();
+   return;
+  }
+  const intro=document.getElementById('kertoInstallIntro');
+  const steps=document.getElementById('kertoInstallSteps');
+  const note=document.getElementById('kertoInstallNote');
+  if(isIOS){
+   intro.textContent='Na iPhone sa KERTO CARD inštaluje priamo cez ponuku Zdieľať v Safari.';
+   steps.innerHTML='<li>Otvor túto stránku v prehliadači <b>Safari</b>.</li><li>Ťukni na <b>Zdieľať</b> – ikona štvorca so šípkou nahor.</li><li>V ponuke vyber <b>Pridať na plochu</b>.</li><li>Zapni možnosť <b>Otvárať ako webovú aplikáciu</b>, ak sa zobrazí, a stlač <b>Pridať</b>.</li>';
+   note.textContent='Ak položku nevidíš, posuň ponuku Zdieľať nižšie alebo vyber Upraviť akcie.';
+  }else{
+   intro.textContent='Ak prehliadač ponúka inštaláciu, potvrď ju. Inak použi ponuku prehliadača.';
+   steps.innerHTML='<li>Otvor ponuku prehliadača (⋮ alebo Zdieľať).</li><li>Vyber <b>Inštalovať aplikáciu</b> alebo <b>Pridať na plochu</b>.</li><li>Potvrď inštaláciu.</li>';
+   note.textContent='Aplikácia potrebuje HTTPS a podporovaný moderný prehliadač.';
+  }
+  show();
+ });
+ document.getElementById('kertoInstallClose').addEventListener('click',close);
+ document.getElementById('kertoInstallDone').addEventListener('click',close);
+ guide.addEventListener('click',e=>{if(e.target===guide)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ update();
 })();
 </script>
 
