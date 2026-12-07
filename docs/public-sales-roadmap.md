@@ -10,6 +10,7 @@ This document tracks the work required before accepting real customer payments. 
 - [x] Initial plan records seeded in EUR, USD and CHF. Amounts are provisional and must be approved before they are displayed or charged.
 - [x] New billing tables have RLS enabled and are not granted to anon/authenticated.
 - [x] Public Drive metadata table no longer grants access to anon.
+- [x] Authenticated entitlement RPC created with SECURITY INVOKER, column-level grants and owner-only RLS; Supabase security/performance/health issue scan returned no warnings.
 - [x] PWA manifest, app title and description aligned to KERTO CARD.
 - [x] Service worker uses same-origin caching and network-first navigation with offline fallback.
 - [x] Existing PWA icon files verified as PNG at 192x192 and 512x512.
@@ -42,6 +43,7 @@ This document tracks the work required before accepting real customer payments. 
 
 ### 4. License and account system
 - [ ] Implement secure license generation, hashing, redemption, expiry and revocation.
+- [x] Deploy authenticated `kerto-entitlement` Edge Function with JWT verification enabled; function returns only the signed-in user's active entitlement.
 - [ ] Implement subscription entitlement checks on a trusted server.
 - [ ] Implement device activation limits and device replacement/revocation.
 - [ ] Implement admin-only tools with audit logs and least-privilege roles.
