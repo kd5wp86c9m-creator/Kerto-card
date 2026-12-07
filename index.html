@@ -576,6 +576,49 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
  <div class="projects-panel panel"><div class="member-toolbar"><div><h2>Moja knižnica návrhov</h2><p class="small">Projekty sa ukladajú lokálne v tomto prehliadači. Nie je potrebný účet ani platená služba.</p></div><button class="primary" id="projectsCreate">＋ Vytvoriť nový návrh</button></div><div id="savedProjects" class="saved-projects"></div></div>
 </section>
 
+<section id="zebraScreen" class="app-screen">
+ <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">TLAČOVÉ CENTRUM</div><h1>Zebra <span>ZC300</span></h1></div><span class="local-tag">KERTO CARD</span></div>
+ <div class="projects-panel panel" style="max-width:1050px;margin:0 auto">
+  <div class="member-toolbar"><div><h2>Pracovisko tlače kariet</h2><p class="small">Príprava návrhu a exportu pre Zebra ZC300</p></div><span class="local-tag">CR80 · 300 DPI</span></div>
+  <div class="toolbox">
+   <h3 style="margin-top:0">Stav pripojenia</h3>
+   <div class="ai-answer" role="status">Huawei MatePad T · USB-C OTG: Android rozpoznal pripojené USB zariadenie. Model Zebra ZC300 a pripravenosť tlače zatiaľ nie sú potvrdené.</div>
+   <p class="small">Rozpoznanie USB zariadenia v Androide ešte neznamená, že systém má ovládač pre ZC300. Webová/PWA verzia KERTO CARD zatiaľ neposiela tlačové úlohy priamo cez USB.</p>
+  </div>
+  <div class="toolbox">
+   <h3 style="margin-top:0">Pripraviť kartu na tlač</h3>
+   <div class="row">
+    <div><b>Formát</b><p class="small">CR80 · 85,6 × 54 mm</p></div>
+    <div><b>Rozlíšenie ZC300</b><p class="small">1006 × 640 px · 300 DPI</p></div>
+   </div>
+   <p class="small">Pred exportom skontroluj prednú aj zadnú stranu v štúdiu. Pri obojstrannej tlači priprav obe strany v jednom PDF alebo samostatnom exporte podľa možností tlačového softvéru.</p>
+   <div class="row">
+    <button type="button" class="primary" id="zebraOpenStudio">Otvoriť grafické štúdio</button>
+    <button type="button" id="zebraExportFront">Exportovať vybranú stranu PNG</button>
+   </div>
+   <div class="row">
+    <button type="button" id="zebraExportBothPng">Exportovať obe strany PNG</button>
+    <button type="button" id="zebraExportPdf">PDF – jedna strana</button>
+   </div>
+   <button type="button" class="primary" id="zebraExportBothPdf" style="width:100%">Pripraviť PDF – predná + zadná strana</button>
+  </div>
+  <div class="toolbox">
+   <h3 style="margin-top:0">Priama tlač cez USB – čo ešte treba</h3>
+   <ol class="small" style="padding-left:20px;line-height:1.8">
+    <li>Otestovať, či Zebra Print Station pre Android rozpozná konkrétnu ZC300 cez OTG.</li>
+    <li>Pre priamu tlač zabudovanú v KERTO CARD doplniť natívnu Android integráciu cez Zebra Card Printer SDK.</li>
+    <li>Otestovať skutočnú tlač, zarovnanie, farby a prípadnú obojstrannú jednotku na skúšobnej PVC karte.</li>
+   </ol>
+   <p class="small">Zebra ponúka Card Printer SDK pre Android a rodinu ZC. KERTO zatiaľ nemá túto Android tlačovú integráciu implementovanú; tento panel bezpečne pripravuje tlačové podklady.</p>
+   <div class="row">
+    <a class="filebtn" href="https://www.zebra.com/us/en/support-downloads/software/printer-software/card-sdk.html" target="_blank" rel="noopener">Zebra Card Printer SDK</a>
+    <a class="filebtn" href="https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html" target="_blank" rel="noopener">ZC300 ovládače a podpora</a>
+   </div>
+  </div>
+  <p class="chat-note">KERTO CARD je určená na vlastné klubové, členské a vernostné karty. Používaj iba grafiku a identifikačné údaje, na ktorých použitie máš oprávnenie.</p>
+ </div>
+</section>
+
 <div id="studioScreen" class="app-screen">
  <div class="ks-topbar"><button type="button" data-ks-home aria-label="Späť">‹</button><strong>KERTO Studio</strong><span></span><button type="button" data-ks-save>Uložiť</button></div>
  <nav class="ks-tabs" aria-label="Nástroje štúdia">
@@ -1130,7 +1173,7 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 </style>
 <script>
 (function(){
- const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen'];
+ const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen','zebraScreen'];
  let activeScreen='homeScreen',historyStack=['homeScreen'],historyIndex=0,restoring=false;
  function showScreen(id,addHistory=true){
   if(!screens.includes(id))return;
@@ -1674,7 +1717,14 @@ window.kertoDriveRefresh=refresh;refresh();
  bind('klScan',()=>{if(!native('scan'))document.getElementById('addPhoto')?.click()});
  bind('klNFC',()=>{if(!native('nfc'))go('assetsScreen')});
  bind('klHolo',()=>{if(!native('hologram')){go('studioScreen');window.setTimeout(()=>document.getElementById('surfaceEffect')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}});
- bind('klZebra',()=>{if(!native('zebra'))window.alert('Zebra ZC300: priama tlač z webovej verzie nie je podporovaná. Použi natívnu aplikáciu na Macu s nainštalovaným ovládačom Zebra.')});
+ bind('klZebra',()=>{if(!native('zebra'))go('zebraScreen')});
+ const openStudio=()=>go('studioScreen');
+ const exportFromStudio=id=>{go('studioScreen');window.setTimeout(()=>document.getElementById(id)?.click(),220)};
+ bind('zebraOpenStudio',openStudio);
+ bind('zebraExportFront',()=>exportFromStudio('pngBtn'));
+ bind('zebraExportBothPng',()=>exportFromStudio('bothPngBtn'));
+ bind('zebraExportPdf',()=>exportFromStudio('pdfBtn'));
+ bind('zebraExportBothPdf',()=>exportFromStudio('bothPdfBtn'));
  bind('klSettings',()=>go('securityScreen'));bind('klSettingsBottom',()=>go('securityScreen'));
 })();
 </script>
