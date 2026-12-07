@@ -356,6 +356,18 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
  #ksAdjustContent input[type=range]{accent-color:#d8b354}
  .ks-bottom{grid-template-columns:repeat(6,minmax(0,1fr));left:7px;right:7px;bottom:calc(env(safe-area-inset-bottom) + 7px);padding:8px 4px}
  .ks-bottom button{min-height:48px}
+ .ks-template-modal{display:none}
+ .ks-template-modal.open{display:flex;position:fixed;inset:0;z-index:60;align-items:flex-end;justify-content:center;background:#0009;backdrop-filter:blur(5px)}
+ .ks-template-sheet{width:100%;max-width:620px;padding:18px 14px calc(env(safe-area-inset-bottom) + 22px);border:1px solid #735721;border-radius:22px 22px 0 0;background:#11100d;box-shadow:0 -12px 45px #000b}
+ .ks-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .ks-template-grid button{display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:left;padding:8px;background:#1a1711;border:1px solid #5c4825;border-radius:13px;color:#f2e5c3}
+ .ks-template-grid b{font-size:12px}.ks-template-grid small{font-size:10px;color:#b9ad91}
+ .template-preview{display:block;width:100%;aspect-ratio:1.586;border-radius:7px;border:1px solid #c49b42;background:#101010;position:relative;overflow:hidden}
+ .template-preview:before{content:"";position:absolute;left:9%;top:18%;width:28%;height:64%;border-radius:4px;background:linear-gradient(145deg,#d9b45c,#785014)}
+ .template-preview:after{content:"";position:absolute;left:44%;top:28%;width:44%;height:9%;border-radius:3px;background:#eee;box-shadow:0 14px 0 -1px #aaa,0 28px 0 -2px #777}
+ .template-preview.club{background:linear-gradient(120deg,#102b43,#1b6971)}.template-preview.club:before{background:linear-gradient(145deg,#8be2d1,#1c6573)}
+ .template-preview.minimal{background:#eee}.template-preview.minimal:before{background:#d2d2d2}.template-preview.minimal:after{background:#333;box-shadow:0 14px 0 -1px #777,0 28px 0 -2px #aaa}
+
  .ks-bottom small{font-size:9px}
 }
 @media(min-width:701px){.ks-topbar,.ks-tabs,.ks-bottom{display:none}}
@@ -568,6 +580,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
  <nav class="ks-tabs" aria-label="Nástroje štúdia">
   <button type="button" class="active" data-ks-target="stage">Editor</button><button type="button" data-ks-target="layers">Vrstvy</button><button type="button" data-ks-target="hologram">Hologram</button><button type="button" data-ks-target="effects">Efekty</button><button type="button" data-ks-target="export">Export</button>
  </nav>
+ <div id="ksSideSwitchDock" class="ks-side-switch-dock" aria-label="Strana karty"></div>
 <main class="layout">
  <aside class="panel">
   <h2>Vytvoriť návrh</h2><p class="panel-explain">Tu si nastavíš formát, pozadie a základný vzhľad karty. Potom pridáš texty, tvary a fotografie.</p>
@@ -679,7 +692,6 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <p class="small">Štandardná plastová karta CR80 má 85,6 × 54 mm. Pre profesionálnu výrobu si u tlačiarne over spadávku, farebný profil, požadované DPI a bezpečnú zónu. PNG export je určený na grafický náhľad; PDF vytvoríš cez tlačový dialóg.</p>
  </aside>
 </main>
- <div id="ksSideSwitchDock" class="ks-side-switch-dock" aria-label="Strana karty"></div>
  <button id="ksAdjustToggle" class="ks-adjust-toggle" type="button">☷<span>Úpravy</span></button>
  <aside id="ksAdjustDrawer" class="ks-adjust-drawer" aria-label="Úpravy fotografie" aria-hidden="true">
   <div class="ks-drawer-head"><div><strong>Úpravy fotografie</strong><small id="ksSelectedHint">Vyber fotografiu na karte</small></div><button id="ksAdjustClose" type="button" aria-label="Zavrieť">×</button></div>
@@ -693,6 +705,16 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <button type="button" data-ks-action="layers"><b>▱</b><small>Vrstvy</small></button>
   <button type="button" data-ks-action="export"><b>⇧</b><small>Export</small></button>
  </nav>
+ <div id="ksTemplateModal" class="ks-template-modal" aria-hidden="true">
+  <div class="ks-template-sheet">
+   <div class="ks-drawer-head"><div><strong>Vyber šablónu karty</strong><small>Hotový základ môžeš ďalej upravovať</small></div><button id="ksTemplateClose" type="button" aria-label="Zavrieť">×</button></div>
+   <div class="ks-template-grid">
+    <button type="button" data-template="gold"><span class="template-preview gold"></span><b>Elegantná zlatá</b><small>Čierna a zlatá</small></button>
+    <button type="button" data-template="club"><span class="template-preview club"></span><b>Klubová</b><small>Modrá a tyrkysová</small></button>
+    <button type="button" data-template="minimal"><span class="template-preview minimal"></span><b>Minimalistická</b><small>Svetlá a čistá</small></button>
+   </div>
+  </div>
+ </div>
 </div><!-- /studioScreen -->
 <div id="toast"></div>
 <div id="cutoutModal" class="kerto-modal" hidden>
@@ -1640,16 +1662,28 @@ window.kertoDriveRefresh=refresh;refresh();
  const sideTabs=document.querySelector('#studioScreen .layout>.panel .tabs');
  const sideDock=$('ksSideSwitchDock');
  if(sideTabs&&sideDock)sideDock.appendChild(sideTabs);
- const filterBox=$('photoBrightness')?.closest('.toolbox');
- if(filterBox&&$('ksAdjustContent'))$('ksAdjustContent').appendChild(filterBox);
- const drawer=$('ksAdjustDrawer'),openAdjust=()=>{drawer?.classList.add('open');drawer?.setAttribute('aria-hidden','false')},closeAdjust=()=>{drawer?.classList.remove('open');drawer?.setAttribute('aria-hidden','true')};
+ const filterBox=$('photoBrightness')?.closest('.toolbox'),filterParent=filterBox?.parentElement,adjustContent=$('ksAdjustContent');
+ const drawer=$('ksAdjustDrawer'),openAdjust=()=>{updateSelectedHint();drawer?.classList.add('open');drawer?.setAttribute('aria-hidden','false')},closeAdjust=()=>{drawer?.classList.remove('open');drawer?.setAttribute('aria-hidden','true')};
+ const placeFilterPanel=()=>{if(!filterBox)return;if(window.matchMedia('(max-width:700px)').matches){if(adjustContent&&!adjustContent.contains(filterBox))adjustContent.appendChild(filterBox)}else if(filterParent&&!filterParent.contains(filterBox)){filterParent.appendChild(filterBox)}};
+ placeFilterPanel();window.matchMedia('(max-width:700px)').addEventListener('change',placeFilterPanel);
  $('ksAdjustToggle')?.addEventListener('click',openAdjust);$('ksAdjustClose')?.addEventListener('click',closeAdjust);
+ const templateModal=$('ksTemplateModal'),openTemplates=()=>{templateModal?.classList.add('open');templateModal?.setAttribute('aria-hidden','false')},closeTemplates=()=>{templateModal?.classList.remove('open');templateModal?.setAttribute('aria-hidden','true')};
+ $('ksTemplateClose')?.addEventListener('click',closeTemplates);
+ templateModal?.addEventListener('click',e=>{if(e.target===templateModal)closeTemplates()});
+ templateModal?.querySelectorAll('[data-template]').forEach(btn=>btn.addEventListener('click',()=>{
+  if(active().length&&!confirm('Nahradiť prvky na tejto strane novou šablónou?'))return;
+  const type=btn.dataset.template;active().length=0;
+  if(type==='gold'){bg[side]='#11100d';active().push(Object.assign(make('title','KERTO CLUB'),{x:39,y:24,w:55,h:22,color:'#f0d27b',size:27}));active().push(Object.assign(make('text','ČLENSKÁ KARTA'),{x:40,y:53,w:52,h:16,color:'#e9e1ca',size:14}));active().push(Object.assign(make('shape'),{x:9,y:20,w:26,h:58,color:'#b88a2b',shape:'pill'}));}
+  if(type==='club'){bg[side]='#123c50';active().push(Object.assign(make('title','CLUB MEMBER'),{x:9,y:15,w:82,h:23,color:'#9ce8d9',size:25}));active().push(Object.assign(make('text','Členská karta • 2026'),{x:9,y:72,w:80,h:15,color:'#ffffff',size:13}));active().push(Object.assign(make('shape'),{x:69,y:37,w:21,h:39,color:'#3b8e8b',shape:'circle'}));}
+  if(type==='minimal'){bg[side]='#f2f0e9';active().push(Object.assign(make('title','MENO PRIEZVISKO'),{x:8,y:18,w:84,h:22,color:'#202020',size:23}));active().push(Object.assign(make('text','ČLENSKÉ ČÍSLO  0001'),{x:8,y:72,w:84,h:14,color:'#555555',size:13}));active().push(Object.assign(make('shape'),{x:8,y:48,w:28,h:2,color:'#c2a35b',shape:'pill'}));}
+  render();select(active()[0]?.id??null);closeTemplates();toast('Šablóna bola vložená. Môžeš upravovať jednotlivé prvky.');
+ }));
  document.querySelectorAll('[data-ks-action]').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.ksAction;
   if(a==='text')$('addText')?.click();
   if(a==='image')$('addPhoto')?.click();
   if(a==='shape')$('addShape')?.click();
-  if(a==='templates'){ $('preset')?.focus(); toast('Vyber formát alebo otvor svoje uložené štýly v nastaveniach návrhu.'); }
+  if(a==='templates')openTemplates();
   if(a==='layers'){closeAdjust();$('layers')?.scrollIntoView({behavior:'smooth',block:'center'});toast('Vrstvy nájdeš v hornej karte Vrstvy alebo v paneli na počítači.');}
   if(a==='mask')$('openCutout')?.click();
   if(a==='filter')openAdjust();
