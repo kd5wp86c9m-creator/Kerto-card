@@ -640,6 +640,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <div class="field"><label for="propWidth">Šírka (%)</label><input type="number" id="propWidth" min="3" max="100"></div>
     <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="3" max="100"></div>
    </div>
+   <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="25" max="500" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
    <div class="field"><label for="propOpacity">Priehľadnosť</label><input type="range" id="propOpacity" min="10" max="100" value="100"></div>
    <div class="field"><label for="propRotation">Otočenie (stupne)</label><input type="number" id="propRotation" min="-180" max="180" value="0"></div>
    <div class="field"><label for="propFont">Písmo</label><select id="propFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Trebuchet MS</option><option>Courier New</option></select></div>
@@ -759,9 +760,10 @@ function render(){
  el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?'Obrázok':o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
 }
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
+function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;if(o.type==='image'){o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
 function current(){return active().find(x=>x.id===selected)}
-function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
+function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(o.type==='image'?300:100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(o.type==='image'?300:100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
+$('imageZoom').addEventListener('input',()=>{const o=current();if(!o||o.type!=='image')return;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=+$('imageZoom').value;$('imageZoomValue').textContent=o.zoom+' %';const k=o.zoom/100;o.w=Math.max(3,Math.min(300,o.baseW*k));o.h=Math.max(3,Math.min(300,o.baseH*k));$('propWidth').value=o.w.toFixed(1);$('propHeight').value=o.h.toFixed(1);render()});
 ['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
 const editorPointers=new Map();
 let editorGesture=null;
@@ -794,18 +796,18 @@ function moveEditorPointer(e){
    editorGesture={kind:'pinch',id:p.id,distance:Math.max(1,editorDistance(a,b)),midX:mid.x,midY:mid.y,x:o.x,y:o.y,w:o.w,h:o.h};
   }
   const g=editorGesture,rect=card.getBoundingClientRect(),factor=Math.max(.15,Math.min(8,editorDistance(a,b)/g.distance));
-  const w=Math.max(3,Math.min(100,g.w*factor)),h=Math.max(3,Math.min(100,g.h*factor));
+  const w=Math.max(3,Math.min(300,g.w*factor)),h=Math.max(3,Math.min(300,g.h*factor));
   const centerX=g.x+g.w/2+(mid.x-g.midX)/rect.width*100;
   const centerY=g.y+g.h/2+(mid.y-g.midY)/rect.height*100;
-  o.w=w;o.h=h;o.x=Math.max(0,Math.min(100-w,centerX-w/2));o.y=Math.max(0,Math.min(100-h,centerY-h/2));
+  o.w=w;o.h=h;o.baseW=o.baseW||g.w;o.baseH=o.baseH||g.h;o.zoom=Math.max(25,Math.min(500,(o.zoom||100)*factor));$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=Math.round(o.zoom)+' %';o.x=Math.max(-200,Math.min(100-w,centerX-w/2));o.y=Math.max(-200,Math.min(100-h,centerY-h/2));
  }else{
   if(!editorGesture||editorGesture.kind!=='drag'||editorGesture.id!==p.id||editorGesture.pointerId!==e.pointerId){
    const rect=card.getBoundingClientRect();
    editorGesture={kind:'drag',id:p.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y,cardW:rect.width,cardH:rect.height};
   }
   const g=editorGesture;
-  o.x=Math.max(0,Math.min(100-o.w,g.x+(e.clientX-g.startX)/g.cardW*100));
-  o.y=Math.max(0,Math.min(100-o.h,g.y+(e.clientY-g.startY)/g.cardH*100));
+  o.x=Math.max(o.type==='image'?-200:0,Math.min(100-o.w,g.x+(e.clientX-g.startX)/g.cardW*100));
+  o.y=Math.max(o.type==='image'?-200:0,Math.min(100-o.h,g.y+(e.clientY-g.startY)/g.cardH*100));
  }
  render();
 }
