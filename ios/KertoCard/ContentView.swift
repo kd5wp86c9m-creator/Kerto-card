@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WebKit
+import UniformTypeIdentifiers
 
 private enum KertoPalette {
     static let background = Color(red: 0.035, green: 0.032, blue: 0.025)
@@ -364,6 +365,30 @@ private struct KertoCardProject: Codable, Identifiable, Equatable {
     }
 }
 
+private struct KertoProjectsDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var projects: [KertoCardProject]
+
+    init(projects: [KertoCardProject]) { self.projects = projects }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents, data.count <= 2_000_000 else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        projects = try JSONDecoder().decode([KertoCardProject].self, from: data)
+        guard projects.count <= 500,
+              projects.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return FileWrapper(regularFileWithContents: try encoder.encode(projects))
+    }
+}
+
 private struct KertoCardsView: View {
     @AppStorage("kerto_card_projects_v1") private var savedProjects = ""
     @State private var projects: [KertoCardProject] = []
@@ -375,6 +400,9 @@ private struct KertoCardsView: View {
     @State private var showRenameProject = false
     @State private var renameProjectName = ""
     @State private var editingProjectID: UUID?
+    @State private var showProjectExporter = false
+    @State private var showProjectImporter = false
+    @State private var projectTransferMessage: String?
 
     private var selectedProject: KertoCardProject? {
         projects.first { $0.id == selectedProjectID }
@@ -389,12 +417,30 @@ private struct KertoCardsView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(KertoPalette.muted)
                     Spacer()
+                    Button { showProjectImporter = true } label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    .accessibilityLabel("Importovať projekty")
+                    .buttonStyle(.bordered)
+                    .tint(KertoPalette.gold)
+                    Button { showProjectExporter = true } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel("Exportovať projekty")
+                    .buttonStyle(.bordered)
+                    .tint(KertoPalette.gold)
                     Button { newProjectName = ""; showNewProject = true } label: {
-                        Label("Nový projekt", systemImage: "plus")
+                        Label("Nový", systemImage: "plus")
                             .font(.caption.weight(.bold))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(KertoPalette.gold)
+                }
+
+                if let projectTransferMessage {
+                    Text(projectTransferMessage)
+                        .font(.caption)
+                        .foregroundStyle(KertoPalette.gold)
                 }
 
                 if projects.isEmpty {
@@ -423,6 +469,26 @@ private struct KertoCardsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: loadProjects)
         .onChange(of: projects) { _, value in saveProjects(value) }
+        .fileExporter(
+            isPresented: $showProjectExporter,
+            document: KertoProjectsDocument(projects: projects),
+            contentType: .json,
+            defaultFilename: "kerto-card-projects"
+        ) { result in
+            switch result {
+            case .success:
+                projectTransferMessage = "Projekty boli exportované do JSON súboru."
+            case .failure:
+                projectTransferMessage = "Export sa nepodaril."
+            }
+        }
+        .fileImporter(
+            isPresented: $showProjectImporter,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            importProjects(result)
+        }
         .alert("Nový projekt", isPresented: $showNewProject) {
             TextField("Názov projektu", text: $newProjectName)
             Button("Zrušiť", role: .cancel) {}
@@ -520,6 +586,43 @@ private struct KertoCardsView: View {
         }
         .padding(14)
         .background(KertoPalette.panel, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func importProjects(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            guard let url = urls.first else { return }
+            let hasAccess = url.startAccessingSecurityScopedResource()
+            defer {
+                if hasAccess { url.stopAccessingSecurityScopedResource() }
+            }
+            let data = try Data(contentsOf: url)
+            guard data.count <= 2_000_000 else {
+                projectTransferMessage = "Súbor je príliš veľký (limit 2 MB)."
+                return
+            }
+            let imported = try JSONDecoder().decode([KertoCardProject].self, from: data)
+            guard !imported.isEmpty, imported.count <= 500,
+                  imported.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+                projectTransferMessage = "Súbor neobsahuje platné KERTO projekty."
+                return
+            }
+            var knownIDs = Set(projects.map(\.id))
+            let safeProjects = imported.map { item -> KertoCardProject in
+                var copy = item
+                if knownIDs.contains(copy.id) { copy.id = UUID() }
+                knownIDs.insert(copy.id)
+                copy.name = String(copy.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+                copy.variant = max(0, min(copy.variant, 2))
+                return copy
+            }
+            projects.insert(contentsOf: safeProjects, at: 0)
+            selectedProjectID = safeProjects.first?.id
+            showBack = false
+            projectTransferMessage = "Importovaných projektov: \(safeProjects.count)."
+        } catch {
+            projectTransferMessage = "Import sa nepodaril. Skontroluj JSON súbor."
+        }
     }
 
     private func loadProjects() {
