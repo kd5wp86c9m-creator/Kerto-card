@@ -259,6 +259,49 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 #aiSpeakToggle{white-space:nowrap}
 @media(max-width:700px){.language-picker{order:-1}.language-picker select{max-width:86px}header{gap:5px;padding:10px}.brand-wordmark small{display:none}.actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}#navBack,#navForward{padding:6px 9px}}
 </style>
+
+<style id="kerto-reference-layout">
+/* Launcher based on the supplied KERTO CARD mobile reference */
+@media(max-width:700px){
+ body[data-screen="homeScreen"]>header{display:none!important}
+ body[data-screen="homeScreen"] #homeScreen{padding:0!important;min-height:100svh;background:#030303}
+ body[data-screen="homeScreen"] #homeScreen>.hero,
+ body[data-screen="homeScreen"] #homeScreen>.home-section-head,
+ body[data-screen="homeScreen"] #homeScreen>.home-grid,
+ body[data-screen="homeScreen"] #homeScreen>.home-bottom-grid,
+ body[data-screen="homeScreen"] #homeScreen>.document-types,
+ body[data-screen="homeScreen"] #homeScreen>.feature-card,
+ body[data-screen="homeScreen"] #homeScreen>.pdf-launch,
+ body[data-screen="homeScreen"] #homeScreen>.guide-section,
+ body[data-screen="homeScreen"] #homeScreen>.home-footer{display:none!important}
+ .kerto-launcher{min-height:100svh;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#241807 0,#080604 45%,#020202 78%)}
+ .kerto-launcher:before,.kerto-launcher:after{content:"";position:absolute;left:-25%;width:150%;height:170px;border:1px solid #b98a2b55;border-radius:50%;transform:rotate(-13deg);filter:drop-shadow(0 0 12px #c8952d66);pointer-events:none}
+ .kerto-launcher:before{top:16%;}.kerto-launcher:after{bottom:4%;transform:rotate(-13deg) scaleY(.8)}
+ .kl-top{width:100%;display:flex;justify-content:space-between;align-items:center;z-index:1}
+ .kl-icon{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#211a0d,#080808);border:1px solid #88651f;color:#f4d27c;font-size:22px}
+ .kl-brand{text-align:center;margin:14px 0 0;z-index:1}
+ .kl-brand h1{font-size:clamp(28px,8vw,39px);font-weight:300;letter-spacing:1px;margin:0;color:#eac76d;text-shadow:0 0 18px #d5a33d55}
+ .kl-brand h1 b{font-weight:850;color:#ffe6a1}
+ .kl-brand p{margin:2px 0 0;color:#d7bd7d;font-size:12px;letter-spacing:.4px}
+ .kl-visual{width:100%;height:clamp(215px,31vh,290px);position:relative;display:grid;place-items:center;z-index:1;perspective:900px}
+ .kl-card{position:absolute;width:78%;aspect-ratio:1.586;border-radius:20px;border:1px solid #e4bd5b;background:linear-gradient(130deg,#0a1626,#090909 45%,#34230d);box-shadow:0 20px 50px #000,0 0 24px #c38b2e44;transform:rotate(-13deg) rotateY(-14deg);overflow:hidden}
+ .kl-card.back{transform:translate(-10px,-12px) rotate(-19deg);background:linear-gradient(125deg,#0d1a38,#21104c 60%,#060606);border-color:#557bc5}
+ .kl-card:after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 37%,#ffffff12 44%,#ffe08b99 49%,#4beaff66 53%,#c15cff55 57%,transparent 63%);transform:rotate(8deg)}
+ .kl-chip{position:absolute;left:12%;top:42%;width:13%;height:20%;border-radius:6px;background:linear-gradient(135deg,#fff0a6,#b78a2e);border:1px solid #ffe6a1}
+ .kl-card strong{position:absolute;right:9%;top:13%;color:#f5d887;font-size:clamp(10px,3vw,16px);letter-spacing:1px}
+ .kl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;z-index:1;margin-top:auto}
+ .kl-tile{min-height:clamp(112px,18vh,150px);padding:12px 5px 10px;border-radius:19px;border:1px solid #514020;background:linear-gradient(145deg,#18150fdd,#050505f5 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#f6e9c7;box-shadow:0 10px 28px #0009;text-align:center}
+ .kl-tile:active{transform:scale(.97);border-color:#f5d27a;box-shadow:0 0 20px #d6a43c66}
+ .kl-tile .sym{font-size:32px;line-height:1;color:#e8bf59;text-shadow:0 0 12px #d6a43c55}
+ .kl-tile b{font-size:clamp(11px,3.2vw,15px);line-height:1.15}
+ .kl-tile small{font-size:10px;line-height:1.2;color:#bdb19a}
+ .kl-tile.featured{border-color:#e6bc53;box-shadow:0 0 20px #d6a43c55,inset 0 0 22px #b98a2b18}
+}
+@media(min-width:701px){
+ .kerto-launcher{display:none}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -283,6 +326,23 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 </header>
 
 <section id="homeScreen" class="app-screen active">
+ <div class="kerto-launcher" aria-label="KERTO CARD hlavná obrazovka">
+  <div class="kl-top"><button class="kl-icon" id="klScan" aria-label="Skenovať">⌗</button><button class="kl-icon" id="klSettings" aria-label="Nastavenia">⚙</button></div>
+  <div class="kl-brand"><h1>KERTO <b>CARD</b></h1><p>Professional Card Studio</p></div>
+  <div class="kl-visual" aria-hidden="true"><div class="kl-card back"></div><div class="kl-card"><strong>KERTO CARD</strong><div class="kl-chip"></div></div></div>
+  <div class="kl-grid">
+   <button class="kl-tile" data-kl="studioScreen"><span class="sym">✎</span><b>KERTO Studio</b><small>Editor kariet</small></button>
+   <button class="kl-tile featured" data-kl="projectsScreen"><span class="sym">▤</span><b>Moje karty</b><small>Správa a projekty</small></button>
+   <button class="kl-tile" id="klNFC"><span class="sym">◉</span><b>Scan & NFC</b><small>Čítanie čipov</small></button>
+   <button class="kl-tile" id="klHolo"><span class="sym">▱</span><b>Holographic Studio</b><small>Hologramy a fólie</small></button>
+   <button class="kl-tile" id="klZebra"><span class="sym">▣</span><b>Zebra Printer</b><small>Tlač kariet (ZC300)</small></button>
+   <button class="kl-tile" data-kl="aiScreen"><span class="sym">✧</span><b>KERTO AI</b><small>AI asistent</small></button>
+   <button class="kl-tile" data-kl="assetsScreen"><span class="sym">▱</span><b>Library</b><small>Šablóny a materiály</small></button>
+   <button class="kl-tile" data-kl="securityScreen"><span class="sym">♙</span><b>Security</b><small>Face ID · Zámok</small></button>
+   <button class="kl-tile" id="klSettingsBottom"><span class="sym">⚙</span><b>Nastavenia</b><small>Aplikácia</small></button>
+  </div>
+ </div>
+
  <div class="hero">
   <div class="hero-copy">
    <div class="eyebrow">CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</div>
@@ -1373,6 +1433,17 @@ window.kertoDriveRefresh=refresh;refresh();
  guide.addEventListener('click',e=>{if(e.target===guide)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  update();
+})();
+</script>
+
+
+<script id="kerto-reference-navigation">
+(()=>{const go=id=>window.kertoShowScreen?.(id);document.querySelectorAll('[data-kl]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.kl)));
+ const bind=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
+ bind('klScan',()=>go('assetsScreen'));bind('klNFC',()=>{const n=document.querySelector('[aria-label="Otvoriť NFC čítačku"]');if(n)n.click();else go('assetsScreen')});
+ bind('klHolo',()=>{const h=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Holographic Studio'));if(h)h.click();else go('assetsScreen')});
+ bind('klZebra',()=>{const z=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Zebra ZC300'));if(z)z.click();else go('assetsScreen')});
+ bind('klSettings',()=>go('securityScreen'));bind('klSettingsBottom',()=>go('securityScreen'));
 })();
 </script>
 
