@@ -1,4 +1,4 @@
-name: iOS build and web studio deployment
+name: Native iOS and macOS build
 
 on:
   pull_request:
@@ -7,10 +7,12 @@ on:
     branches: [main, "feature/native-ios-foundation"]
   workflow_dispatch:
 
+concurrency:
+  group: kerto-native-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build-ios:
@@ -40,23 +42,3 @@ jobs:
           name: KERTO-CARD-macOS
           path: artifacts/KERTO-CARD-macOS.zip
           retention-days: 30
-
-  deploy-web-studio:
-    name: Publish existing web studio to GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload existing studio
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
