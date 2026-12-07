@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KERTO CARD">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Profesionálne grafické štúdio KERTO CARD na návrh, úpravu a správu členských a PVC kariet.">
+<meta name="application-name" content="KERTO CARD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>KERTO CARD — Kerto by Roland</title>
@@ -270,9 +272,9 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <defs><linearGradient id="goldCard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a0"/><stop offset=".52" stop-color="#d5aa3c"/><stop offset="1" stop-color="#98670e"/></linearGradient></defs>
    </svg>
   </div>
-  <div class="brand-wordmark"><strong>KERŤO CARD</strong><small>CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</small></div>
+  <div class="brand-wordmark"><strong>KERTO CARD</strong><small>PREMIUM CARD STUDIO</small></div>
  </div>
- <div class="actions"><button class="ghost" id="navBack" type="button" title="Späť">←</button><button class="ghost" id="navForward" type="button" title="Dopredu">→</button><button class="ghost" id="headerHome" style="display:none">← Home</button>
+ <div class="actions"><button class="ghost" id="kertoInstallBtn" type="button">＋ Pridať na plochu</button><button class="ghost" id="navBack" type="button" title="Späť">←</button><button class="ghost" id="navForward" type="button" title="Dopredu">→</button><button class="ghost" id="headerHome" style="display:none">← Home</button>
   <label class="language-picker" title="Application language"><span>🌐</span><select id="appLanguage" aria-label="Application language"><option value="en">English</option><option value="sk">Slovenčina</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="cs">Čeština</option><option value="pl">Polski</option><option value="pt">Português</option><option value="ar">العربية</option></select></label>
   <button class="ghost" id="saveBtn">Exportovať JSON</button><button class="ghost" id="saveToProjects">Uložiť do projektov</button><button class="ghost" id="loadBtn">Otvoriť projekt</button>
   <button id="pngBtn" class="primary">Export PNG</button><button id="bothPngBtn">Exportovať prednú + zadnú stranu</button><button id="pdfBtn">Tlač / PDF</button><button id="bothPdfBtn">PDF – obe strany</button>
@@ -1012,129 +1014,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 </style>
 
 
-<div id="kertoVoiceLock" class="kerto-lock" aria-modal="true" role="dialog" aria-labelledby="lockTitle">
- <div class="lock-card">
-  <div class="lock-mark">K</div><div class="lock-kicker">CARD MANUFACTURING INDUSTRIAL CORPORATION COMPANY</div>
-  <h1 id="lockTitle">KERŤO je zamknuté</h1>
-  <p id="lockMessage">Podrž tlačidlo mikrofónu, povedz svoje heslo a potom ho pusť. Rozpoznaný text sa automaticky overí.</p>
-  <form id="lockForm">
-   <label for="lockPin">Tajná fráza</label>
-   <input id="lockPin" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Zadaj svoju frázu" required>
-   <div class="lock-actions">
-    <button class="primary" id="lockSubmit" type="submit">Odomknúť KERŤO</button>
-    <button class="ghost hold-to-talk" id="voiceUnlock" type="button" aria-label="Podrž mikrofón a povedz heslo">
-    <span class="mic-orb"><span class="mic-glyph">🎙</span><i></i></span>
-    <span class="mic-copy"><b>Podrž a hovor</b><small id="voiceStatus">Mikrofón sa zapne iba počas držania</small></span>
-   </button>
-   </div>
-   <p id="lockError" role="alert"></p>
-  </form>
-  <small>Fráza je pevne nastavená a v aplikácii nie je dostupná jej zmena. Hlasové rozpoznanie prevádza reč na text; samo osebe neoveruje totožnosť hlasu. Pre skutočné Face ID bude potrebné serverové prihlásenie cez passkey.</small>
- </div>
-</div>
-
-
-<script>
-(()=> {
- const $=id=>document.getElementById(id), overlay=$('kertoVoiceLock'),form=$('lockForm');
- if(!overlay||!form)return;
- // Pevná kontrolná hodnota; samotná fráza sa do úložiska neukladá.
- const EXPECTED='d39f4798b751de4adbeb77039aaabfa4695dcf47bccbb3193ff7d2e314e6d2b2';
- let fails=0,blockedUntil=0,recognition=null;
- const normalize=value=>{
-  return value.toLocaleLowerCase('sk')
-   .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-   .replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
- };
- const digest=async value=>{
-  if(!crypto?.subtle)throw new Error('Odomykanie vyžaduje zabezpečené HTTPS pripojenie.');
-  const bytes=new TextEncoder().encode('KERTO_FIXED_PASSPHRASE_V1:'+normalize(value));
-  const hash=await crypto.subtle.digest('SHA-256',bytes);
-  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
- };
- const show=()=>{
-  $('lockPin').value='';$('lockError').textContent='';
-  overlay.classList.add('visible');
-  setTimeout(()=>$('lockPin').focus(),180);
- };
- const hide=()=>{overlay.classList.remove('visible');if(recognition){try{recognition.stop()}catch(e){}}};
- form.addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(Date.now()<blockedUntil){$('lockError').textContent='Príliš veľa pokusov. Počkaj 30 sekúnd.';return}
-  try{
-   const value=$('lockPin').value;
-   if(!value.trim()){$('lockError').textContent='Zadaj alebo nadiktuj svoju frázu.';return}
-   const hash=await digest(value);
-   if(hash===EXPECTED){fails=0;hide();return}
-   fails++;if(fails>=5){blockedUntil=Date.now()+30000;fails=0}
-   $('lockError').textContent='Fráza nesúhlasí. Skús to znova.';
-   $('lockPin').value='';$('lockPin').focus();
-  }catch(err){$('lockError').textContent=err.message||'Odomknutie sa nepodarilo.'}
- });
- const micButton=$('voiceUnlock'),voiceStatus=$('voiceStatus');
- let holding=false,gotSpeech=false,finalTranscript='';
- const tone=(freq=660,duration=.09)=>{
-  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration);o.onended=()=>c.close()}catch(e){}
- };
- const listening=(on)=>{
-  micButton.classList.toggle('listening',on);
-  voiceStatus.textContent=on?'POČÚVAM… Povedz heslo':'Mikrofón sa zapne iba počas držania';
-  micButton.querySelector('.mic-copy b').textContent=on?'Počúvam ťa':'Podrž a hovor';
- };
- const stopTalk=()=>{
-  if(!holding)return;holding=false;
-  try{if(recognition)recognition.stop()}catch(e){}
-  listening(false);tone(440,.12);
-  if(navigator.vibrate)navigator.vibrate(25);
-  if(gotSpeech&&finalTranscript.trim()){
-   $('lockPin').value=finalTranscript.trim();
-   $('lockError').textContent='Heslo rozpoznané. Overujem…';
-   form.requestSubmit();
-  }else if(voiceStatus){$('lockError').textContent='Nič som nerozpoznal. Skús podržať mikrofón a povedať heslo znova.'}
- };
- const startTalk=()=>{
-  if(holding)return;
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){$('lockError').textContent='Tento prehliadač nepodporuje živé rozpoznávanie reči. Skús Safari s povoleným mikrofónom alebo zadaj heslo ručne.';return}
-  if(Date.now()<blockedUntil){$('lockError').textContent='Príliš veľa pokusov. Počkaj 30 sekúnd.';return}
-  try{
-   if(recognition){try{recognition.abort()}catch(e){}}
-   recognition=new Speech();recognition.lang='sk-SK';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
-   gotSpeech=false;finalTranscript='';holding=true;
-   $('lockPin').value='';$('lockError').textContent='';
-   listening(true);tone(780,.1);if(navigator.vibrate)navigator.vibrate([35,35,35]);
-   recognition.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-     const t=e.results[i][0]?.transcript||'';
-     if(e.results[i].isFinal){finalTranscript+=t+' ';gotSpeech=true}else interim+=t;
-    }
-    $('lockPin').value=(finalTranscript+interim).trim();
-    voiceStatus.textContent='POČÚVAM… '+( $('lockPin').value||'hovor teraz' );
-   };
-   recognition.onerror=e=>{
-    if(e.error==='not-allowed')$('lockError').textContent='Povoľ prístup k mikrofónu v nastaveniach prehliadača.';
-    else if(e.error!=='aborted'&&e.error!=='no-speech')$('lockError').textContent='Mikrofón alebo rozpoznávanie sa prerušilo. Skús znova.';
-    holding=false;listening(false);
-   };
-   recognition.onend=()=>{if(holding){holding=false;listening(false);if(gotSpeech&&finalTranscript.trim()){ $('lockPin').value=finalTranscript.trim();form.requestSubmit();}}};
-   recognition.start();
-  }catch(err){holding=false;listening(false);$('lockError').textContent='Mikrofón sa nepodarilo spustiť. Skontroluj povolenie mikrofónu.'}
- };
- micButton.addEventListener('pointerdown',e=>{e.preventDefault();startTalk()});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>micButton.addEventListener(ev,e=>{e.preventDefault();stopTalk()}));
- micButton.addEventListener('contextmenu',e=>e.preventDefault());
- micButton.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!holding){e.preventDefault();startTalk()}});
- micButton.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopTalk()}});
- const headerActions=document.querySelector('header .actions');
- if(headerActions){const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent='🔒 Zamknúť';b.addEventListener('click',show);headerActions.prepend(b)}
- let idle;
- const resetIdle=()=>{clearTimeout(idle);if(!overlay.classList.contains('visible'))idle=setTimeout(show,5*60*1000)};
- ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(idle);else show()});
- show();
-})();
-</script>
 <script>
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
@@ -1427,6 +1306,66 @@ window.kertoDriveRefresh=refresh;refresh();
  if(messages)new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(node=>{if(node.nodeType===1&&node.classList?.contains('assistant-bubble'))speak(node.textContent)}))).observe(messages,{childList:true});
  const dictate=document.getElementById('dictateVoice');
  if(dictate){const original=dictate.onclick;dictate.addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;setTimeout(()=>{const prompt=document.getElementById('chatPrompt');if(prompt&&prompt.value){}},250)})}
+})();
+</script>
+
+
+<style id="kerto-install-ui">
+#kertoInstallBtn{border-color:#d4af37;color:#f3d879;font-weight:800}
+#kertoInstallGuide{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:#000c;backdrop-filter:blur(9px)}
+#kertoInstallGuide.open{display:flex}
+#kertoInstallGuide .install-card{width:min(440px,100%);padding:24px;border:1px solid #9a782c;border-radius:20px;background:linear-gradient(145deg,#211a0b,#090909 68%);box-shadow:0 24px 80px #000;color:#f6efd9}
+#kertoInstallGuide h2{font-size:20px;color:#f5d879;margin:0 0 10px}
+#kertoInstallGuide p,#kertoInstallGuide li{font-size:13px;line-height:1.6;color:#ded2ad}
+#kertoInstallGuide ol{padding-left:22px}
+#kertoInstallGuide .install-close{float:right;border:0;background:transparent;color:#f5d879;font-size:23px;padding:0 5px;min-height:32px}
+#kertoInstallGuide .install-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+#kertoInstallGuide .install-actions button{flex:1}
+@media(max-width:650px){#kertoInstallBtn{font-size:11px;padding:8px 10px}}
+</style>
+<div id="kertoInstallGuide" role="dialog" aria-modal="true" aria-labelledby="kertoInstallTitle">
+ <section class="install-card">
+  <button class="install-close" id="kertoInstallClose" aria-label="Zavrieť">×</button>
+  <h2 id="kertoInstallTitle">KERTO CARD na tvojej ploche</h2>
+  <p id="kertoInstallIntro">Pridaj si KERTO CARD na plochu iPhonu. Otvorí sa potom samostatne ako aplikácia.</p>
+  <ol id="kertoInstallSteps">
+   <li>V Safari stlač tlačidlo <b>Zdieľať</b> (štvorec so šípkou hore).</li>
+   <li>Vyber <b>Pridať na plochu</b>.</li>
+   <li>Potvrď názov <b>KERTO CARD</b> a stlač <b>Pridať</b>.</li>
+  </ol>
+  <p id="kertoInstallNote">Použi Safari, nie vstavaný prehliadač v inej aplikácii. Po pridaní otvor KERTO ikonou na ploche.</p>
+  <div class="install-actions"><button class="primary" id="kertoInstallDone">Rozumiem</button></div>
+ </section>
+</div>
+<script id="kerto-install-script">
+(()=>{
+ const button=document.getElementById('kertoInstallBtn'),guide=document.getElementById('kertoInstallGuide');
+ if(!button||!guide)return;
+ let deferredPrompt=null;
+ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const close=()=>guide.classList.remove('open');
+ const update=()=>{if(isStandalone){button.textContent='✓ Aplikácia nainštalovaná';button.disabled=true}};
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;button.textContent='＋ Nainštalovať aplikáciu'});
+ button.addEventListener('click',async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;update();return}
+  const intro=document.getElementById('kertoInstallIntro'),steps=document.getElementById('kertoInstallSteps'),note=document.getElementById('kertoInstallNote');
+  if(isIOS){
+   intro.textContent='Na iPhone sa KERTO CARD inštaluje cez ponuku Zdieľať v Safari.';
+   steps.innerHTML='<li>Otvor túto stránku v <b>Safari</b>.</li><li>Ťukni na <b>Zdieľať</b> – ikona štvorca so šípkou nahor.</li><li>Vyber <b>Pridať na plochu</b>.</li><li>Ak sa zobrazí, zapni <b>Otvárať ako webovú aplikáciu</b> a potvrď <b>Pridať</b>.</li>';
+   note.textContent='Ak položku nevidíš, posuň ponuku Zdieľať nižšie alebo vyber Upraviť akcie.';
+  }else{
+   intro.textContent='Otvor ponuku prehliadača a vyber inštaláciu aplikácie.';
+   steps.innerHTML='<li>Otvor ponuku prehliadača (⋮ alebo Zdieľať).</li><li>Vyber <b>Inštalovať aplikáciu</b> alebo <b>Pridať na plochu</b>.</li><li>Potvrď inštaláciu.</li>';
+   note.textContent='Aplikácia potrebuje HTTPS a podporovaný moderný prehliadač.';
+  }
+  guide.classList.add('open');
+ });
+ document.getElementById('kertoInstallClose').addEventListener('click',close);
+ document.getElementById('kertoInstallDone').addEventListener('click',close);
+ guide.addEventListener('click',e=>{if(e.target===guide)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ update();
 })();
 </script>
 
