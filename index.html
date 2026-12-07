@@ -327,6 +327,17 @@ input,select,textarea{background:#0d0c09;border-color:#59451c;color:#f7f0df}
  </div>
  <p class="chat-note">Dôležité: PIN a automatické uzamknutie v tejto bezplatnej lokálnej verzii chránia bežný prístup k obrazovke. Nechránia súbory pred prístupom k zariadeniu alebo vývojárskymi nástrojmi. Pre citlivé osobné údaje treba serverové prihlásenie a riadenie prístupu.</p>
 </section>
+<div id="kertoLock" class="kerto-lock" hidden role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+ <div class="lock-card">
+  <div class="lock-mark">K</div>
+  <div class="lock-kicker">KERTO CARD · LOKÁLNA OCHRANA</div>
+  <h1 id="unlockTitle">Aplikácia je uzamknutá</h1>
+  <p id="unlockMessage">Zadaj svoj miestny PIN.</p>
+  <label for="unlockPin">PIN</label>
+  <input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="6 až 12 číslic">
+  <div class="lock-actions"><button class="primary" id="unlockBtn" type="button">Odomknúť</button></div>
+ </div>
+</div>
 <script>
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
