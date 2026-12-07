@@ -25,7 +25,8 @@ struct ContentView: View {
                               onNFC: { showingNFCReader = true },
                               onZebra: { showingZebraPrinter = true },
                               onHologram: { showingHolographicStudio = true },
-                              onCapture: { captureMode = CaptureSheetMode(mode: .camera) })
+                              onCapture: { captureMode = CaptureSheetMode(mode: .camera) },
+                              onScan: { captureMode = CaptureSheetMode(mode: .scanner) })
                     .ignoresSafeArea(edges: .bottom)
             } else {
                 setupView
@@ -122,9 +123,10 @@ private struct StudioWebView: UIViewRepresentable {
     let onZebra: () -> Void
     let onHologram: () -> Void
     let onCapture: () -> Void
+    let onScan: () -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onNFC: onNFC, onZebra: onZebra, onHologram: onHologram, onCapture: onCapture)
+        Coordinator(onNFC: onNFC, onZebra: onZebra, onHologram: onHologram, onCapture: onCapture, onScan: onScan)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -154,13 +156,15 @@ private struct StudioWebView: UIViewRepresentable {
         let onZebra: () -> Void
         let onHologram: () -> Void
         let onCapture: () -> Void
+        let onScan: () -> Void
 
         init(onNFC: @escaping () -> Void, onZebra: @escaping () -> Void,
-             onHologram: @escaping () -> Void, onCapture: @escaping () -> Void) {
+             onHologram: @escaping () -> Void, onCapture: @escaping () -> Void, onScan: @escaping () -> Void) {
             self.onNFC = onNFC
             self.onZebra = onZebra
             self.onHologram = onHologram
             self.onCapture = onCapture
+            self.onScan = onScan
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -170,6 +174,7 @@ private struct StudioWebView: UIViewRepresentable {
                 case "zebra": self.onZebra()
                 case "hologram": self.onHologram()
                 case "capture": self.onCapture()
+                case "scan": self.onScan()
                 default: break
                 }
             }
