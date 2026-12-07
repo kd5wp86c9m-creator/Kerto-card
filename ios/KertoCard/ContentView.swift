@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var studioWebView: WKWebView?
     @State private var showIntro = true
     @State private var showingZebraPrinter = false
+    @State private var showingHolographicStudio = false
 
     private var appURL: URL? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KERTO_WEB_APP_URL") as? String,
@@ -51,16 +52,29 @@ struct ContentView: View {
         }
         .overlay(alignment: .bottomLeading) {
             if !security.isLocked {
-                Button { showingZebraPrinter = true } label: {
-                    Label("Zebra ZC300", systemImage: "printer")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color(red: 0.91, green: 0.73, blue: 0.30))
-                        .padding(.horizontal, 14).padding(.vertical, 12)
-                        .background(.black.opacity(0.88), in: Capsule())
-                        .overlay(Capsule().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
+                VStack(alignment: .leading, spacing: 8) {
+                    Button { showingHolographicStudio = true } label: {
+                        Label("Holographic Studio", systemImage: "sparkles")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(Color(red: 0.91, green: 0.73, blue: 0.30))
+                            .padding(.horizontal, 14).padding(.vertical, 11)
+                            .background(.black.opacity(0.90), in: Capsule())
+                            .overlay(Capsule().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
+                    }
+                    Button { showingZebraPrinter = true } label: {
+                        Label("Zebra ZC300", systemImage: "printer")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(Color(red: 0.91, green: 0.73, blue: 0.30))
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .background(.black.opacity(0.88), in: Capsule())
+                            .overlay(Capsule().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
+                    }
                 }
                 .padding(.leading, 16).padding(.bottom, 28)
             }
+        }
+        .sheet(isPresented: $showingHolographicStudio) {
+            NavigationStack { HolographicStudioView() }
         }
         .sheet(isPresented: $showingZebraPrinter) { ZebraPrinterView() }
         .overlay(alignment: .bottomTrailing) {
