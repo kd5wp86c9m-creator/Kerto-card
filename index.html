@@ -313,6 +313,27 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 }
 </style>
 
+<style id="kerto-studio-reference-ui">
+@media(max-width:700px){
+ body[data-screen="studioScreen"]>header{display:none!important}
+ body[data-screen="studioScreen"] #studioScreen{padding:0 0 calc(env(safe-area-inset-bottom) + 78px)!important;min-height:100svh!important}
+ .ks-topbar{height:58px;display:flex;align-items:center;gap:14px;padding:0 14px;position:sticky;top:0;z-index:30;background:#080808ed;border-bottom:1px solid #5b4825;backdrop-filter:blur(16px)}
+ .ks-topbar strong{font-size:17px;flex:1;text-align:center}.ks-topbar button{border:1px solid #59451f;border-radius:24px;padding:8px 15px;background:#15120c;color:#f3d88d;font-weight:700;min-height:38px}
+ .ks-tabs{display:flex;gap:3px;position:sticky;top:58px;z-index:29;padding:7px 9px;background:#101010ed;border-bottom:1px solid #302719;overflow-x:auto}
+ .ks-tabs button{flex:1;min-width:62px;padding:9px 7px;border:0;border-radius:15px;background:transparent;color:#c9c1b0;white-space:nowrap;font-size:12px}
+ .ks-tabs button.active{background:linear-gradient(110deg,#ffe7a5,#c39232);color:#171109;font-weight:800}
+ body[data-screen="studioScreen"] .layout{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px!important;min-height:0!important}
+ body[data-screen="studioScreen"] .layout>.panel{width:100%!important;max-width:none!important;order:2}
+ body[data-screen="studioScreen"] .layout>.workspace{order:1;width:100%!important;position:relative!important;top:auto!important;min-height:0!important}
+ body[data-screen="studioScreen"] .layout>.panel.right{order:3}
+ body[data-screen="studioScreen"] .stage{min-height:0!important;padding:12px!important}
+ body[data-screen="studioScreen"] #card{max-width:100%!important}
+ .ks-bottom{position:fixed;z-index:40;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:7px 5px;border:1px solid #54452a;border-radius:19px;background:#111111ed;backdrop-filter:blur(18px);box-shadow:0 8px 30px #000b}
+ .ks-bottom button{border:0;background:transparent;color:#eee3c8;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;min-width:0}
+ .ks-bottom b{font-size:22px;color:#eac66a}.ks-bottom small{font-size:9px}
+}
+@media(min-width:701px){.ks-topbar,.ks-tabs,.ks-bottom{display:none}}
+</style>
 </head>
 <body>
 <header>
@@ -517,6 +538,10 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 </section>
 
 <div id="studioScreen" class="app-screen">
+ <div class="ks-topbar"><button type="button" data-ks-home aria-label="Späť">‹</button><strong>KERTO Studio</strong><span></span><button type="button" data-ks-save>Uložiť</button></div>
+ <nav class="ks-tabs" aria-label="Nástroje štúdia">
+  <button type="button" class="active" data-ks-target="stage">Editor</button><button type="button" data-ks-target="layers">Vrstvy</button><button type="button" data-ks-target="hologram">Hologram</button><button type="button" data-ks-target="chip">Čip</button><button type="button" data-ks-target="effects">Efekty</button>
+ </nav>
 <main class="layout">
  <aside class="panel">
   <h2>Vytvoriť návrh</h2><p class="panel-explain">Tu si nastavíš formát, pozadie a základný vzhľad karty. Potom pridáš texty, tvary a fotografie.</p>
@@ -620,6 +645,9 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <p class="small">Štandardná plastová karta CR80 má 85,6 × 54 mm. Pre profesionálnu výrobu si u tlačiarne over spadávku, farebný profil, požadované DPI a bezpečnú zónu. PNG export je určený na grafický náhľad; PDF vytvoríš cez tlačový dialóg.</p>
  </aside>
 </main>
+ <nav class="ks-bottom" aria-label="Rýchle nástroje">
+  <button type="button" data-ks-action="text"><b>Ｔ</b><small>Text</small></button><button type="button" data-ks-action="image"><b>▧</b><small>Obrázky</small></button><button type="button" data-ks-action="layers"><b>▱</b><small>Vrstvy</small></button><button type="button" data-ks-action="mask"><b>◉</b><small>Maska</small></button><button type="button" data-ks-action="filter"><b>◌</b><small>Filter</small></button><button type="button" data-ks-action="export"><b>⇧</b><small>Export</small></button>
+ </nav>
 </div><!-- /studioScreen -->
 <div id="toast"></div>
 <div id="cutoutModal" class="kerto-modal" hidden>
@@ -1458,6 +1486,32 @@ window.kertoDriveRefresh=refresh;refresh();
 })();
 </script>
 
+<script id="kerto-studio-reference-actions">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const scrollToEl=id=>$(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+ document.querySelector('[data-ks-home]')?.addEventListener('click',()=>window.kertoShowScreen?.('homeScreen'));
+ document.querySelector('[data-ks-save]')?.addEventListener('click',()=> $('saveToProjects')?.click());
+ document.querySelectorAll('[data-ks-target]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-ks-target]').forEach(x=>x.classList.toggle('active',x===b));
+  const t=b.dataset.ksTarget;
+  if(t==='stage')scrollToEl('card');
+  if(t==='layers')scrollToEl('layers');
+  if(t==='hologram')scrollToEl('surfaceEffect');
+  if(t==='effects')scrollToEl('photoBrightness');
+  if(t==='chip')document.querySelector('[aria-label="Otvoriť NFC čítačku"]')?.click();
+ }));
+ document.querySelectorAll('[data-ks-action]').forEach(b=>b.addEventListener('click',()=>{
+  const a=b.dataset.ksAction;
+  if(a==='text')$('addText')?.click();
+  if(a==='image')$('addPhoto')?.click();
+  if(a==='layers')scrollToEl('layers');
+  if(a==='mask')$('openCutout')?.click();
+  if(a==='filter')scrollToEl('photoBrightness');
+  if(a==='export')$('pngBtn')?.click();
+ }));
+})();
+</script>
 </body></html>');
   w.document.close();
   w.onload=()=>w.print();
