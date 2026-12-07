@@ -111,7 +111,12 @@ struct KertoCardsView: View {
                       document: KertoProjectsDocument(projects: projects),
                       contentType: .json,
                       defaultFilename: "kerto-card-projects") { result in
-            statusMessage = result.isSuccess ? "Export projektov je dokončený." : "Export sa nepodaril."
+            switch result {
+            case .success:
+                statusMessage = "Export projektov je dokončený."
+            case .failure:
+                statusMessage = "Export sa nepodaril."
+            }
         }
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             importProjects(result)
@@ -458,9 +463,3 @@ private struct KertoCardArtwork: View {
     }
 }
 
-private extension Result where Success == Void {
-    var isSuccess: Bool {
-        if case .success = self { return true }
-        return false
-    }
-}
