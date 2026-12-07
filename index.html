@@ -304,19 +304,13 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 
 
 <style id="kerto-home-screen-lock">
-/* The launcher is the only home screen. Legacy dashboard content stays inside its own sections. */
-body[data-screen="homeScreen"]>header{display:none!important}
-body[data-screen="homeScreen"] #homeScreen{padding:0!important;margin:0!important;max-width:none!important;min-height:100svh!important;background:#030303!important}
-body[data-screen="homeScreen"] #homeScreen>.hero,
-body[data-screen="homeScreen"] #homeScreen>.home-section-head,
-body[data-screen="homeScreen"] #homeScreen>.home-grid,
-body[data-screen="homeScreen"] #homeScreen>.home-bottom-grid,
-body[data-screen="homeScreen"] #homeScreen>.document-types,
-body[data-screen="homeScreen"] #homeScreen>.feature-card,
-body[data-screen="homeScreen"] #homeScreen>.pdf-launch,
-body[data-screen="homeScreen"] #homeScreen>.guide-section,
-body[data-screen="homeScreen"] #homeScreen>.home-footer{display:none!important}
-body[data-screen="homeScreen"] .kerto-launcher{display:flex!important;min-height:100svh!important;width:100%!important}
+/* Mobile launcher is the sole visible home view; legacy content remains available in its own screens. */
+@media(max-width:700px){
+ body[data-screen="homeScreen"]>header{display:none!important}
+ body[data-screen="homeScreen"] #homeScreen{display:block!important;padding:0!important;margin:0!important;max-width:none!important;min-height:100svh!important;background:#030303!important}
+ body[data-screen="homeScreen"] #homeScreen>:not(.kerto-launcher){display:none!important}
+ body[data-screen="homeScreen"] #homeScreen>.kerto-launcher{display:flex!important;min-height:100svh!important;width:100%!important}
+}
 </style>
 
 </head>
