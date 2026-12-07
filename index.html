@@ -699,9 +699,64 @@ function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hid
 function current(){return active().find(x=>x.id===selected)}
 function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
 ['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
-function startDrag(e){e.preventDefault();e.stopPropagation();let id=+e.currentTarget.dataset.id;select(id);let o=current(),rect=card.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;
- function move(ev){o.x=Math.max(0,Math.min(100-o.w,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(0,Math.min(100-o.h,oy+(ev.clientY-sy)/rect.height*100));render()}
- function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up)}window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
+const editorPointers=new Map();
+let editorGesture=null;
+function editorDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function editorMidpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function startDrag(e){
+ e.preventDefault();e.stopPropagation();
+ const id=+e.currentTarget.dataset.id;
+ if(selected!==id)select(id);
+ const o=active().find(x=>x.id===id);if(!o)return;
+ editorPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,id});
+ try{card.setPointerCapture(e.pointerId)}catch(_){}
+ const pts=[...editorPointers.values()].filter(p=>p.id===id);
+ const rect=card.getBoundingClientRect();
+ if(o.type==='image'&&pts.length>=2){
+  const a=pts[pts.length-2],b=pts[pts.length-1],mid=editorMidpoint(a,b);
+  editorGesture={kind:'pinch',id,distance:Math.max(1,editorDistance(a,b)),midX:mid.x,midY:mid.y,x:o.x,y:o.y,w:o.w,h:o.h};
+ }else{
+  editorGesture={kind:'drag',id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y,cardW:rect.width,cardH:rect.height};
+ }
+}
+function moveEditorPointer(e){
+ const p=editorPointers.get(e.pointerId);if(!p)return;
+ p.x=e.clientX;p.y=e.clientY;
+ const o=active().find(x=>x.id===p.id);if(!o)return;
+ const pts=[...editorPointers.values()].filter(q=>q.id===p.id);
+ if(o.type==='image'&&pts.length>=2){
+  const a=pts[pts.length-2],b=pts[pts.length-1],mid=editorMidpoint(a,b);
+  if(!editorGesture||editorGesture.kind!=='pinch'||editorGesture.id!==p.id){
+   editorGesture={kind:'pinch',id:p.id,distance:Math.max(1,editorDistance(a,b)),midX:mid.x,midY:mid.y,x:o.x,y:o.y,w:o.w,h:o.h};
+  }
+  const g=editorGesture,rect=card.getBoundingClientRect(),factor=Math.max(.15,Math.min(8,editorDistance(a,b)/g.distance));
+  const w=Math.max(3,Math.min(100,g.w*factor)),h=Math.max(3,Math.min(100,g.h*factor));
+  const centerX=g.x+g.w/2+(mid.x-g.midX)/rect.width*100;
+  const centerY=g.y+g.h/2+(mid.y-g.midY)/rect.height*100;
+  o.w=w;o.h=h;o.x=Math.max(0,Math.min(100-w,centerX-w/2));o.y=Math.max(0,Math.min(100-h,centerY-h/2));
+ }else{
+  if(!editorGesture||editorGesture.kind!=='drag'||editorGesture.id!==p.id||editorGesture.pointerId!==e.pointerId){
+   const rect=card.getBoundingClientRect();
+   editorGesture={kind:'drag',id:p.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y,cardW:rect.width,cardH:rect.height};
+  }
+  const g=editorGesture;
+  o.x=Math.max(0,Math.min(100-o.w,g.x+(e.clientX-g.startX)/g.cardW*100));
+  o.y=Math.max(0,Math.min(100-o.h,g.y+(e.clientY-g.startY)/g.cardH*100));
+ }
+ render();
+}
+function endEditorPointer(e){
+ const p=editorPointers.get(e.pointerId);if(!p)return;
+ const id=p.id;editorPointers.delete(e.pointerId);
+ const o=active().find(x=>x.id===id),remaining=[...editorPointers.entries()].filter(([,q])=>q.id===id);
+ if(remaining.length&&o){
+  const [pointerId,q]=remaining[0],rect=card.getBoundingClientRect();
+  editorGesture={kind:'drag',id,pointerId,startX:q.x,startY:q.y,x:o.x,y:o.y,cardW:rect.width,cardH:rect.height};
+ }else editorGesture=null;
+}
+window.addEventListener('pointermove',moveEditorPointer,{passive:false});
+window.addEventListener('pointerup',endEditorPointer);
+window.addEventListener('pointercancel',endEditorPointer);
 card.addEventListener('click',()=>select(null));
 $('addTitle').onclick=()=>add('title',$('quickText').value||'NÁZOV KLUBU');$('addText').onclick=()=>add('text',$('quickText').value||'Meno člena');$('addShape').onclick=()=>add('shape');$('addPhoto').onclick=()=>$('logoImage').click();
 $('frontTab').onclick=()=>switchSide('front');$('backTab').onclick=()=>switchSide('back');
