@@ -46,6 +46,18 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: security.isLocked)
         .preferredColorScheme(.dark)
+        .sheet(item: $captureMode) { capture in
+            CaptureImportView(mode: capture.mode, onImport: importIntoStudio)
+        }
+        .sheet(isPresented: $showingNFCReader) {
+            NFCReaderView()
+        }
+        .sheet(isPresented: $showingZebraPrinter) {
+            ZebraPrinterView()
+        }
+        .sheet(isPresented: $showingHolographicStudio) {
+            NavigationStack { HolographicStudioView() }
+        }
     }
 
     private func importIntoStudio(_ image: UIImage) {
