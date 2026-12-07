@@ -95,6 +95,12 @@ struct MacContentView: View {
         // Uses the installed macOS printer driver. Select Zebra ZC300,
         // the CR80 card stock and duplex options in the native print dialog.
         let printInfo = NSPrintInfo.shared.copy() as! NSPrintInfo
+        // CR80 card dimensions expressed in AppKit points (72 points per inch).
+        // The Zebra driver must still have CR80 card stock selected.
+        printInfo.paperSize = NSSize(width: 85.6 / 25.4 * 72,
+                                     height: 54.0 / 25.4 * 72)
+        printInfo.orientation = .landscape
+        printInfo.scalingFactor = 1.0
         printInfo.horizontalPagination = .fit
         printInfo.verticalPagination = .fit
         printInfo.isHorizontallyCentered = true
