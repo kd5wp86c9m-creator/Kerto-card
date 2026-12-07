@@ -44,10 +44,10 @@ This document tracks the work required before accepting real customer payments. 
 ### 4. License and account system
 - [x] Deploy authenticated `kerto-entitlement` Edge Function with JWT verification enabled; function returns only the signed-in user's active entitlement.
 - [x] Deploy `kerto-redeem-code` with JWT verification and atomic, one-time code redemption; access codes are stored as SHA-256 hashes and redeemed against the signed-in account.
-- [x] Deploy `kerto-issue-code` with JWT verification, owner/admin role check, cryptographically random codes and hashed storage; raw code is returned only once.
-- [ ] Add activation-limit enforcement and device reactivation/replacement workflow.
+- [x] Deploy `kerto-issue-code` with JWT verification, owner/admin role check, cryptographically random codes and hashed storage; raw code is returned only once.\n- [x] Deploy `kerto-activate-device` with JWT verification, server-side fingerprint hashing and atomic activation-limit enforcement for redeemed access-code subscriptions.
+- [x] Enforce access-code activation limits atomically on the server; same-device reactivation is supported.\n- [ ] Add customer-facing device listing and self-service revocation/replacement workflow.
 - [ ] Implement subscription entitlement checks on a trusted server.
-- [ ] Implement device activation limits and device replacement/revocation.
+- [x] Deploy `kerto-activate-device` with JWT verification, server-side SHA-256 device fingerprinting, active-subscription checks and atomic activation-limit enforcement.\n- [ ] Implement customer-facing device listing and self-service revocation/replacement.\n- [ ] Add a plan-level device limit for Stripe/Apple subscriptions (the current activation cap is configured only on redeemed access codes).
 - [ ] Implement admin-only tools with audit logs and least-privilege roles.
 - [ ] Add rate limits, abuse protection and recovery procedures.
 - [ ] Add integration tests for duplicate webhook events, expired plans, refunds and revoked codes.
