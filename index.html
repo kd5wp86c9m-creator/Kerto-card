@@ -540,7 +540,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 <div id="studioScreen" class="app-screen">
  <div class="ks-topbar"><button type="button" data-ks-home aria-label="Späť">‹</button><strong>KERTO Studio</strong><span></span><button type="button" data-ks-save>Uložiť</button></div>
  <nav class="ks-tabs" aria-label="Nástroje štúdia">
-  <button type="button" class="active" data-ks-target="stage">Editor</button><button type="button" data-ks-target="layers">Vrstvy</button><button type="button" data-ks-target="hologram">Hologram</button><button type="button" data-ks-target="chip">Čip</button><button type="button" data-ks-target="effects">Efekty</button>
+  <button type="button" class="active" data-ks-target="stage">Editor</button><button type="button" data-ks-target="layers">Vrstvy</button><button type="button" data-ks-target="hologram">Hologram</button><button type="button" data-ks-target="effects">Efekty</button><button type="button" data-ks-target="export">Export</button>
  </nav>
 <main class="layout">
  <aside class="panel">
@@ -1501,7 +1501,7 @@ window.kertoDriveRefresh=refresh;refresh();
   if(t==='layers')scrollToEl('layers');
   if(t==='hologram')scrollToEl('surfaceEffect');
   if(t==='effects')scrollToEl('photoBrightness');
-  if(t==='chip')document.querySelector('[aria-label="Otvoriť NFC čítačku"]')?.click();
+  if(t==='export')$('bothPngBtn')?.click();
  }));
  document.querySelectorAll('[data-ks-action]').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.ksAction;
