@@ -6,6 +6,7 @@ KERTO CARD is being developed as one integrated card-design and card-management 
 
 - SwiftUI application shell with the existing studio hosted in WKWebView.
 - Native LocalAuthentication lock (Face ID / device passcode) with a five-minute background timeout.
+- Native camera capture and VisionKit document scanning, with confirmation before importing the captured image into the web editor.
 - Native NFC entry point and first NDEF tag reader using Apple's Core NFC framework.
 - NFC reader reports decoded NDEF records and their payloads.
 - XcodeGen project configuration and NFC reader-session entitlement.
