@@ -21,7 +21,11 @@ struct ContentView: View {
         ZStack {
             Color(red: 0.035, green: 0.032, blue: 0.025).ignoresSafeArea()
             if let appURL {
-                StudioWebView(url: appURL, onReady: { studioWebView = $0 })
+                StudioWebView(url: appURL, onReady: { studioWebView = $0 },
+                              onNFC: { showingNFCReader = true },
+                              onZebra: { showingZebraPrinter = true },
+                              onHologram: { showingHolographicStudio = true },
+                              onCapture: { captureMode = CaptureSheetMode(mode: .camera) })
                     .ignoresSafeArea(edges: .bottom)
             } else {
                 setupView
@@ -32,71 +36,6 @@ struct ContentView: View {
                     .transition(.opacity)
                     .zIndex(10)
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            if !security.isLocked {
-                Button {
-                    showingNFCReader = true
-                } label: {
-                    Image(systemName: "wave.3.right")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.83, green: 0.68, blue: 0.22))
-                        .padding(12)
-                        .background(.black.opacity(0.82), in: Circle())
-                        .overlay(Circle().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
-                }
-                .accessibilityLabel("Otvoriť NFC čítačku")
-                .padding(.top, 8)
-                .padding(.trailing, 14)
-            }
-        }
-        .overlay(alignment: .bottomLeading) {
-            if !security.isLocked {
-                VStack(alignment: .leading, spacing: 8) {
-                    Button { showingHolographicStudio = true } label: {
-                        Label("Holographic Studio", systemImage: "sparkles")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Color(red: 0.91, green: 0.73, blue: 0.30))
-                            .padding(.horizontal, 14).padding(.vertical, 11)
-                            .background(.black.opacity(0.90), in: Capsule())
-                            .overlay(Capsule().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
-                    }
-                    Button { showingZebraPrinter = true } label: {
-                        Label("Zebra ZC300", systemImage: "printer")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(Color(red: 0.91, green: 0.73, blue: 0.30))
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .background(.black.opacity(0.88), in: Capsule())
-                            .overlay(Capsule().stroke(Color(red: 0.83, green: 0.68, blue: 0.22).opacity(0.55), lineWidth: 1))
-                    }
-                }
-                .padding(.leading, 16).padding(.bottom, 28)
-            }
-        }
-        .sheet(isPresented: $showingHolographicStudio) {
-            NavigationStack { HolographicStudioView() }
-        }
-        .sheet(isPresented: $showingZebraPrinter) { ZebraPrinterView() }
-        .overlay(alignment: .bottomTrailing) {
-            if !security.isLocked {
-                Menu {
-                    Button { captureMode = CaptureSheetMode(mode: .camera) } label: { Label("Odfotiť kartu", systemImage: "camera") }
-                    Button { captureMode = CaptureSheetMode(mode: .scanner) } label: { Label("Skenovať kartu alebo dokument", systemImage: "doc.viewfinder") }
-                } label: {
-                    Label("Zachytiť", systemImage: "camera.viewfinder")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 16).padding(.vertical, 13)
-                        .background(Color(red: 0.83, green: 0.68, blue: 0.22), in: Capsule())
-                }
-                .padding(.trailing, 16).padding(.bottom, 28)
-            }
-        }
-        .sheet(item: $captureMode) { item in
-            CaptureImportView(mode: item.mode) { image in importIntoStudio(image) }
-        }
-        .sheet(isPresented: $showingNFCReader) {
-            NFCReaderView()
         }
         .overlay {
             if showIntro { KertoIntroView().transition(.opacity).zIndex(20) }
@@ -167,11 +106,20 @@ private struct CaptureSheetMode: Identifiable {
 private struct StudioWebView: UIViewRepresentable {
     let url: URL
     let onReady: (WKWebView) -> Void
+    let onNFC: () -> Void
+    let onZebra: () -> Void
+    let onHologram: () -> Void
+    let onCapture: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onNFC: onNFC, onZebra: onZebra, onHologram: onHologram, onCapture: onCapture)
+    }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
+        configuration.userContentController.add(context.coordinator, name: "kertoNative")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.isOpaque = false
@@ -179,14 +127,41 @@ private struct StudioWebView: UIViewRepresentable {
         webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
-        webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+        webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30))
         DispatchQueue.main.async { onReady(webView) }
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         guard webView.url == nil else { return }
-        webView.load(URLRequest(url: url, timeoutInterval: 30))
+        webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30))
+    }
+
+    final class Coordinator: NSObject, WKScriptMessageHandler {
+        let onNFC: () -> Void
+        let onZebra: () -> Void
+        let onHologram: () -> Void
+        let onCapture: () -> Void
+
+        init(onNFC: @escaping () -> Void, onZebra: @escaping () -> Void,
+             onHologram: @escaping () -> Void, onCapture: @escaping () -> Void) {
+            self.onNFC = onNFC
+            self.onZebra = onZebra
+            self.onHologram = onHologram
+            self.onCapture = onCapture
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            DispatchQueue.main.async {
+                switch message.body as? String {
+                case "nfc": self.onNFC()
+                case "zebra": self.onZebra()
+                case "hologram": self.onHologram()
+                case "capture": self.onCapture()
+                default: break
+                }
+            }
+        }
     }
 }
 
