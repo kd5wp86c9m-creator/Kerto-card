@@ -6,7 +6,7 @@ Existing web-based card graphic studio and the native iOS application foundation
 The existing root-level `index.html` remains the current graphic studio. Its editor, effects, asset library and PDF workflow are intentionally preserved.
 
 ## Native iOS app
-The `ios/` folder contains a SwiftUI app shell. It hosts the existing studio inside WKWebView and adds a native authentication gate using Face ID / device passcode after five minutes in the background.
+The `ios/` folder contains a SwiftUI app shell. It hosts the existing studio inside WKWebView and adds a native authentication gate using Face ID / device passcode after five minutes in the background. The native card-project area supports local project management and JSON import/export; projects currently remain local to each device.
 
 ### Build locally
 1. Install Xcode and XcodeGen.
@@ -29,6 +29,10 @@ KERTO's editor roadmap includes precise freehand, lasso, shape and color-range s
 ## Creative Studio and Zebra ZC300
 
 The product direction for a professional layered card editor, watermark artwork, print-ready CR80 output and verified Zebra ZC300 integration is documented in [the studio and ZC300 specification](docs/creative-studio-and-zc300-spec.md). It distinguishes confirmed printer specifications from integration work that still requires SDK review and physical testing.
+
+## Account licensing backend
+
+Supabase Edge Functions provide authenticated entitlement lookup, one-time access-code redemption, admin-gated code issuance, and server-side device activation. Device fingerprints are SHA-256 hashed before storage; activation caps are enforced atomically for redeemed access-code subscriptions. Stripe/Apple plan-level device limits and customer self-service device replacement remain to be integrated. See [the public sales roadmap](docs/public-sales-roadmap.md).
 
 ## App Store release readiness
 
