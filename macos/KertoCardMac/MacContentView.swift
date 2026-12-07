@@ -36,6 +36,12 @@ struct MacContentView: View {
                     .disabled(!(webView?.canGoForward ?? false))
                 Button { webView?.reload() } label: { Image(systemName: "arrow.clockwise") }
                     .help("Obnoviť")
+                Button { printCardStudio() } label: {
+                    Label("Tlačiť kartu", systemImage: "printer.fill")
+                        .labelStyle(.titleAndIcon)
+                }
+                .help("Otvoriť systémovú tlač na Zebra ZC300 alebo inú tlačiareň")
+                .disabled(webView == nil || isLoading)
                 Divider().frame(height: 20)
                 Button { NSApp.keyWindow?.toggleFullScreen(nil) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .help("Celá obrazovka")
@@ -83,6 +89,27 @@ struct MacContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .kertoReload)) { _ in webView?.reload() }
     }
+
+    private func printCardStudio() {
+        guard let webView else { return }
+        // Uses the installed macOS printer driver. Select Zebra ZC300,
+        // the CR80 card stock and duplex options in the native print dialog.
+        let printInfo = NSPrintInfo.shared.copy() as! NSPrintInfo
+        printInfo.horizontalPagination = .fit
+        printInfo.verticalPagination = .fit
+        printInfo.isHorizontallyCentered = true
+        printInfo.isVerticallyCentered = true
+        printInfo.leftMargin = 0
+        printInfo.rightMargin = 0
+        printInfo.topMargin = 0
+        printInfo.bottomMargin = 0
+        let operation = webView.printOperation(with: printInfo)
+        operation.jobTitle = "KERTO CARD – tlač karty"
+        operation.showsPrintPanel = true
+        operation.showsProgressPanel = true
+        operation.run()
+    }
+
 }
 
 private struct WebViewContainer: NSViewRepresentable {
