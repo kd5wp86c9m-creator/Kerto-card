@@ -5,6 +5,7 @@ import WebKit
 struct ContentView: View {
     @EnvironmentObject private var security: AppSecurity
     @State private var showingNFCReader = false
+    @State private var showingCards = false
     @State private var captureMode: CaptureSheetMode?
     @State private var studioWebView: WKWebView?
     @State private var showIntro = true
@@ -39,31 +40,35 @@ struct ContentView: View {
             } else {
                 VStack {
                     Spacer()
-                    HStack {
+                    HStack(spacing: 9) {
                         Spacer()
-                        Button {
-                            showingNFCReader = true
-                        } label: {
-                            Label("NFC čítačka", systemImage: "wave.3.right")
-                                .font(.system(size: 14, weight: .semibold))
+                        Button { showingCards = true } label: {
+                            Label("Moje karty", systemImage: "rectangle.stack")
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color(red: 0.12, green: 0.09, blue: 0.03))
-                                .padding(.horizontal, 16)
+                                .padding(.horizontal, 15)
                                 .padding(.vertical, 13)
-                                .background(
-                                    LinearGradient(
-                                        colors: [Color(red: 0.98, green: 0.84, blue: 0.48), Color(red: 0.78, green: 0.56, blue: 0.16)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    in: Capsule()
-                                )
+                                .background(LinearGradient(colors: [Color(red: 0.98, green: 0.84, blue: 0.48), Color(red: 0.78, green: 0.56, blue: 0.16)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Capsule())
+                                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Otvorí správu uložených kartových projektov")
+
+                        Button { showingNFCReader = true } label: {
+                            Label("NFC čítačka", systemImage: "wave.3.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.12, green: 0.09, blue: 0.03))
+                                .padding(.horizontal, 15)
+                                .padding(.vertical, 13)
+                                .background(LinearGradient(colors: [Color(red: 0.98, green: 0.84, blue: 0.48), Color(red: 0.78, green: 0.56, blue: 0.16)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Capsule())
                                 .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
                                 .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Otvorí natívnu NFC čítačku iPhonu")
                     }
-                    .padding(.trailing, 18)
+                    .padding(.horizontal, 14)
                     .padding(.bottom, 28)
                 }
                 .zIndex(5)
@@ -83,6 +88,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingNFCReader) {
             NFCReaderView()
+        }
+        .sheet(isPresented: $showingCards) {
+            NavigationStack { KertoCardsView() }
         }
         .sheet(isPresented: $showingZebraPrinter) {
             ZebraPrinterView()
