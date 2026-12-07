@@ -42,8 +42,10 @@ This document tracks the work required before accepting real customer payments. 
 - [ ] For iOS digital subscriptions, implement and validate Apple In-App Purchase / StoreKit where required by App Store rules.
 
 ### 4. License and account system
-- [ ] Implement secure license generation, hashing, redemption, expiry and revocation.
 - [x] Deploy authenticated `kerto-entitlement` Edge Function with JWT verification enabled; function returns only the signed-in user's active entitlement.
+- [x] Deploy `kerto-redeem-code` with JWT verification and atomic, one-time code redemption; access codes are stored as SHA-256 hashes and redeemed against the signed-in account.
+- [x] Deploy `kerto-issue-code` with JWT verification, owner/admin role check, cryptographically random codes and hashed storage; raw code is returned only once.
+- [ ] Add activation-limit enforcement and device reactivation/replacement workflow.
 - [ ] Implement subscription entitlement checks on a trusted server.
 - [ ] Implement device activation limits and device replacement/revocation.
 - [ ] Implement admin-only tools with audit logs and least-privilege roles.
@@ -51,7 +53,7 @@ This document tracks the work required before accepting real customer payments. 
 - [ ] Add integration tests for duplicate webhook events, expired plans, refunds and revoked codes.
 
 ### 5. Security and operations
-- [ ] Resolve the pre-existing RLS-disabled warning on private.user_roles after reviewing its consumers and access model.
+- [ ] Resolve the pre-existing RLS-disabled warning on private.user_roles after reviewing its consumers and access model. Do not enable RLS until the role-check dependencies and policies are designed.
 - [ ] Audit existing public schema grants and RLS policies.
 - [ ] Configure Supabase Auth email templates, allowed redirect URLs and production domain.
 - [ ] Configure secrets, backups, monitoring and incident response.
