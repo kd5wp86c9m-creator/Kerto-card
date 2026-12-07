@@ -1477,11 +1477,13 @@ window.kertoDriveRefresh=refresh;refresh();
 
 
 <script id="kerto-reference-navigation">
-(()=>{const go=id=>window.kertoShowScreen?.(id);document.querySelectorAll('[data-kl]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.kl)));
+(()=>{const go=id=>window.kertoShowScreen?.(id);const native=action=>{const h=window.webkit?.messageHandlers?.kertoNative;if(!h)return false;h.postMessage(action);return true};
+ document.querySelectorAll('[data-kl]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.kl)));
  const bind=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
- bind('klScan',()=>go('assetsScreen'));bind('klNFC',()=>{const n=document.querySelector('[aria-label="Otvoriť NFC čítačku"]');if(n)n.click();else go('assetsScreen')});
- bind('klHolo',()=>{go('studioScreen');window.setTimeout(()=>document.getElementById('surfaceEffect')?.scrollIntoView({behavior:'smooth',block:'center'}),120)});
- bind('klZebra',()=>{const z=[...document.querySelectorAll('button')].find(b=>b!==document.getElementById('klZebra')&&b.textContent.includes('Zebra ZC300'));if(z)z.click();else window.alert('Zebra ZC300: priame sieťové pripojenie a tlač z webovej verzie zatiaľ nie sú podporované. Na tlač použi macOS aplikáciu s nainštalovaným ovládačom Zebra.');});
+ bind('klScan',()=>{if(!native('capture'))document.getElementById('addPhoto')?.click()});
+ bind('klNFC',()=>{if(!native('nfc'))go('assetsScreen')});
+ bind('klHolo',()=>{if(!native('hologram')){go('studioScreen');window.setTimeout(()=>document.getElementById('surfaceEffect')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}});
+ bind('klZebra',()=>{if(!native('zebra'))window.alert('Zebra ZC300: priama tlač z webovej verzie nie je podporovaná. Použi natívnu aplikáciu na Macu s nainštalovaným ovládačom Zebra.')});
  bind('klSettings',()=>go('securityScreen'));bind('klSettingsBottom',()=>go('securityScreen'));
 })();
 </script>
