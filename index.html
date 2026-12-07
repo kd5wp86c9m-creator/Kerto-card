@@ -123,11 +123,12 @@ h2,h3,.field label,.small,.hint{color:#c7b17e!important}
 #printBothRoot{display:none}
 @media print{
  @page{size:85.6mm 54mm;margin:0}
- html,body{width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important}
- body{margin:0!important;background:#fff!important}
- #printBothRoot{display:block!important;position:static!important}
- #printBothRoot #card{width:85.6mm!important;height:54mm!important;aspect-ratio:auto!important;break-after:page;page-break-after:always;border-radius:0!important;transform:none!important;box-shadow:none!important}
+ html,body{width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ body>*{display:none!important}
+ body>#printBothRoot{display:block!important;position:fixed!important;inset:0!important;width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important}
+ #printBothRoot #card{display:block!important;visibility:visible!important;width:85.6mm!important;height:54mm!important;min-width:85.6mm!important;min-height:54mm!important;max-width:85.6mm!important;max-height:54mm!important;aspect-ratio:auto!important;break-after:page;page-break-after:always;border-radius:0!important;transform:none!important;box-shadow:none!important;margin:0!important;overflow:hidden!important}
  #printBothRoot #card:last-child{break-after:auto;page-break-after:auto}
+ #printBothRoot .obj{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
 </style>
 
@@ -659,18 +660,24 @@ function exportPNG(exportSide=side){
 }
 $('pngBtn').onclick=()=>exportPNG(side);
 $('bothPngBtn').onclick=async()=>{const original=side;toast('Pripravujem prednú a zadnú stranu…');await exportPNG('front');await new Promise(r=>setTimeout(r,350));await exportPNG('back');switchSide(original);toast('Obe strany karty exportované')};
-$('pdfBtn').onclick=()=>window.print();
-$('bothPdfBtn').onclick=()=>{
- const original=side,root=document.createElement('div');root.id='printBothRoot';
- switchSide('front');const front=card.cloneNode(true);
- switchSide('back');const back=card.cloneNode(true);
- switchSide(original);
- [front,back].forEach((node,index)=>{node.style.width='85.6mm';node.style.height='54mm';node.style.aspectRatio='auto';node.style.borderRadius='0';node.style.transform='none';node.style.boxShadow='none';node.style.margin='0';node.style.pageBreakAfter=index===0?'always':'auto';root.appendChild(node)});
+function printCardSides(sides){
+ const root=document.createElement('div');root.id='printBothRoot';
+ sides.forEach((which,index)=>{
+  switchSide(which);
+  const node=card.cloneNode(true);
+  node.style.width='85.6mm';node.style.height='54mm';node.style.minWidth='85.6mm';node.style.minHeight='54mm';
+  node.style.aspectRatio='auto';node.style.borderRadius='0';node.style.transform='none';node.style.boxShadow='none';
+  node.style.margin='0';node.style.pageBreakAfter=index===sides.length-1?'auto':'always';
+  root.appendChild(node);
+ });
+ switchSide(sides.includes(side)?side:'front');
  document.body.appendChild(root);
  const cleanup=()=>{root.remove();window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup,{once:true});
- setTimeout(()=>window.print(),250);
-};
+ setTimeout(()=>window.print(),300);
+}
+$('pdfBtn').onclick=()=>printCardSides([side]);
+$('bothPdfBtn').onclick=()=>printCardSides(['front','back']);
 add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
 add('text','ČLENSKÁ KARTA  •  2026');let second=active()[1];second.x=8;second.y=72;second.w=72;second.h=12;second.size=15;second.color='#c9e9e7';
 add('shape');let shape=active()[2];shape.x=82;shape.y=15;shape.w=10;shape.h=22;shape.color='#72d8c5';
