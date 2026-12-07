@@ -655,6 +655,24 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <div class="field"><label for="surfaceAngle">Smer svetla</label><input type="range" id="surfaceAngle" min="0" max="360" value="135"><span class="small" id="surfaceAngleVal">135°</span></div>
    <label class="toggleline"><input type="checkbox" id="surfaceMotion" checked> Živý pohyb odleskov</label>
    <button id="surfaceReset" class="ghost">Obnoviť povrch</button>
+   <div class="toolbox" id="kertoCloudStudio">
+    <h3 style="margin-top:0">Cloud nastavenia KERTO</h3>
+    <p class="small">Ulož nastavenie holografického vzhľadu na svoj súkromný účet. NFC profily sa ukladajú oddelene; citlivé prístupové kľúče sem nevkladaj.</p>
+    <div id="kertoCloudState" class="ai-answer" aria-live="polite">Kontrolujem prihlásenie…</div>
+    <div class="row">
+     <button type="button" id="kertoCloudLogin">Otvoriť účet KERTO</button>
+     <button type="button" class="primary" id="kertoCloudLoad">Načítať zo servera</button>
+    </div>
+    <button type="button" class="primary" id="kertoCloudSave">Uložiť hologram na server</button>
+    <div class="divider"></div>
+    <h3>NFC profily</h3>
+    <div class="field"><label for="kertoNfcName">Názov profilu</label><input id="kertoNfcName" maxlength="100" placeholder="Napr. Moja členská karta"></div>
+    <div class="field"><label for="kertoNfcType">Typ NDEF záznamu</label><select id="kertoNfcType"><option value="text">Text</option><option value="uri">Webová adresa (URI)</option></select></div>
+    <div class="field"><label for="kertoNfcPayload">Obsah záznamu</label><textarea id="kertoNfcPayload" maxlength="4096" rows="3" placeholder="Text alebo https://…"></textarea></div>
+    <button type="button" class="primary" id="kertoNfcSave">Uložiť NFC profil</button>
+    <div id="kertoNfcProfiles" class="layerlist"><div class="small">Prihlás sa a načítaj svoje NFC profily.</div></div>
+    <p class="small">Uloženie profilu na server ešte nezapisuje čip. Zápis do NFC tagu vyžaduje natívnu NFC reláciu v iPhone a kompatibilný zapisovateľný NDEF tag.</p>
+   </div>
   </div>
   <div class="toolbox">
    <h3 style="margin-top:0">Úprava fotografie</h3><p class="panel-explain">Tieto posuvníky menia vzhľad vybranej fotografie. Zmeny môžeš kedykoľvek obnoviť.</p>
@@ -1466,6 +1484,58 @@ async function upload(files){
 $('driveUpload').addEventListener('change',e=>upload([...e.target.files]));
 const drop=$('driveDrop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');upload([...e.dataTransfer.files])});
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+
+window.kertoStudioCloudRefresh=async()=>{
+ const state=$('kertoCloudState'),list=$('kertoNfcProfiles');
+ if(!state||!list)return;
+ if(!currentUser){state.textContent='Nie si prihlásený. Prihlás sa cez KERTO Drive, potom môžeš ukladať nastavenia.';list.innerHTML='<div class="small">NFC profily sa zobrazia po prihlásení.</div>';return}
+ state.textContent='Prihlásený: '+currentUser.email+' · súkromné cloud nastavenia sú dostupné.';
+ const {data,error}=await supabase.from('kerto_nfc_profiles').select('id,name,record_type,payload,updated_at').order('updated_at',{ascending:false});
+ if(error){list.textContent='Načítanie NFC profilov zlyhalo: '+error.message;return}
+ list.innerHTML='';
+ if(!data.length){list.innerHTML='<div class="small">Zatiaľ nemáš uložené NFC profily.</div>';return}
+ data.forEach(p=>{
+  const row=document.createElement('div');row.className='layer';
+  const title=document.createElement('span');title.textContent=p.name+' · '+(p.record_type==='uri'?'URI':'TEXT');
+  const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='5px';
+  const use=document.createElement('button');use.type='button';use.textContent='Použiť';use.onclick=()=>{$('kertoNfcName').value=p.name;$('kertoNfcType').value=p.record_type;$('kertoNfcPayload').value=p.payload};
+  const del=document.createElement('button');del.type='button';del.textContent='Zmazať';del.onclick=async()=>{if(!confirm('Vymazať NFC profil „'+p.name+'“?'))return;const r=await supabase.from('kerto_nfc_profiles').delete().eq('id',p.id);if(r.error){state.textContent=r.error.message;return}window.kertoStudioCloudRefresh()};
+  actions.append(use,del);row.append(title,actions);list.append(row);
+ });
+};
+$('kertoCloudLogin')?.addEventListener('click',()=>window.kertoShowScreen?.('driveScreen'));
+$('kertoCloudSave')?.addEventListener('click',async()=>{
+ const state=$('kertoCloudState');if(!currentUser){state.textContent='Najprv sa prihlás cez KERTO Drive.';return}
+ const payload={type:$('surfaceEffect').value,strength:+$('surfaceStrength').value,angle:+$('surfaceAngle').value,motion:$('surfaceMotion').checked};
+ const {error}=await supabase.from('kerto_studio_settings').upsert({user_id:currentUser.id,hologram_settings:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ state.textContent=error?'Uloženie zlyhalo: '+error.message:'Holografické nastavenia boli uložené na serveri.';
+});
+$('kertoCloudLoad')?.addEventListener('click',async()=>{
+ const state=$('kertoCloudState');if(!currentUser){state.textContent='Najprv sa prihlás cez KERTO Drive.';return}
+ const {data,error}=await supabase.from('kerto_studio_settings').select('hologram_settings').eq('user_id',currentUser.id).maybeSingle();
+ if(error){state.textContent='Načítanie zlyhalo: '+error.message;return}
+ if(!data){state.textContent='Na serveri ešte nie sú uložené nastavenia.';return}
+ const v=data.hologram_settings||{};
+ if(['none','holo','prism','gold','silver','gloss','pearl','brushed','carbon','glitter','frost','satin','microline','uv'].includes(v.type))$('surfaceEffect').value=v.type;
+ if(Number.isFinite(v.strength))$('surfaceStrength').value=Math.max(0,Math.min(100,v.strength));
+ if(Number.isFinite(v.angle))$('surfaceAngle').value=Math.max(0,Math.min(360,v.angle));
+ if(typeof v.motion==='boolean')$('surfaceMotion').checked=v.motion;
+ surfaceState.type=$('surfaceEffect').value;surfaceState.strength=+$('surfaceStrength').value;surfaceState.angle=+$('surfaceAngle').value;surfaceState.motion=$('surfaceMotion').checked;applySurface();
+ $('surfaceStrengthVal').textContent=surfaceState.strength+' %';$('surfaceAngleVal').textContent=surfaceState.angle+'°';
+ state.textContent='Nastavenia boli načítané a použité v štúdiu.';
+});
+$('kertoNfcSave')?.addEventListener('click',async()=>{
+ const state=$('kertoCloudState');if(!currentUser){state.textContent='Najprv sa prihlás cez KERTO Drive.';return}
+ const name=$('kertoNfcName').value.trim(),payload=$('kertoNfcPayload').value.trim(),record_type=$('kertoNfcType').value;
+ if(!name||!payload){state.textContent='Vyplň názov aj obsah NFC profilu.';return}
+ if(record_type==='uri'&&!/^https?:\/\//i.test(payload)){state.textContent='URI profil musí začínať https:// alebo http://.';return}
+ const {error}=await supabase.from('kerto_nfc_profiles').insert({user_id:currentUser.id,name,payload,record_type});
+ if(error){state.textContent='Uloženie NFC profilu zlyhalo: '+error.message;return}
+ $('kertoNfcName').value='';$('kertoNfcPayload').value='';state.textContent='NFC profil je uložený na serveri.';
+ window.kertoStudioCloudRefresh();
+});
+supabase.auth.onAuthStateChange(()=>setTimeout(()=>window.kertoStudioCloudRefresh?.(),0));
+setTimeout(()=>window.kertoStudioCloudRefresh?.(),0);
 window.kertoDriveRefresh=refresh;refresh();
 </script>
 
