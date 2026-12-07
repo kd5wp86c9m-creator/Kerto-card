@@ -303,6 +303,8 @@ private struct KertoModuleView: View {
                 HolographicStudioView()
             } else if module == .cards {
                 KertoCardsView()
+            } else if module == .printer {
+                ZebraPrinterView()
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
