@@ -554,6 +554,14 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="field"><label for="bgImage">Obrázok pozadia</label><input type="file" id="bgImage" accept="image/*"></div>
   <div class="field"><label for="logoImage">Logo / fotografia</label><input type="file" id="logoImage" accept="image/*"></div>
   <div class="toolbox">
+   <h3 style="margin-top:0">Výstupné rozlíšenie a vrstvy</h3>
+   <div class="field"><label for="exportDpi">Rozlíšenie exportu</label><select id="exportDpi"><option value="300">300 DPI – kvalitná tlač</option><option value="600">600 DPI – jemné detaily</option><option value="1200">1200 DPI – maximálne detaily</option><option value="custom">Vlastné DPI</option></select></div>
+   <div class="row"><div class="field"><label for="exportCustomDpi">Vlastné DPI</label><input id="exportCustomDpi" type="number" min="72" max="2400" value="600"></div><div class="field"><label for="exportWidthMm">Šírka (mm)</label><input id="exportWidthMm" type="number" min="10" max="500" step="0.1" value="85.6"></div><div class="field"><label for="exportHeightMm">Výška (mm)</label><input id="exportHeightMm" type="number" min="10" max="500" step="0.1" value="54"></div></div>
+   <p class="small" id="exportPixelInfo">300 DPI · 1011 × 638 px · CR80</p>
+   <label class="toggleline"><input type="checkbox" id="exportSeparateLayers"> Exportovať aj jednotlivé vrstvy samostatne</label>
+   <p class="small">Každá vrstva sa uloží ako samostatné priehľadné PNG. Zložený návrh zostane dostupný v bežnom exporte.</p>
+  </div>
+  <div class="toolbox">
    <h3 style="margin-top:0">Priehľadnosť PNG – mriežka</h3>
    <label class="toggleline"><input type="checkbox" id="transparentMode"> Zobraziť priehľadné pozadie</label>
    <div class="field"><label for="gridSize">Veľkosť štvorčekov</label><input type="range" id="gridSize" min="6" max="48" value="18"><span class="small" id="gridSizeVal">18 px</span></div>
@@ -720,42 +728,76 @@ function save(){let obj={version:3,data,bg,bgImgs,seq,transparent:$('transparent
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('saveBtn').onclick=save;$('loadBtn').onclick=()=>$('projectFile').click();
 $('projectFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);data=v.data;bg=v.bg;bgImgs=v.bgImgs||{front:null,back:null};seq=v.seq||0;if(v.surface){Object.assign(surfaceState,v.surface);$('surfaceEffect').value=surfaceState.type;$('surfaceStrength').value=surfaceState.strength;$('surfaceAngle').value=surfaceState.angle;$('surfaceMotion').checked=surfaceState.motion;applySurface()}$('transparentMode').checked=!!v.transparent;if(v.gridSize)$('gridSize').value=v.gridSize;if(v.gridOpacity)$('gridOpacity').value=v.gridOpacity;updateGrid();select(null);toast('Projekt otvorený')}catch{toast('Súbor projektu sa nepodarilo načítať')}};r.readAsText(f);e.target.value=''};
-function exportPNG(exportSide=side){
- const W=1006,H=640;let c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
- async function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
- return new Promise(resolve=>{async function run(){
-  if(!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
-  for(const o of data[exportSide]){
+function exportSettings(){
+ const dpi=$('exportDpi').value==='custom'?+$('exportCustomDpi').value:+$('exportDpi').value;
+ const mmW=+$('exportWidthMm').value,mmH=+$('exportHeightMm').value;
+ if(!Number.isFinite(dpi)||dpi<72||dpi>2400||!Number.isFinite(mmW)||!Number.isFinite(mmH)||mmW<10||mmH<10||mmW>500||mmH>500){toast('Skontroluj DPI a rozmery výstupu (DPI 72–2400, rozmer 10–500 mm)');return null}
+ return {dpi,mmW,mmH,W:Math.round(mmW/25.4*dpi),H:Math.round(mmH/25.4*dpi)};
+}
+function updateExportInfo(){
+ const v=exportSettings();if(v)$('exportPixelInfo').textContent=v.dpi+' DPI · '+v.W+' × '+v.H+' px · '+v.mmW+' × '+v.mmH+' mm';
+}
+['exportDpi','exportCustomDpi','exportWidthMm','exportHeightMm'].forEach(id=>$(id).addEventListener('input',updateExportInfo));
+$('exportDpi').addEventListener('change',updateExportInfo);
+function addPngDpi(blob,dpi){
+ return blob.arrayBuffer().then(buffer=>{
+  const bytes=new Uint8Array(buffer),ppm=Math.round(dpi/0.0254);
+  const data=new Uint8Array(9);data[0]=Math.floor(ppm/16777216);data[1]=Math.floor(ppm/65536)%256;data[2]=Math.floor(ppm/256)%256;data[3]=ppm%256;data.set(data.slice(0,4),4);data[8]=1;
+  const type=new TextEncoder().encode('pHYs'),crcInput=new Uint8Array(type.length+data.length);crcInput.set(type);crcInput.set(data,type.length);
+  let crc=0xffffffff;for(const b of crcInput){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;
+  const chunk=new Uint8Array(4+4+9+4),view=new DataView(chunk.buffer);view.setUint32(0,9);chunk.set(type,4);chunk.set(data,8);view.setUint32(17,crc);
+  const out=new Uint8Array(bytes.length+chunk.length);out.set(bytes.slice(0,33));out.set(chunk,33);out.set(bytes.slice(33),33+chunk.length);
+  return new Blob([out],{type:'image/png'});
+ });
+}
+function renderExportCanvas(exportSide,settings,onlyLayer=null){
+ const {W,H}=settings,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ function drawImage(src,px,py,w,h,filter='none'){return new Promise(resolve=>{let im=new Image();im.onload=()=>{x.save();x.filter=filter;x.drawImage(im,px,py,w,h);x.restore();resolve()};im.onerror=resolve;im.src=src})}
+ return (async()=>{
+  if(!onlyLayer&&!$('transparentMode').checked){x.fillStyle=bg[exportSide];x.fillRect(0,0,W,H);if(bgImgs[exportSide])await drawImage(bgImgs[exportSide],0,0,W,H)}
+  const layers=onlyLayer?[onlyLayer]:data[exportSide];
+  for(const o of layers){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
    if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};await drawImage(o.src,lx,ly,w,h,`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) blur(${f.blur}px)`)}
    else if(o.type==='shape'){x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
-   else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';o.text.split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
+   else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';(o.text||'').split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
    x.restore();
   }
-  // Povrchová fólia sa vykreslí aj do PNG; pomocná transparentná mriežka sa nikdy neexportuje.
-  if(surfaceState.type!=='none'&&surfaceState.strength>0){
-   x.save();x.globalAlpha=surfaceState.strength/100;
-   const ang=surfaceState.angle*Math.PI/180,cx=W/2,cy=H/2,len=Math.max(W,H);
-   const gx=cx-Math.cos(ang)*len,gy=cy-Math.sin(ang)*len,gx2=cx+Math.cos(ang)*len,gy2=cy+Math.sin(ang)*len;
-   let grad=x.createLinearGradient(gx,gy,gx2,gy2);
+  if(!onlyLayer&&surfaceState.type!=='none'&&surfaceState.strength>0){
+   x.save();x.globalAlpha=surfaceState.strength/100;const ang=surfaceState.angle*Math.PI/180,cx=W/2,cy=H/2,len=Math.max(W,H);
+   const grad=x.createLinearGradient(cx-Math.cos(ang)*len,cy-Math.sin(ang)*len,cx+Math.cos(ang)*len,cy+Math.sin(ang)*len);
    if(surfaceState.type==='gold'){grad.addColorStop(0,'#9c6a18');grad.addColorStop(.25,'#fff2a8');grad.addColorStop(.48,'#c28b25');grad.addColorStop(.7,'#fff8d1');grad.addColorStop(1,'#8a5a12')}
    else if(surfaceState.type==='silver'){grad.addColorStop(0,'#68798b');grad.addColorStop(.3,'#fff');grad.addColorStop(.55,'#91a2b5');grad.addColorStop(.78,'#fff');grad.addColorStop(1,'#718094')}
    else if(surfaceState.type==='gloss'||surfaceState.type==='uv'){grad.addColorStop(0,'#ffffff00');grad.addColorStop(.46,'#ffffffbb');grad.addColorStop(.55,'#ffffff20');grad.addColorStop(1,'#ffffff00')}
    else if(surfaceState.type==='carbon'){grad.addColorStop(0,'#1b2735aa');grad.addColorStop(.5,'#a9bbc455');grad.addColorStop(1,'#0b111aaa')}
    else if(surfaceState.type==='frost'){grad.addColorStop(0,'#dbeeff88');grad.addColorStop(.5,'#ffffff77');grad.addColorStop(1,'#b6d5e988')}
-   else if(surfaceState.type==='brushed'||surfaceState.type==='satin'||surfaceState.type==='silver'){grad.addColorStop(0,'#6e8092aa');grad.addColorStop(.3,'#ffffffcc');grad.addColorStop(.55,'#9aaabd99');grad.addColorStop(.8,'#ffffffbb');grad.addColorStop(1,'#667789aa')}
+   else if(['brushed','satin'].includes(surfaceState.type)){grad.addColorStop(0,'#6e8092aa');grad.addColorStop(.3,'#ffffffcc');grad.addColorStop(.55,'#9aaabd99');grad.addColorStop(.8,'#ffffffbb');grad.addColorStop(1,'#667789aa')}
    else if(surfaceState.type==='pearl'){grad.addColorStop(0,'#fff4dcaa');grad.addColorStop(.35,'#efcaff99');grad.addColorStop(.65,'#b8eeff99');grad.addColorStop(1,'#fff8eaaa')}
    else{grad.addColorStop(0,'#ff65bf');grad.addColorStop(.2,'#ffe66e');grad.addColorStop(.4,'#68f2c5');grad.addColorStop(.6,'#72b9ff');grad.addColorStop(.8,'#d58aff');grad.addColorStop(1,'#ff65bf')}
-   x.globalCompositeOperation='screen';x.fillStyle=grad;x.fillRect(0,0,W,H);
-   if(['holo','prism','microline'].includes(surfaceState.type)){x.globalAlpha*=.22;for(let i=0;i<24;i++){x.fillStyle=i%2?'#ffffff':'#a9f7ff';x.fillRect(i*W/24,0,2,H)}}
-   if(surfaceState.type==='glitter'){x.globalAlpha*=.6;for(let i=0;i<180;i++){x.fillStyle='#ffffff';x.fillRect((i*97)%W,(i*193)%H,2,2)}}
-   x.restore();
+   x.globalCompositeOperation='screen';x.fillStyle=grad;x.fillRect(0,0,W,H);x.restore();
   }
-  c.toBlob(b=>{download(b,`kerto-karta-${exportSide}.png`);toast($('transparentMode').checked?'Priehľadné PNG exportované':'PNG exportované – 1006 × 640 px');resolve(true)},'image/png');
+  return c;
+ })();
+}
+async function exportPNG(exportSide=side){
+ const settings=exportSettings();if(!settings)return false;
+ const c=await renderExportCanvas(exportSide,settings);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob){toast('PNG export sa nepodaril');return false}
+ download(await addPngDpi(blob,settings.dpi),`kerto-karta-${exportSide}-${settings.dpi}dpi.png`);
+ toast(`PNG exportované · ${settings.W} × ${settings.H} px · ${settings.dpi} DPI`);
+ if($('exportSeparateLayers').checked){
+  const layers=data[exportSide];
+  for(let i=0;i<layers.length;i++){
+   const layerCanvas=await renderExportCanvas(exportSide,settings,layers[i]);
+   const layerBlob=await new Promise(resolve=>layerCanvas.toBlob(resolve,'image/png'));
+   if(layerBlob)download(await addPngDpi(layerBlob,settings.dpi),`kerto-${exportSide}-vrstva-${String(i+1).padStart(2,'0')}-${settings.dpi}dpi.png`);
+   await new Promise(resolve=>setTimeout(resolve,180));
+  }
+  toast('Samostatné vrstvy boli exportované ako priehľadné PNG');
  }
- run();});
+ return true;
 }
 $('pngBtn').onclick=()=>exportPNG(side);
 $('bothPngBtn').onclick=async()=>{const original=side;toast('Pripravujem prednú a zadnú stranu…');await exportPNG('front');await new Promise(r=>setTimeout(r,350));await exportPNG('back');switchSide(original);toast('Obe strany karty exportované')};
