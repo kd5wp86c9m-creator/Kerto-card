@@ -22,7 +22,7 @@ copy('electron');
 const packageJson = {
   name: 'kerto-card-windows7',
   version: '1.0.0',
-  description: 'KERTO CARD legacy desktop build for Windows 7 SP1 x64',
+  description: 'KERTO CARD legacy desktop build for Windows 7 SP1 x86',
   main: 'electron/main.cjs',
   author: 'KERTO CARD',
   license: 'UNLICENSED',
@@ -43,7 +43,7 @@ const packageJson = {
       'electron/**/*'
     ],
     win: {
-      target: [{ target: 'nsis', arch: ['x64'] }]
+      target: [{ target: 'nsis', arch: ['ia32'] }]
     },
     nsis: {
       oneClick: false,
@@ -69,7 +69,7 @@ function run(command, args) {
 }
 
 run('npm', ['install', '--no-audit', '--no-fund']);
-run('npx', ['electron-builder', '--win', 'nsis', '--x64', '--publish', 'never']);
+run('npx', ['electron-builder', '--win', 'nsis', '--ia32', '--publish', 'never']);
 
 const installers = fs.existsSync(output)
   ? fs.readdirSync(output).filter(name => name.toLowerCase().endsWith('.exe'))
