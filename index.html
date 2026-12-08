@@ -402,6 +402,14 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
  .kl-tile small{font-size:9px!important}
 }
 </style>
+<style>
+.ps-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.ps-preview-card{min-width:0;padding:12px;border:1px solid #6a5120;border-radius:12px;background:linear-gradient(145deg,#17140e,#090909);display:grid;gap:9px}
+.ps-preview-card>b{font-size:12px;color:#e5bd58}
+.ps-preview-frame{aspect-ratio:85.6/53.98;display:grid;place-items:center;overflow:hidden;border:1px dashed #806126;border-radius:8px;background:repeating-conic-gradient(#242424 0 25%,#111 0 50%) 50%/16px 16px;color:#b9a982;font-size:12px}
+.ps-preview-frame img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:650px){.ps-preview-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header>
@@ -609,7 +617,10 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 <section id="printStudioScreen" class="app-screen">
  <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">KERTO CARD · PRINT WORKSPACE</div><h1>Tlačové <span>štúdio</span></h1></div><span class="local-tag">WINDOWS · macOS</span></div>
  <div class="projects-panel panel" style="max-width:1050px;margin:0 auto">
-  <div class="member-toolbar"><div><h2>Samostatné pracovisko tlače</h2><p class="small">Príprava výstupu, kontrola formátu a odovzdanie tlačovej úlohy systémovej tlačiarni</p></div><span class="local-tag">CR80</span></div>
+  <div class="member-toolbar"><div><h2>Pripravený návrh</h2><p class="small">Sem sa prenesie aktuálny dizajn z KERTO Studio. Skontroluj prednú aj zadnú stranu pred exportom.</p></div><span class="local-tag" id="psTransferStatus">Čaká na návrh</span></div>
+  <div class="ps-preview-grid"><div class="ps-preview-card"><b>Predná strana</b><div class="ps-preview-frame"><img id="psPreviewFront" alt="Náhľad prednej strany karty" hidden><span id="psPreviewFrontEmpty">Zatiaľ bez návrhu</span></div></div><div class="ps-preview-card"><b>Zadná strana</b><div class="ps-preview-frame"><img id="psPreviewBack" alt="Náhľad zadnej strany karty" hidden><span id="psPreviewBackEmpty">Zatiaľ bez návrhu</span></div></div></div>
+  <div class="row"><button type="button" id="psBackToStudio">← Späť do grafického štúdia</button><button type="button" class="primary" id="psRefreshPreview">Obnoviť náhľad návrhu</button></div>
+  <div class="member-toolbar"><div><h2>Nastavenie tlače</h2><p class="small">Príprava výstupu, kontrola formátu a odovzdanie tlačovej úlohy systémovej tlačiarni</p></div><span class="local-tag">CR80</span></div>
   <div class="toolbox"><h3 style="margin-top:0">1. Nastavenie tlače</h3>
    <div class="row"><div class="field"><label for="printStudioPrinter">Tlačiareň</label><select id="printStudioPrinter"><option value="zebra">Zebra ZC300</option><option value="system">Iná tlačiareň nainštalovaná vo Windows/macOS</option></select></div><div class="field"><label for="printStudioSides">Strany</label><select id="printStudioSides"><option value="both">Predná + zadná strana</option><option value="front">Iba predná strana</option><option value="back">Iba zadná strana</option></select></div></div>
    <div class="row"><div><b>Rozmer karty</b><p class="small">CR80 · 85,6 × 53,98 mm</p></div><div><b>Odporúčané rozlíšenie</b><p class="small">300 DPI · 1006 × 635 px</p></div></div>
@@ -671,7 +682,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 </section>
 
 <div id="studioScreen" class="app-screen">
- <div class="ks-topbar"><button type="button" data-ks-home aria-label="Späť">‹</button><strong>KERTO Studio</strong><span></span><button type="button" data-ks-save>Uložiť</button></div>
+ <div class="ks-topbar"><button type="button" data-ks-home aria-label="Späť">‹</button><strong>KERTO Studio</strong><span></span><button type="button" id="ksToPrintStudio" class="primary">Presunúť do tlačového štúdia ↗</button><button type="button" data-ks-save>Uložiť</button></div>
  <nav class="ks-tabs" aria-label="Nástroje štúdia">
   <button type="button" class="active" data-ks-target="stage">Editor</button><button type="button" data-ks-target="layers">Vrstvy</button><button type="button" data-ks-target="hologram">Hologram</button><button type="button" data-ks-target="effects">Efekty</button><button type="button" data-ks-target="export">Export</button>
  </nav>
@@ -1115,6 +1126,29 @@ function printCardSides(sides){
 }
 $('pdfBtn').onclick=()=>printCardSides([side]);
 $('bothPdfBtn').onclick=()=>printCardSides(['front','back']);
+async function refreshPrintStudioPreview(){
+ const status=$('psTransferStatus');
+ if(status)status.textContent='Pripravujem náhľad…';
+ try{
+  const settings={dpi:300,mmW:85.6,mmH:53.98,W:Math.round(85.6/25.4*300),H:Math.round(53.98/25.4*300)};
+  for(const [which,imgId,emptyId] of [['front','psPreviewFront','psPreviewFrontEmpty'],['back','psPreviewBack','psPreviewBackEmpty']]){
+   const canvas=await renderExportCanvas(which,settings);
+   const image=$(imgId),empty=$(emptyId);
+   if(image){image.src=canvas.toDataURL('image/png');image.hidden=false}
+   if(empty)empty.hidden=true;
+  }
+  if(status)status.textContent='Návrh prenesený · CR80 · 300 DPI';
+ }catch(error){if(status)status.textContent='Náhľad sa nepodarilo pripraviť';console.error(error)}
+}
+window.kertoTransferToPrintStudio=async function(){await refreshPrintStudioPreview();if(window.kertoShowScreen)window.kertoShowScreen('printStudioScreen')};
+$('ksToPrintStudio')?.addEventListener('click',()=>window.kertoTransferToPrintStudio());
+$('psRefreshPreview')?.addEventListener('click',refreshPrintStudioPreview);
+$('psBackToStudio')?.addEventListener('click',()=>window.kertoShowScreen?.('studioScreen'));
+$('psOpenZebra')?.addEventListener('click',()=>window.kertoShowScreen?.('zebraScreen'));
+$('psExportPng')?.addEventListener('click',async()=>{const choice=$('printStudioSides').value;if(choice==='both'){await exportPNG('front');await exportPNG('back')}else await exportPNG(choice)});
+$('psExportBothPng')?.addEventListener('click',async()=>{await exportPNG('front');await exportPNG('back')});
+$('psExportPdf')?.addEventListener('click',()=>{const choice=$('printStudioSides').value;printCardSides(choice==='both'?['front','back']:[choice])});
+$('psExportBothPdf')?.addEventListener('click',()=>printCardSides(['front','back']));
 add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
 add('text','ČLENSKÁ KARTA  •  2026');let second=active()[1];second.x=8;second.y=72;second.w=72;second.h=12;second.size=15;second.color='#c9e9e7';
 add('shape');let shape=active()[2];shape.x=82;shape.y=15;shape.w=10;shape.h=22;shape.color='#72d8c5';
