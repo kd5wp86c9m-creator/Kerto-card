@@ -3,11 +3,12 @@ name: Build KERTO CARD for Windows
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/advanced-ribbon-studio]
     paths:
       - 'index.html'
       - 'assets/**'
       - 'electron/**'
+      - 'native/**'
       - 'package.json'
       - 'scripts/**'
       - '.github/workflows/build-windows.yml'
@@ -50,7 +51,7 @@ jobs:
           node-version: 18.20.8
       - name: Static quality checks
         run: node scripts/qa-static.cjs
-      - name: Build isolated Windows 7 installer (Electron 22)
+      - name: Build isolated Windows 7 installer (Electron 22, x86)
         run: node scripts/build-win7.cjs
       - name: Upload Windows 7 installer
         uses: actions/upload-artifact@v4
