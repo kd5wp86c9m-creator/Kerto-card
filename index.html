@@ -1144,7 +1144,7 @@ async function refreshPrintStudioPreview(){
   if(status)status.textContent='Návrh prenesený · CR80 · 300 DPI';
  }catch(error){if(status)status.textContent='Náhľad sa nepodarilo pripraviť';console.error(error)}
 }
-window.kertoTransferToPrintStudio=async function(){await refreshPrintStudioPreview();if(window.kertoShowScreen)window.kertoShowScreen('printStudioScreen')};
+window.kertoTransferToPrintStudio=async function(){await refreshPrintStudioPreview();refreshKertoZebra();if(window.kertoShowScreen)window.kertoShowScreen('printStudioScreen')};
 $('ksToPrintStudio')?.addEventListener('click',()=>window.kertoTransferToPrintStudio());
 $('psRefreshPreview')?.addEventListener('click',refreshPrintStudioPreview);
 $('psBackToStudio')?.addEventListener('click',()=>window.kertoShowScreen?.('studioScreen'));
@@ -1187,10 +1187,16 @@ async function kertoPrintFromStudio(){
  if(button){button.disabled=true;button.textContent='Odosielam…'}
  try{
   const settings={dpi:300,mmW:85.6,mmH:53.98,W:Math.round(85.6/25.4*300),H:Math.round(53.98/25.4*300)};
-  const frontCanvas=await renderExportCanvas(choice==='back'?'back':'front',settings);
-  const frontPngBase64=frontCanvas.toDataURL('image/png').split(',')[1];
-  let backPngBase64='';
-  if(choice==='both'){const backCanvas=await renderExportCanvas('back',settings);backPngBase64=backCanvas.toDataURL('image/png').split(',')[1]}
+  let frontCanvas,backPngBase64='';
+  if(choice==='back'){
+   frontCanvas=document.createElement('canvas');frontCanvas.width=settings.W;frontCanvas.height=settings.H;
+   const blank=frontCanvas.getContext('2d');blank.fillStyle='#ffffff';blank.fillRect(0,0,settings.W,settings.H);
+   const backCanvas=await renderExportCanvas('back',settings);backPngBase64=backCanvas.toDataURL('image/png').split(',')[1];
+  }else{
+   frontCanvas=await renderExportCanvas('front',settings);
+   if(choice==='both'){const backCanvas=await renderExportCanvas('back',settings);backPngBase64=backCanvas.toDataURL('image/png').split(',')[1]}
+  }
+  const frontPngBase64=frontCanvas.toDataURL('image/png').split(',')[1]
   const result=await kertoBridgeRequest('/api/print',{method:'POST',body:JSON.stringify({printer,frontPngBase64,backPngBase64})});
   toast(result.message||'Tlačová úloha odovzdaná Windows ovládaču');
   if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha prijatá Windows tlačovým systémom pre '+printer+'. Fyzickú tlač potvrď na tlačiarni.';
@@ -1200,6 +1206,7 @@ async function kertoPrintFromStudio(){
 $('psRefreshPrinters')?.addEventListener('click',refreshKertoZebra);
 $('psPrintNow')?.addEventListener('click',kertoPrintFromStudio);
 $('psNativePrinter')?.addEventListener('change',refreshKertoZebra);
+window.addEventListener('DOMContentLoaded',()=>setTimeout(refreshKertoZebra,700));
 $('psOpenZebra')?.addEventListener('click',()=>window.kertoShowScreen?.('zebraScreen'));
 
 add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
