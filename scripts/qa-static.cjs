@@ -49,6 +49,9 @@ check(/id="propOpacity"/.test(html), 'Layer opacity control is missing.');
 check(/id="transparentMode"/.test(html), 'Transparent card-preview control is missing.');
 check(/id="logoImage"/.test(html), 'Image import control is missing.');
 check(/id="printStudioScreen"/.test(html) && /id="zebraScreen"/.test(html), 'Print Studio or Zebra screen is missing.');
+check(/id="ksToPrintStudio"/.test(html) && /window\.kertoTransferToPrintStudio/.test(html), 'Studio-to-Print-Studio transfer action is missing.');
+check(/id="psPreviewFront"/.test(html) && /id="psPreviewBack"/.test(html), 'Print Studio front/back design previews are missing.');
+check(/id="psExportBothPdf"/.test(html) && /id="psExportBothPng"/.test(html), 'Print Studio export actions are missing.');
 check((html.match(/class="[^"]*kl-tile[^"]*"/g) || []).length === 10, 'The launcher must contain exactly 10 tiles.');
 
 if (failures.length) {
