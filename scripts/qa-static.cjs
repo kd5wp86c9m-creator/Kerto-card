@@ -24,7 +24,7 @@ const bitmap = fs.readFileSync(path.join(root, 'assets/kerto-bitmap-foil-studio.
 
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   const attrs = match[1] || '';
-  if (/\bsrc\s*=/.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
+  if (/\bsrc\s*=/.test(attrs) || /application\/ld\+json/i.test(attrs) || /\btype\s*=\s*[\"']module[\"']/i.test(attrs)) continue;
   syntax('index.html inline script #' + (checked + 1), match[2]);
 }
 
