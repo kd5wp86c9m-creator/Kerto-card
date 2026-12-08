@@ -50,6 +50,10 @@ Priečinok `ios/` obsahuje SwiftUI aplikáciu, ktorá otvára existujúce štúd
 - import zachyteného obrázka do grafického editora,
 - obrazovku diagnostiky pripojenia Zebra ZC300.
 
+## Projekty a súkromná cloudová záloha
+
+Webové štúdio ukladá pracovné návrhy lokálne v prehliadači. V časti **Moje projekty** sú dostupné tlačidlá **Zálohovať do cloudu** a **Obnoviť z cloudu**. Záloha sa ukladá ako JSON do súkromného bucketu `kerto-drive` pod priečinok prihláseného používateľa. Obnovenie zlúči lokálne a cloudové projekty podľa ID a ponechá novšiu verziu. Na použitie treba účet KERTO Drive. Bucket povoľuje JSON a zostáva neverejný; prístup riadia Supabase Auth a RLS.
+
 ## Spustenie webového štúdia
 
 Po publikovaní GitHub Pages otvor HTTPS adresu projektu. Na iPhone ju možno pridať na plochu cez Zdieľať → Pridať na plochu.
