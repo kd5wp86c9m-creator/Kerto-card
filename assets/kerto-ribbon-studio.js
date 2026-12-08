@@ -93,7 +93,7 @@ async function checkPrinter(){
  if(!out)return;
  if(!b){out.textContent='Tlačiareň sa z webovej stránky nedá priamo overiť. Nainštaluj oficiálny Zebra ZC100/300 ovládač a následne natívny KERTO Print Bridge.';return}
  out.textContent='Overujem stav tlačiarne…';
- try{const v=await b.getStatus();out.textContent=JSON.stringify(v,null,2)}catch(e){out.textContent='Chyba komunikácie: '+(e?.message||String(e))}
+ try{const v=await b.getStatus();if(v?.ribbonProfile&&catalog[v.ribbonProfile]){current=v.ribbonProfile;$('rsRibbonSelect').value=current;$('rsManualRibbonName').textContent=current;enabledPanels=new Set(catalog[current].panels.map(p=>p[0]));renderPanels()}out.textContent=JSON.stringify(v,null,2)}catch(e){out.textContent='Automatická identifikácia zlyhala. Môžeš zvoliť ručný profil, ak je fyzická páska kompatibilná. Detail: '+(e?.message||String(e))}
 }
 async function applyProfile(){
  const b=bridge(),out=$('rsDeviceResult'),manual=$('rsManualRibbon')?.checked;
