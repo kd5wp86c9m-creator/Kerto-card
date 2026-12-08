@@ -34,14 +34,14 @@ const descriptions={
  S:'Monochromatická strieborná páska tlačí jednofarebné strieborné prvky.',
  W:'Biela monochromatická páska sa hodí na kontrastné biele prvky na tmavom PVC.'
 };
-let current='YMCKO',activePanel='K',bitmap=null,bitmapName='',previewSide='front';
+let current='YMCKO',activePanel='K',bitmap=null,bitmapName='',previewSide='front',enabledPanels=new Set();
 const panelVisual={Y:'#e9ce36',M:'#db4b9a',C:'#38b9d0',K:'#151515','K₂':'#292929',O:'#d8d8d8',P:'#d8b8ec',Sr:'#c5c8ce',D:'#777',L₁:'#b7c8d4',L₂:'#dce5eb',Kd:'#555',Kr:'#111',G:'#d6ad45',S:'#c4c8ce',W:'#fff','½Y':'#e9ce36','½M':'#db4b9a','½C':'#38b9d0'};
 function renderPanels(){
  const def=catalog[current],strip=$('rsRibbonStrip'),list=$('rsPanelList');
  if(!strip||!list)return;
  $('rsRibbonName').textContent=def.name;
  strip.innerHTML=def.panels.map(p=>'<div class="rs-panel '+(p[0]===activePanel?'active':'')+'" data-panel="'+p[0]+'"><strong>'+p[0]+'</strong><small>'+p[1]+'</small><button type="button" data-rs-select="'+p[0]+'">Vybrať</button></div>').join('');
- list.innerHTML=def.panels.map(p=>'<div class="rs-panel-row"><input type="checkbox" checked data-rs-enabled="'+p[0]+'"><div><b>'+p[0]+' · '+p[1]+'</b><small>'+p[2]+'</small></div><button type="button" data-rs-select="'+p[0]+'">Nastaviť</button></div>').join('');
+ list.innerHTML=def.panels.map(p=>'<div class="rs-panel-row"><input type="checkbox" '+(enabledPanels.has(p[0])?'checked':'')+' data-rs-enabled="'+p[0]+'"><div><b>'+p[0]+' · '+p[1]+'</b><small>'+p[2]+'</small></div><button type="button" data-rs-select="'+p[0]+'">Nastaviť</button></div>').join('');
  $('rsPanelHelp').textContent=(descriptions[activePanel]||def.panels.find(p=>p[0]===activePanel)?.[2]||'Vyber panel pre vysvetlenie.')+' Náhľad je iba orientačná simulácia.';
  $('rsRibbonCaution').textContent=current==='YMCPKO'?'Pozor: pri perleťovej tlači treba v Zebra ovládači zapnúť Pearlescent panel a vybrať správny bitmapový režim.':current==='SrDYMCKO'?'Pozor: strieborný panel vyžaduje samostatný obrazový podklad alebo bitmapu podľa režimu ovládača.':current==='YMCKLL'?'Pozor: L bitmapa a ochranný overlay sa nastavujú v Zebra ovládači; fyzický UV efekt si over UV lampou na skúšobnej karte.':'Zvolený typ pásky je katalógový profil. Over rovnaké označenie v Zebra ovládači pred tlačou.';
  drawPreview();
@@ -66,7 +66,7 @@ function drawPreview(){
 }
 function showRibbon(){
  const val=$('rsRibbonSelect')?.value||'YMCKO';current=val;
- activePanel=catalog[current].panels[0][0];renderPanels();
+ activePanel=catalog[current].panels[0][0];enabledPanels=new Set(catalog[current].panels.map(p=>p[0]));renderPanels();
 }
 function exportMask(){
  const source=$('rsPreviewCanvas');if(!source)return;
@@ -81,9 +81,9 @@ function init(){
  const host=$('printStudioScreen').querySelector('.projects-panel');if(!host)return;
  const section=document.createElement('section');section.id='ribbonStudio';section.className='ribbon-studio';
  section.innerHTML='<div class="rs-head"><div><div class="rs-kicker">KERTO MATERIAL INTELLIGENCE</div><h2>Ribbon & Panel Studio</h2><p class="rs-muted">Panelový sprievodca pre Zebra ZC300 · výber pásky, vysvetlenia, bitmapové masky a približná vizualizácia.</p></div><span class="rs-tag">CR80 · 300 DPI</span></div><div class="rs-grid"><div class="rs-box"><div class="field"><label for="rsRibbonSelect">Typ nainštalovanej pásky</label><select id="rsRibbonSelect">'+Object.entries(catalog).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join('')+'</select></div><div class="rs-muted" id="rsRibbonName"></div><div class="rs-panels" id="rsRibbonStrip"></div><div class="rs-panel-help" id="rsPanelHelp"></div><div class="rs-note" id="rsRibbonCaution"></div><div class="rs-tools"><button type="button" id="rsExportMask" class="primary">Exportovať masku panelu PNG</button><label class="filebtn" for="rsBitmapFile">Načítať bitmapu / logo</label><input id="rsBitmapFile" type="file" accept="image/png,image/jpeg,image/bmp" hidden></div><p class="rs-muted">Maska PNG je pracovný podklad. Pre špeciálne panely nastav v Zebra ovládači správny panel, režim Bitmap a požadovaný 1-bitový BMP/JPG formát. KERTO zatiaľ neposiela samostatné P/S/L dáta priamo do tlačovej hlavy.</p></div><div class="rs-box"><h3>Náhľad vybraného panela</h3><div class="rs-card-preview"><canvas id="rsPreviewCanvas" aria-label="Simulácia vybraného panela"></canvas><span class="rs-empty" id="rsPreviewEmpty" hidden></span></div><div class="rs-tools"><button type="button" data-rs-side="front">Predná strana</button><button type="button" data-rs-side="back">Zadná strana</button><button type="button" id="rsRefresh">Obnoviť náhľad</button></div><p class="rs-muted">Zobrazenie približuje charakter panelu, nie presnú fyzickú farbu, intenzitu, UV odozvu ani výsledok laminácie. Skutočný výsledok závisí od karty, ovládača, profilu a pásky.</p></div></div><div class="rs-box" style="margin-top:12px"><h3>Panely a ich úlohy</h3><div class="rs-panel-list" id="rsPanelList"></div><div class="rs-note">Zaškrtávacie políčka slúžia na evidenciu vrstiev v návrhu. Samy osebe nemenia konfiguráciu ovládača. Všetky špeciálne bitmapy najprv vytlač na testovacej karte.</div></div><div class="rs-box" style="margin-top:12px"><h3>Odporúčané výrobné triky</h3><div class="rs-panel-list"><div class="rs-panel-row"><span>✦</span><div><b>Skrytý perleťový znak</b><small>YMCPKO · priprav samostatnú masku loga/ornamentu pre P panel; K a P prvky drž oddelene, aby sa neprekrývali.</small></div></div><div class="rs-panel-row"><span>◇</span><div><b>Metalický strieborný podtlač</b><small>SrDYMCKO · vytlač strieborný tvar pod farebnou grafikou a uprav intenzitu podľa testovacieho výtlačku.</small></div></div><div class="rs-panel-row"><span>◎</span><div><b>UV watermark</b><small>YMCKLL · bitmapový motív na L paneli môže vytvoriť nenápadný bezpečnostný prvok viditeľný/fluoreskujúci pod UV svetlom.</small></div></div><div class="rs-panel-row"><span>▤</span><div><b>Ostré QR a mikrotext</b><small>K alebo KrO · čiernu živicu používaj pre ostré hrany; udrž vysoký kontrast a otestuj minimálnu veľkosť.</small></div></div><div class="rs-panel-row"><span>◌</span><div><b>Ochranný lesk a výrezy</b><small>O / L · vyber plnú plochu alebo bitmapu/definované oblasti v ovládači; nechaj voľné miesta pre čip a magnetický prúžok podľa hardvéru.</small></div></div></div></div>';
- host.insertBefore(section,host.querySelector('.member-toolbar:nth-of-type(2)')||host.children[2]||null);
+ const bars=Array.from(host.querySelectorAll(':scope > .member-toolbar'));host.insertBefore(section,bars[1]||host.children[2]||null);
  $('rsRibbonSelect').addEventListener('change',showRibbon);
- section.addEventListener('click',e=>{
+ section.addEventListener('change',e=>{const box=e.target.closest('[data-rs-enabled]');if(box){if(box.checked)enabledPanels.add(box.dataset.rsEnabled);else enabledPanels.delete(box.dataset.rsEnabled);drawPreview()}});\n section.addEventListener('click',e=>{
   const sel=e.target.closest('[data-rs-select]');if(sel){activePanel=sel.dataset.rsSelect;renderPanels();return}
   const side=e.target.closest('[data-rs-side]');if(side){previewSide=side.dataset.rsSide;drawPreview();return}
   if(e.target.id==='rsExportMask')exportMask();
