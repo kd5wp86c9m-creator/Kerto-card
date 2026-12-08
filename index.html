@@ -573,7 +573,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 
 <section id="projectsScreen" class="app-screen">
  <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">TVOJA TVORBA</div><h1>Moje <span>projekty</span></h1></div></div>
- <div class="projects-panel panel"><div class="member-toolbar"><div><h2>Moja knižnica návrhov</h2><p class="small">Projekty sa ukladajú lokálne v tomto prehliadači. Nie je potrebný účet ani platená služba.</p></div><button class="primary" id="projectsCreate">＋ Vytvoriť nový návrh</button></div><div id="savedProjects" class="saved-projects"></div></div>
+ <div class="projects-panel panel"><div class="member-toolbar"><div><h2>Moja knižnica návrhov</h2><p class="small">Lokálne projekty môžeš bezpečne zálohovať do svojho súkromného KERTO Drive.</p></div><div class="saved-project-actions"><button id="projectsCloudBackup">Zálohovať do cloudu</button><button id="projectsCloudRestore">Obnoviť z cloudu</button><button class="primary" id="projectsCreate">＋ Vytvoriť nový návrh</button></div></div><p class="small" id="projectsCloudStatus" role="status">Cloudová záloha je súkromná a dostupná po prihlásení do KERTO Drive.</p><div id="savedProjects" class="saved-projects"></div></div>
 </section>
 
 <section id="zebraScreen" class="app-screen">
@@ -1579,6 +1579,50 @@ $('kertoNfcSave')?.addEventListener('click',async()=>{
 });
 supabase.auth.onAuthStateChange(()=>setTimeout(()=>window.kertoStudioCloudRefresh?.(),0));
 setTimeout(()=>window.kertoStudioCloudRefresh?.(),0);
+window.kertoCloudBackupProjects=async()=>{
+ const status=$('projectsCloudStatus');
+ if(!currentUser){if(status)status.textContent='Najprv sa prihlás v KERTO Drive.';window.kertoShowScreen?.('driveScreen');return}
+ let projects=[];try{projects=JSON.parse(localStorage.getItem('kertoSavedProjects')||'[]')}catch{}
+ if(!Array.isArray(projects)||!projects.length){if(status)status.textContent='Nemáš žiadne lokálne projekty na zálohovanie.';return}
+ const json=JSON.stringify({format:'kerto-projects',version:1,updated_at:new Date().toISOString(),projects});
+ const blob=new Blob([json],{type:'application/json'});
+ if(blob.size>50*1024*1024){if(status)status.textContent='Záloha presahuje limit 50 MB.';return}
+ const path=currentUser.id+'/projects/kerto-projects.json';
+ if(status)status.textContent='Zálohujem '+projects.length+' projektov…';
+ const up=await supabase.storage.from(bucket).upload(path,blob,{contentType:'application/json',upsert:true});
+ if(up.error){if(status)status.textContent='Zálohovanie zlyhalo: '+up.error.message;return}
+ const db=await supabase.from('kerto_drive_files').upsert({user_id:currentUser.id,name:'KERTO projekty.json',folder:'/projects',storage_path:path,mime_type:'application/json',size_bytes:blob.size,updated_at:new Date().toISOString()},{onConflict:'storage_path'});
+ if(db.error){if(status)status.textContent='Súbor je v cloude, ale evidencia zlyhala: '+db.error.message;return}
+ if(status)status.textContent='Hotovo. '+projects.length+' projektov je zálohovaných v súkromnom KERTO Drive.';
+ await refresh();
+};
+window.kertoCloudRestoreProjects=async()=>{
+ const status=$('projectsCloudStatus');
+ if(!currentUser){if(status)status.textContent='Najprv sa prihlás v KERTO Drive.';window.kertoShowScreen?.('driveScreen');return}
+ const path=currentUser.id+'/projects/kerto-projects.json';
+ if(status)status.textContent='Vyhľadávam cloudovú zálohu…';
+ const {data:row,error:findError}=await supabase.from('kerto_drive_files').select('id,storage_path').eq('storage_path',path).maybeSingle();
+ if(findError){if(status)status.textContent='Vyhľadanie zlyhalo: '+findError.message;return}
+ if(!row){if(status)status.textContent='Cloudová záloha zatiaľ neexistuje.';return}
+ const {data:blob,error}=await supabase.storage.from(bucket).download(path);
+ if(error){if(status)status.textContent='Stiahnutie zlyhalo: '+error.message;return}
+ try{
+  const backup=JSON.parse(await blob.text());
+  if(backup?.format!=='kerto-projects'||!Array.isArray(backup.projects))throw new Error('Neplatný formát zálohy');
+  const local=JSON.parse(localStorage.getItem('kertoSavedProjects')||'[]');
+  const merged=new Map();
+  for(const p of [...(Array.isArray(local)?local:[]),...backup.projects]){
+   if(!p||typeof p.id!=='string'||typeof p.name!=='string'||!p.payload)continue;
+   const prev=merged.get(p.id);if(!prev||Number(p.updated||0)>=Number(prev.updated||0))merged.set(p.id,p);
+  }
+  const result=[...merged.values()].sort((a,b)=>Number(b.updated||0)-Number(a.updated||0));
+  localStorage.setItem('kertoSavedProjects',JSON.stringify(result));
+  window.kertoRenderProjects?.();
+  if(status)status.textContent='Obnovené. Knižnica teraz obsahuje '+result.length+' projektov (cloud + lokálne).';
+ }catch(e){if(status)status.textContent='Záloha sa nedá obnoviť: '+e.message}
+};
+$('projectsCloudBackup')?.addEventListener('click',()=>window.kertoCloudBackupProjects());
+$('projectsCloudRestore')?.addEventListener('click',()=>window.kertoCloudRestoreProjects());
 window.kertoDriveRefresh=refresh;refresh();
 </script>
 
