@@ -6,6 +6,10 @@ Prémiové grafické štúdio klubových a členských kariet v čierno-zlatom d
 
 Pôvodné webové štúdio zostáva zachované. Editor podporuje prednú a zadnú stranu, samostatné textové, obrazové a tvarové vrstvy, ich presúvanie, rozmery, rotáciu a priehľadnosť.
 
+### KERTO AI – aktuálny rozsah
+
+Aktuálny asistent vykonáva lokálne podporované úpravy a poskytuje návod. Výber štetcom, lasom, elipsou/obdĺžnikom a čarovnou paličkou je manuálny nástroj; nejde o automatickú AI segmentáciu. Automatické odstránenie pozadia pomocou AI modelu alebo cloudového API ešte nie je integrované a vyžaduje samostatnú službu a jej bezpečné nastavenie.
+
 ### Fotografické výbery
 - Voľné označovanie štetcom s nastaviteľnou veľkosťou.
 - Polygonálne laso na výber nepravidelných oblastí.
@@ -19,13 +23,15 @@ Pôvodné webové štúdio zostáva zachované. Editor podporuje prednú a zadn�
 ### Úpravy obrazu a vrstiev
 Jas, kontrast, sýtosť, odtieň, sépia, rozostrenie a nepriehľadnosť. Filtre sa zohľadňujú aj pri PNG exporte.
 
-## Export pre Zebra ZC300
+## Holografické vrstvy
 
-ZC300 používa 300 dpi a špecifikovaný obrazový raster **1006 × 640 px**. KERTO exportuje PNG v tomto rozmere a zachováva filtre vrstiev. Oficiálne parametre: [Zebra ZC300](https://www.zebra.com/us/en/products/spec-sheets/printers/card/zc300-series.html).
+V časti **Hologram** možno vložiť tri samostatné vektorové prvky: **holografický polkruh**, **holografické pole** a **holografický znak**. Každý prvok je samostatná vrstva, ktorú možno presúvať, meniť jej rozmery, otáčať a nastavovať priehľadnosť. Rovnaké prvky sa vykresľujú v náhľade aj pri PNG exporte a zostávajú súčasťou uloženého projektu. Holografické farby sú grafickou simuláciou; skutočný fyzický hologram vyžaduje kompatibilnú fóliu alebo lamináciu.
 
-PDF/tlačový dialóg používa rozmer CR80. Presné zarovnanie okrajov sa môže líšiť podľa ovládača a nastavenia tlačiarne; pred sériovou výrobou odporúčame skúšobnú kartu.
+## Presný export CR80 a Zebra ZC300
 
-PDF workflow podporuje tlač oboch strán ako dvoch strán CR80 výstupu.
+Štandardná karta ID‑1/CR80 má **85,60 × 53,98 mm**. KERTO počíta rozmery PNG z fyzických milimetrov a zvoleného DPI; pri 300 DPI je výstup približne **1011 × 638 px**. PNG obsahuje aj metadáta rozlíšenia (pHYs). Pred tlačou v ovládači nastav **Skutočná veľkosť / 100 %** a vypni „Prispôsobiť strane“. Pred sériovou výrobou urob skúšobnú kartu.
+
+PDF workflow podporuje jednu alebo obe strany karty na samostatných stranách CR80. Fyzické zarovnanie, okraje a obojstrannú registráciu treba overiť na konkrétnej ZC300, jej ovládači a médiu. Grafický hologram v súbore sám osebe nevytvára fyzickú holografickú fóliu.
 
 V natívnej aplikácii je zatiaľ dostupná diagnostika dosiahnuteľnosti tlačiarne v lokálnej sieti (TCP port 9100). **Nie je to ešte priame odoslanie tlačovej úlohy**: na to treba overenú kompatibilnú tlačovú cestu/SDK alebo hostiteľský ovládač. ZC300 má USB/Ethernet; Wi‑Fi je voliteľná konfigurácia.
 
