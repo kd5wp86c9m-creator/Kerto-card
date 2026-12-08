@@ -393,6 +393,15 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 }
 @media(min-width:701px){.ks-topbar,.ks-tabs,.ks-bottom{display:none}}
 </style>
+<style id="kerto-ten-tile-layout">
+@media(max-width:700px){
+ .kerto-launcher{overflow-y:auto!important;overflow-x:hidden!important}
+ .kl-grid{row-gap:8px!important;gap:8px!important}
+ .kl-tile{min-height:clamp(88px,12vh,112px)!important;padding:9px 4px 8px!important}
+ .kl-tile .sym{font-size:27px!important}
+ .kl-tile small{font-size:9px!important}
+}
+</style>
 </head>
 <body>
 <header>
@@ -1886,10 +1895,10 @@ window.kertoDriveRefresh=refresh;refresh();
  bind('klHolo',()=>{if(!native('hologram')){go('studioScreen');window.setTimeout(()=>document.getElementById('surfaceEffect')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}});
  bind('klZebra',()=>{if(!native('zebra'))go('zebraScreen')});
  bind('psOpenZebra',()=>go('zebraScreen'));
- const psExport=id=>{go('studioScreen');window.setTimeout(()=>document.getElementById(id)?.click(),260)};
- bind('psExportPng',()=>psExport('pngBtn'));
+ const psExport=(id,side)=>{go('studioScreen');window.setTimeout(()=>{if(side==='front')document.getElementById('frontTab')?.click();if(side==='back')document.getElementById('backTab')?.click();document.getElementById(id)?.click()},300)};
+ bind('psExportPng',()=>psExport('pngBtn',document.getElementById('printStudioSides')?.value==='back'?'back':'front'));
  bind('psExportBothPng',()=>psExport('bothPngBtn'));
- bind('psExportPdf',()=>psExport('pdfBtn'));
+ bind('psExportPdf',()=>psExport('pdfBtn',document.getElementById('printStudioSides')?.value==='back'?'back':'front'));
  bind('psExportBothPdf',()=>psExport('bothPdfBtn'));
  const openStudio=()=>go('studioScreen');
  const exportFromStudio=id=>{go('studioScreen');window.setTimeout(()=>document.getElementById(id)?.click(),220)};
