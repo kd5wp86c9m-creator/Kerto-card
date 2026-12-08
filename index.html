@@ -31,7 +31,7 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1}.tabs button.active{background:#244456;border-color:var(--accent);color:var(--accent)}
 .workspace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-width:0;background:radial-gradient(ellipse at center,#1b2b43 0,#101a2a 62%,#0b1220 100%);border:1px solid var(--line);border-radius:14px;padding:22px;overflow:hidden}
 .stage{width:min(100%,760px);display:grid;place-items:center;min-height:330px}
-#card{width:min(100%,650px);aspect-ratio:85.6/54;position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(125deg,#152b49,#245b68);box-shadow:0 24px 70px #0008;isolation:isolate;touch-action:none;container-type:inline-size}
+#card{width:min(100%,650px);aspect-ratio:85.6/53.98;position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(125deg,#152b49,#245b68);box-shadow:0 24px 70px #0008;isolation:isolate;touch-action:none;container-type:inline-size}
 .obj.selected{outline:1px dashed #f4d879;outline-offset:0}
 .obj .kerto-resize-handle{position:absolute;width:12px;height:12px;border-radius:50%;background:#f4d879;border:2px solid #171006;box-shadow:0 1px 5px #000b;z-index:20;touch-action:none;cursor:nwse-resize}
 .obj .kerto-resize-handle[data-dir="n"],.obj .kerto-resize-handle[data-dir="s"]{left:50%;transform:translateX(-50%);cursor:ns-resize}
@@ -58,6 +58,12 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 .obj{position:absolute;min-width:25px;min-height:20px;cursor:move;user-select:none;touch-action:none;white-space:pre-wrap;line-height:1.1}
 .obj.selected{outline:1px dashed #fff;outline-offset:4px}
 .obj img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.obj.kerto-holo-field{overflow:hidden;border:1px solid #fff9;border-radius:12%;background:linear-gradient(115deg,#ff6acb,#ffe67a 22%,#76f5d0 43%,#79baff 63%,#d99aff 82%,#fff0a6);box-shadow:inset 0 0 12px #fff9,0 1px 10px #8beaff66;mix-blend-mode:normal}
+.obj.kerto-holo-field:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,#fff8 0 1px,transparent 1px 5px),linear-gradient(115deg,transparent 35%,#fff9 49%,transparent 62%);mix-blend-mode:normal;pointer-events:none}
+.obj.kerto-holo-semicircle{overflow:hidden;border:1px solid #fff9;border-bottom:0;border-radius:100% 100% 0 0 / 100% 100% 0 0;background:linear-gradient(120deg,#ff6acb,#ffe67a 22%,#76f5d0 43%,#79baff 63%,#d99aff 82%,#fff0a6);box-shadow:inset 0 0 12px #fff9,0 1px 10px #8beaff66;mix-blend-mode:normal}
+.obj.kerto-holo-semicircle:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,#fff8 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 100%,#fff9,transparent 65%);pointer-events:none}
+.obj.kerto-holo-emblem{overflow:hidden;border:1px solid #fff9;border-radius:50%;background:conic-gradient(from 15deg,#ff6acb,#ffe67a,#76f5d0,#79baff,#d99aff,#fff0a6,#ff6acb);box-shadow:inset 0 0 8px #fff,0 1px 10px #8beaff88;mix-blend-mode:normal}
+.obj.kerto-holo-emblem:after{content:"";position:absolute;inset:18%;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);background:linear-gradient(135deg,#fff,#fff8c8 35%,#a8eaff 65%,#fff);filter:drop-shadow(0 0 3px #fff);pointer-events:none}
 .card-caption{position:absolute;bottom:10px;right:14px;color:#ffffff88;font-size:9px;letter-spacing:2px;pointer-events:none;z-index:2}
 .hint{color:var(--muted);font-size:12px;text-align:center;max-width:620px}
 .layerlist{display:grid;gap:6px}.layer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#0d1727;font-size:12px;cursor:pointer}.layer.active{border-color:var(--accent);background:#183044}.layer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -65,7 +71,7 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e5fff8;color:#09211d;padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px #0007;display:none;z-index:20;font-weight:700}
 @media(max-width:980px){.layout{grid-template-columns:240px minmax(280px,1fr)}.right{grid-column:1/-1}.right .layerlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){header{align-items:flex-start;gap:10px;flex-direction:column}.layout{display:flex;flex-direction:column;padding:8px}.workspace{order:-1;min-height:350px;padding:12px}.stage{min-height:230px}.panel{padding:12px}.right .layerlist{grid-template-columns:1fr 1fr}.actions button{padding:7px 9px}}
-@media print{body{background:white}.layout,header,.panel,.hint,.tabs{display:none!important}.workspace{border:0;background:white;padding:0}.stage{min-height:0}#card{box-shadow:none;border-radius:0;width:85.6mm;height:54mm}.workspace{display:block}}
+@media print{body{background:white}.layout,header,.panel,.hint,.tabs{display:none!important}.workspace{border:0;background:white;padding:0}.stage{min-height:0}#card{box-shadow:none;border-radius:0;width:85.6mm;height:53.98mm}.workspace{display:block}}
 
 /* Rozšírená knižnica dekoratívnych povrchov */
 #card.surface-pearl:after{background-image:radial-gradient(ellipse at var(--shine-x,50%) var(--shine-y,50%),#fffbdcaa 0%,#f5c9ffaa 18%,#b9eaff88 38%,#ffffff22 62%,transparent 78%),linear-gradient(125deg,#fff4 0%,transparent 40%,#fff5 55%,transparent 78%)}
@@ -128,7 +134,7 @@ h2,h3,.field label,.small,.hint{color:#c7b17e!important}
 
 /* Interactive 3D card stage and animated metallic reflection */
 #card{transform:perspective(1200px) rotateX(var(--kerto-tilt-x,0deg)) rotateY(var(--kerto-tilt-y,0deg)) translateZ(0);transform-style:preserve-3d;will-change:transform;transition:transform .16s ease-out,box-shadow .3s ease}
-#card:after{content:"";position:absolute;inset:-45%;z-index:3;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,238,190,.02) 44%,rgba(255,225,150,.22) 49%,rgba(255,255,255,.06) 52%,transparent 59%);transform:translateX(var(--kerto-shine-x,-35%)) rotate(8deg);mix-blend-mode:screen;transition:transform .22s ease-out;animation:kertoMetalSweep 7s ease-in-out infinite}
+#card:after{content:"";position:absolute;inset:-45%;z-index:3;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,238,190,.02) 44%,rgba(255,225,150,.22) 49%,rgba(255,255,255,.06) 52%,transparent 59%);transform:translateX(var(--kerto-shine-x,-35%)) rotate(8deg);mix-blend-mode:normal;transition:transform .22s ease-out;animation:kertoMetalSweep 7s ease-in-out infinite}
 @keyframes kertoMetalSweep{0%,100%{--kerto-shine-x:-35%}50%{--kerto-shine-x:35%}}
 @media(prefers-reduced-motion:reduce){#card,#card:after{animation:none!important;transition:none!important}}
 
@@ -136,11 +142,11 @@ h2,h3,.field label,.small,.hint{color:#c7b17e!important}
 .kerto-modal{position:fixed;inset:0;z-index:9999;background:#050505ed;display:grid;place-items:center;padding:16px}.kerto-modal[hidden]{display:none}.kerto-modal-card{width:min(920px,100%);max-height:94vh;overflow:auto;background:#11100d;border:1px solid #b98b2c;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000}.kerto-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.kerto-modal-head h2{margin:0 0 6px;color:#e5bd58}.cutout-stage{background:repeating-conic-gradient(#222 0 25%,#111 0 50%) 50%/22px 22px;border:1px solid #80621e;border-radius:12px;min-height:220px;max-height:62vh;overflow:auto;display:grid;place-items:center;padding:10px;margin:12px 0}.cutout-stage canvas{display:block;width:var(--cutout-zoom,100%);max-width:none;max-height:none;height:auto;touch-action:none;object-fit:contain;flex:none}.kerto-modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #printBothRoot{display:none}
 @media print{
- @page{size:85.6mm 54mm;margin:0}
- html,body{width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ @page{size:85.6mm 53.98mm;margin:0}
+ html,body{width:85.6mm!important;height:53.98mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
  body>*{display:none!important}
- body>#printBothRoot{display:block!important;position:fixed!important;inset:0!important;width:85.6mm!important;height:54mm!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important}
- #printBothRoot #card{display:block!important;visibility:visible!important;width:85.6mm!important;height:54mm!important;min-width:85.6mm!important;min-height:54mm!important;max-width:85.6mm!important;max-height:54mm!important;aspect-ratio:auto!important;break-after:page;page-break-after:always;border-radius:0!important;transform:none!important;box-shadow:none!important;margin:0!important;overflow:hidden!important}
+ body>#printBothRoot{display:block!important;position:fixed!important;inset:0!important;width:85.6mm!important;height:53.98mm!important;margin:0!important;padding:0!important;background:#fff!important;visibility:visible!important}
+ #printBothRoot #card{display:block!important;visibility:visible!important;width:85.6mm!important;height:53.98mm!important;min-width:85.6mm!important;min-height:53.98mm!important;max-width:85.6mm!important;max-height:53.98mm!important;aspect-ratio:auto!important;break-after:page;page-break-after:always;border-radius:0!important;transform:none!important;box-shadow:none!important;margin:0!important;overflow:hidden!important}
  #printBothRoot #card:last-child{break-after:auto;page-break-after:auto}
  #printBothRoot .obj{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
@@ -653,7 +659,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="toolbox">
    <h3 style="margin-top:0">Výstupné rozlíšenie a vrstvy</h3>
    <div class="field"><label for="exportDpi">Rozlíšenie exportu</label><select id="exportDpi"><option value="300">300 DPI – kvalitná tlač</option><option value="600">600 DPI – jemné detaily</option><option value="1200">1200 DPI – maximálne detaily</option><option value="custom">Vlastné DPI</option></select></div>
-   <div class="row"><div class="field"><label for="exportCustomDpi">Vlastné DPI</label><input id="exportCustomDpi" type="number" min="72" max="2400" value="600"></div><div class="field"><label for="exportWidthMm">Šírka (mm)</label><input id="exportWidthMm" type="number" min="10" max="500" step="0.1" value="85.6"></div><div class="field"><label for="exportHeightMm">Výška (mm)</label><input id="exportHeightMm" type="number" min="10" max="500" step="0.1" value="54"></div></div>
+   <div class="row"><div class="field"><label for="exportCustomDpi">Vlastné DPI</label><input id="exportCustomDpi" type="number" min="72" max="2400" value="600"></div><div class="field"><label for="exportWidthMm">Šírka (mm)</label><input id="exportWidthMm" type="number" min="10" max="500" step="0.1" value="85.6"></div><div class="field"><label for="exportHeightMm">Výška (mm)</label><input id="exportHeightMm" type="number" min="10" max="500" step="0.1" value="53.98"></div></div>
    <p class="small" id="exportPixelInfo">300 DPI · 1011 × 638 px · CR80</p>
    <label class="toggleline"><input type="checkbox" id="exportSeparateLayers"> Exportovať aj jednotlivé vrstvy samostatne</label>
    <p class="small">Každá vrstva sa uloží ako samostatné priehľadné PNG. Zložený návrh zostane dostupný v bežnom exporte.</p>
@@ -714,6 +720,13 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <div class="field"><label for="surfaceAngle">Smer svetla</label><input type="range" id="surfaceAngle" min="0" max="360" value="135"><span class="small" id="surfaceAngleVal">135°</span></div>
    <label class="toggleline"><input type="checkbox" id="surfaceMotion" checked> Živý pohyb odleskov</label>
    <button id="surfaceReset" class="ghost">Obnoviť povrch</button>
+   <div class="toolbox" id="kertoHoloElements">
+    <h3 style="margin-top:0">Samostatné holografické prvky</h3>
+    <p class="panel-explain">Vložiteľné vrstvy, ktoré môžeš samostatne presúvať, zväčšovať, otáčať a exportovať. Sú vhodné aj na biely podklad.</p>
+    <div class="row"><button type="button" id="addHoloSemicircle">＋ Holografický polkruh</button><button type="button" id="addHoloField">＋ Holografické pole</button></div>
+    <button type="button" id="addHoloEmblem" class="primary">＋ Holografický znak</button>
+    <p class="small">Prvky sa pridajú ako samostatné vrstvy. Ide o grafický holografický efekt; skutočnú fyzickú fóliu vytvára až kompatibilný materiál alebo laminácia.</p>
+   </div>
    <div class="toolbox" id="kertoCloudStudio">
     <h3 style="margin-top:0">Cloud nastavenia KERTO</h3>
     <p class="small">Ulož nastavenie holografického vzhľadu na svoj súkromný účet. NFC profily sa ukladajú oddelene; citlivé prístupové kľúče sem nevkladaj.</p>
@@ -835,7 +848,12 @@ function render(){
  objects.innerHTML='';
  active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
  if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.objectFit=o.fit==='cover'?'cover':'contain';im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
- else if(o.type==='shape'){el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
+ else if(o.type==='shape'){
+  if(o.shape==='holo-semicircle')el.classList.add('kerto-holo-semicircle');
+  else if(o.shape==='holo-field')el.classList.add('kerto-holo-field');
+  else if(o.shape==='holo-emblem')el.classList.add('kerto-holo-emblem');
+  else{el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
+ }
  else {el.textContent=o.text;el.style.color=o.color;el.style.fontSize=`clamp(7px, ${o.size/650*100}cqw, ${o.size}px)`;el.style.fontFamily=o.font;el.style.fontWeight=o.type==='title'?'800':'600';el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='flex-start';el.style.overflow='hidden';}
  if(selected===o.id){
   ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{const h=document.createElement('span');h.className='kerto-resize-handle';h.dataset.dir=dir;h.title='Zmeniť veľkosť';h.addEventListener('pointerdown',e=>startResize(e,o.id,dir));el.appendChild(h)});
@@ -934,7 +952,7 @@ $('frontTab').onclick=()=>switchSide('front');$('backTab').onclick=()=>switchSid
 function switchSide(s){side=s;selected=null;$('frontTab').classList.toggle('active',s==='front');$('backTab').classList.toggle('active',s==='back');$('bgColor').value=bg[side];render();select(null)}
 $('bgColor').oninput=e=>{bg[side]=e.target.value;render()};
 $('accentColor').oninput=e=>{let c=e.target.value;let el=card.querySelector('.card-caption');el.style.color=c};
-$('preset').onchange=e=>{if(e.target.value==='mini')card.style.aspectRatio='80/50';else card.style.aspectRatio='85.6/54';toast('Formát náhľadu aktualizovaný')};
+$('preset').onchange=e=>{if(e.target.value==='mini')card.style.aspectRatio='80/50';else card.style.aspectRatio='85.6/53.98';toast('Formát náhľadu aktualizovaný')};
 function loadImage(file,cb){if(!file)return;let r=new FileReader();r.onload=()=>cb(r.result);r.onerror=()=>toast('Súbor sa nepodarilo načítať');r.readAsDataURL(file)}
 $('bgImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{
  const probe=new Image();probe.onload=()=>{
@@ -992,7 +1010,23 @@ function renderExportCanvas(exportSide,settings,onlyLayer=null){
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
    if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};await new Promise(resolve=>{const im=new Image();im.onload=()=>{const scale=o.fit==='cover'?Math.max(w/im.naturalWidth,h/im.naturalHeight):Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*scale,dh=im.naturalHeight*scale;x.save();x.filter=`brightness(${f.brightness??100}%) contrast(${(f.contrast??100)-(f.matte||0)*.18}%) saturate(${(f.saturate??100)-(f.matte||0)*.22}%) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) blur(${f.blur||0}px)`;x.drawImage(im,-dw/2,-dh/2,dw,dh);x.restore();resolve()};im.onerror=resolve;im.src=o.src})}
-   else if(o.type==='shape'){x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
+   else if(o.type==='shape'){
+    if(o.shape==='holo-semicircle'||o.shape==='holo-field'||o.shape==='holo-emblem'){
+     const holo=x.createLinearGradient(-w/2,-h/2,w/2,h/2);
+     holo.addColorStop(0,'#ff65bf');holo.addColorStop(.22,'#ffe66e');holo.addColorStop(.43,'#68f2c5');holo.addColorStop(.64,'#72b9ff');holo.addColorStop(.82,'#d58aff');holo.addColorStop(1,'#fff3a3');
+     x.fillStyle=holo;x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=Math.max(1,W/650*1.2);
+     if(o.shape==='holo-semicircle'){
+      x.beginPath();x.moveTo(-w/2,h/2);x.ellipse(0,h/2,w/2,h/2,0,Math.PI,Math.PI*2);x.closePath();x.fill();x.save();x.clip();
+      x.globalAlpha=.42;x.strokeStyle='#ffffff';for(let k=-w;k<w;k+=Math.max(3,W/160)){x.beginPath();x.moveTo(k,-h);x.lineTo(k+w*.45,h);x.stroke()}x.restore();
+     }else if(o.shape==='holo-emblem'){
+      x.beginPath();x.arc(0,0,Math.min(w,h)*.48,0,Math.PI*2);x.fill();x.stroke();
+      x.save();x.translate(0,0);x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2===0?Math.min(w,h)*.36:Math.min(w,h)*.16;const px=Math.cos(a)*r,py=Math.sin(a)*r;if(k===0)x.moveTo(px,py);else x.lineTo(px,py)}x.closePath();x.fillStyle='rgba(255,255,255,.9)';x.fill();x.restore();
+     }else{
+      x.beginPath();x.roundRect(lx,ly,w,h,Math.min(12,W/80));x.fill();x.save();x.clip();
+      x.globalAlpha=.38;x.strokeStyle='#ffffff';for(let k=-w;k<w;k+=Math.max(3,W/160)){x.beginPath();x.moveTo(k,-h);x.lineTo(k+w*.45,h);x.stroke()}x.restore();
+     }
+    }else{x.fillStyle=o.color;x.beginPath();if(o.shape==='circle')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else x.roundRect(lx,ly,w,h,12);x.fill()}
+   }
    else{x.fillStyle=o.color;x.font=`${o.type==='title'?'bold':'600'} ${o.size*W/650}px ${o.font}`;x.textBaseline='top';(o.text||'').split('\\n').forEach((line,i)=>x.fillText(line,lx,ly+i*o.size*W/650*1.15,w))}
    x.restore();
   }
@@ -1037,7 +1071,7 @@ function printCardSides(sides){
  sides.forEach((which,index)=>{
   switchSide(which);
   const node=card.cloneNode(true);
-  node.style.width='85.6mm';node.style.height='54mm';node.style.minWidth='85.6mm';node.style.minHeight='54mm';
+  node.style.width='85.6mm';node.style.height='53.98mm';node.style.minWidth='85.6mm';node.style.minHeight='54mm';
   node.style.aspectRatio='auto';node.style.borderRadius='0';node.style.transform='none';node.style.boxShadow='none';
   node.style.margin='0';node.style.pageBreakAfter=index===sides.length-1?'auto':'always';
   root.appendChild(node);
@@ -1074,6 +1108,19 @@ function applySurface(){
  surfaceState.type=$('surfaceEffect').value;surfaceState.strength=+$('surfaceStrength').value;surfaceState.angle=+$('surfaceAngle').value;surfaceState.motion=$('surfaceMotion').checked;applySurface();
 }));
 $('surfaceReset')?.addEventListener('click',()=>{surfaceState.type='none';surfaceState.strength=58;surfaceState.angle=135;surfaceState.x=50;surfaceState.y=50;$('surfaceEffect').value='none';$('surfaceStrength').value=58;$('surfaceAngle').value=135;$('surfaceMotion').checked=true;applySurface()});
+function addHoloLayer(kind){
+ const presets={
+  'holo-semicircle':{name:'Holografický polkruh',x:66,y:56,w:27,h:34},
+  'holo-field':{name:'Holografické pole',x:8,y:72,w:38,h:16},
+  'holo-emblem':{name:'Holografický znak',x:74,y:12,w:17,h:23}
+ };
+ const p=presets[kind];if(!p)return;
+ const o=make('shape',p.name);Object.assign(o,{shape:kind,x:p.x,y:p.y,w:p.w,h:p.h,color:'#d9eaff',opacity:88,rotation:0});
+ active().push(o);render();select(o.id);toast(p.name+' pridaný ako samostatná vrstva');
+}
+$('addHoloSemicircle')?.addEventListener('click',()=>addHoloLayer('holo-semicircle'));
+$('addHoloField')?.addEventListener('click',()=>addHoloLayer('holo-field'));
+$('addHoloEmblem')?.addEventListener('click',()=>addHoloLayer('holo-emblem'));
 function trackCardTilt(target,el){
  if(!target||!el)return;
  let rect;
@@ -1197,8 +1244,8 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 .floating-card{transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out,filter .25s}
 .card-front{animation:cardFloat 6s ease-in-out infinite;transform:translate3d(-20px,25px,35px) rotateY(-13deg) rotateX(7deg) rotateZ(-8deg)}
 .card-back{animation:cardFloatBack 7s ease-in-out infinite;transform:translate3d(35px,-18px,-25px) rotateY(16deg) rotateX(5deg) rotateZ(10deg)}
-.card-front:after{inset:-70%;background:linear-gradient(112deg,transparent 35%,#ffffff12 42%,#ffffff72 49%,#b9fff044 52%,transparent 60%);background-size:220% 100%;animation:heroSheen 4.8s ease-in-out infinite;mix-blend-mode:screen}
-.card-front:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 12%,#fff0 32%,#fff5 47%,#a5fff45c 50%,#f5c9ff52 54%,transparent 72%);background-size:240% 100%;mix-blend-mode:screen;animation:heroHolo 5.5s linear infinite}
+.card-front:after{inset:-70%;background:linear-gradient(112deg,transparent 35%,#ffffff12 42%,#ffffff72 49%,#b9fff044 52%,transparent 60%);background-size:220% 100%;animation:heroSheen 4.8s ease-in-out infinite;mix-blend-mode:normal}
+.card-front:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 12%,#fff0 32%,#fff5 47%,#a5fff45c 50%,#f5c9ff52 54%,transparent 72%);background-size:240% 100%;mix-blend-mode:normal;animation:heroHolo 5.5s linear infinite}
 .mock-holo{box-shadow:0 0 18px #b9fff9aa,0 0 36px #b98aff66;animation:holoPulse 3s ease-in-out infinite}
 @keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
 @keyframes cardFloatBack{0%,100%{translate:0 0}50%{translate:0 9px}}
@@ -1206,7 +1253,7 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 @keyframes heroHolo{0%{background-position:120% 0;filter:hue-rotate(0)}100%{background-position:-120% 0;filter:hue-rotate(80deg)}}
 @keyframes holoPulse{0%,100%{filter:brightness(.9) saturate(1.1);transform:scale(.96)}50%{filter:brightness(1.35) saturate(1.5);transform:scale(1.05)}}
 #card{transform-style:preserve-3d;transition:transform .16s ease-out;will-change:transform}
-#card:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--surface-opacity,0);mix-blend-mode:screen;border-radius:inherit;background:var(--surface-gradient,transparent);background-size:220% 220%;background-position:var(--shine-x,50%) var(--shine-y,50%);transition:opacity .2s}
+#card:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--surface-opacity,0);mix-blend-mode:normal;border-radius:inherit;background:var(--surface-gradient,transparent);background-size:220% 220%;background-position:var(--shine-x,50%) var(--shine-y,50%);transition:opacity .2s}
 #card.surface-holo:after{background-image:linear-gradient(var(--surface-angle,135deg),transparent 5%,#ff6ad51c 17%,#ffe56c8c 28%,#7affd9a0 39%,#8aa9ff9c 50%,#ed9aff80 61%,#fff3a37d 72%,transparent 88%),repeating-linear-gradient(125deg,#ffffff18 0 2px,transparent 2px 8px)}
 #card.surface-prism:after{background-image:conic-gradient(from var(--surface-angle,135deg) at var(--shine-x,50%) var(--shine-y,50%),#ff5d9c66,#ffdb5c77,#69f4b677,#64c9ff88,#a78bfa88,#ff5d9c66),linear-gradient(115deg,transparent 25%,#fff8 50%,transparent 70%)}
 #card.surface-gold:after{background-image:linear-gradient(var(--surface-angle,135deg),#fff7c955,#a7771d66,#fff2a5aa,#d69d2b77,#fff9d9aa,#8c5b1388)}
