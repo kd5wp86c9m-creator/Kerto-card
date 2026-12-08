@@ -44,6 +44,12 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "KERTO CARD"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "native-output/KertoZebraControl.exe",
+        "to": "KertoZebraControl.exe"
+      }
+    ]
   }
 }
