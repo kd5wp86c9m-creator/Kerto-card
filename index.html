@@ -32,6 +32,20 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 .workspace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-width:0;background:radial-gradient(ellipse at center,#1b2b43 0,#101a2a 62%,#0b1220 100%);border:1px solid var(--line);border-radius:14px;padding:22px;overflow:hidden}
 .stage{width:min(100%,760px);display:grid;place-items:center;min-height:330px}
 #card{width:min(100%,650px);aspect-ratio:85.6/54;position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(125deg,#152b49,#245b68);box-shadow:0 24px 70px #0008;isolation:isolate;touch-action:none;container-type:inline-size}
+.obj.selected{outline:1px dashed #f4d879;outline-offset:0}
+.obj .kerto-resize-handle{position:absolute;width:12px;height:12px;border-radius:50%;background:#f4d879;border:2px solid #171006;box-shadow:0 1px 5px #000b;z-index:20;touch-action:none;cursor:nwse-resize}
+.obj .kerto-resize-handle[data-dir="n"],.obj .kerto-resize-handle[data-dir="s"]{left:50%;transform:translateX(-50%);cursor:ns-resize}
+.obj .kerto-resize-handle[data-dir="e"],.obj .kerto-resize-handle[data-dir="w"]{top:50%;transform:translateY(-50%);cursor:ew-resize}
+.obj .kerto-resize-handle[data-dir="nw"]{left:-6px;top:-6px;cursor:nwse-resize}
+.obj .kerto-resize-handle[data-dir="n"]{top:-6px}
+.obj .kerto-resize-handle[data-dir="ne"]{right:-6px;top:-6px;cursor:nesw-resize}
+.obj .kerto-resize-handle[data-dir="e"]{right:-6px}
+.obj .kerto-resize-handle[data-dir="se"]{right:-6px;bottom:-6px;cursor:nwse-resize}
+.obj .kerto-resize-handle[data-dir="s"]{bottom:-6px}
+.obj .kerto-resize-handle[data-dir="sw"]{left:-6px;bottom:-6px;cursor:nesw-resize}
+.obj .kerto-resize-handle[data-dir="w"]{left:-6px}
+#bgImage{cursor:pointer}
+
 #card.transparent{background-color:#fff!important;background-image:linear-gradient(45deg,rgba(120,130,145,var(--grid-opacity,.65)) 25%,transparent 25%),linear-gradient(-45deg,rgba(120,130,145,var(--grid-opacity,.65)) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,rgba(120,130,145,var(--grid-opacity,.65)) 75%),linear-gradient(-45deg,transparent 75%,rgba(120,130,145,var(--grid-opacity,.65)) 75%)!important;background-size:var(--grid-size,18px) var(--grid-size,18px)!important;background-position:0 0,0 calc(var(--grid-size,18px)/2),calc(var(--grid-size,18px)/2) calc(var(--grid-size,18px)/-2),calc(var(--grid-size,18px)/-2) 0!important}
 #card.transparent:before{display:none}
 .obj img{filter:var(--img-filter,none)}
@@ -634,7 +648,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <div class="field"><label for="bgColor">Farba pozadia</label><input type="color" id="bgColor" value="#173b55"></div>
    <div class="field"><label for="accentColor">Akcent</label><input type="color" id="accentColor" value="#72d8c5"></div>
   </div>
-  <div class="field"><label for="bgImage">Obrázok pozadia</label><input type="file" id="bgImage" accept="image/*"></div>
+  <div class="field"><label for="bgImage">Obrázok pozadia</label><input type="file" id="bgImage" accept="image/*"><small class="small">Vyber súbor – fotografia sa nastaví ako pozadie celej karty.</small></div>
   <div class="field"><label for="logoImage">Logo / fotografia</label><input type="file" id="logoImage" accept="image/*"></div>
   <div class="toolbox">
    <h3 style="margin-top:0">Výstupné rozlíšenie a vrstvy</h3>
@@ -660,7 +674,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="divider"></div>
   <h3>Pridať prvky</h3>
   <div class="row"><button id="addTitle">+ Nadpis</button><button id="addText">+ Text</button></div>
-  <div class="row"><button id="addShape">+ Tvar</button><button id="addPhoto">+ Obrázok</button></div>
+  <div class="row"><button id="addShape">+ Tvar</button><button id="addPhoto">+ Pridať vrstvu / fotografiu</button></div>
   <div class="field"><label for="quickText">Text nového prvku</label><input id="quickText" value="" maxlength="60" placeholder="Text pridáš až po stlačení + Text alebo + Nadpis"></div>
   <p class="small">Prvky môžeš presúvať priamo na karte. Kliknutím ich vyberieš a upravíš v paneli vpravo.</p>
  </aside>
@@ -680,9 +694,10 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <div class="field"><label for="propSize">Veľkosť písma</label><input type="number" id="propSize" min="6" max="120" value="24"></div>
    </div>
    <div class="row">
-    <div class="field"><label for="propWidth">Šírka (%)</label><input type="number" id="propWidth" min="3" max="100"></div>
-    <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="3" max="100"></div>
+    <div class="field"><label for="propWidth">Šírka (%)</label><input type="number" id="propWidth" min="2" max="300" step="0.5"></div>
+    <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="2" max="300" step="0.5"></div>
    </div>
+   <label class="toggleline" id="aspectLockRow"><input type="checkbox" id="lockAspect" checked> Zamknúť pomer strán fotografie</label>
    <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="25" max="500" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
    <div class="row" id="imageFitActions" hidden><button type="button" id="fitImageCover">Vyplniť celú kartu</button><button type="button" id="fitImageContain">Zobraziť celú fotku</button></div>
    <div class="field"><label for="propOpacity">Priehľadnosť</label><input type="range" id="propOpacity" min="10" max="100" value="100"></div>
@@ -816,22 +831,45 @@ window.kertoInsertAsset=function(src,name='Grafický prvok'){
  active().push(o);render();select(o.id);toast('Grafický prvok vložený do návrhu');
 };
 function render(){
- card.style.background=bg[side];card.style.backgroundImage=bgImgs[side]?`url("${bgImgs[side]}")`:'none';card.style.backgroundSize='cover';card.style.backgroundPosition='center';card.classList.toggle('transparent',$('transparentMode').checked);
+ card.style.setProperty('background-color',bg[side],'important');card.style.setProperty('background-image',bgImgs[side]?`url("${bgImgs[side]}")`:'none','important');card.style.setProperty('background-size','cover','important');card.style.setProperty('background-position','center','important');card.classList.toggle('transparent',$('transparentMode').checked);
  objects.innerHTML='';
  active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
  if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.objectFit=o.fit==='cover'?'cover':'contain';im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
  else if(o.type==='shape'){el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
  else {el.textContent=o.text;el.style.color=o.color;el.style.fontSize=`clamp(7px, ${o.size/650*100}cqw, ${o.size}px)`;el.style.fontFamily=o.font;el.style.fontWeight=o.type==='title'?'800':'600';el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='flex-start';el.style.overflow='hidden';}
+ if(selected===o.id){
+  ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{const h=document.createElement('span');h.className='kerto-resize-handle';h.dataset.dir=dir;h.title='Zmeniť veľkosť';h.addEventListener('pointerdown',e=>startResize(e,o.id,dir));el.appendChild(h)});
+ }
  el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?'Obrázok':o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
 }
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('imageFitActions').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;if(o.type==='image'){o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
+function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('imageFitActions').hidden=!(o&&o.type==='image');$('aspectLockRow').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=Number(o.w).toFixed(1);$('propHeight').value=Number(o.h).toFixed(1);if(o.type==='image'){$('lockAspect').checked=o.lockAspect!==false;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
 function current(){return active().find(x=>x.id===selected)}
 function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(o.type==='image'?300:100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(o.type==='image'?300:100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
 $('fitImageCover').onclick=()=>{const o=current();if(!o||o.type!=='image')return;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='cover';o.zoom=100;o.baseW=100;o.baseH=100;$('imageZoom').value=100;$('imageZoomValue').textContent='100 %';$('propWidth').value=100;$('propHeight').value=100;render();select(o.id);toast('Fotografia vyplní celú kartu')};
 $('fitImageContain').onclick=()=>{const o=current();if(!o||o.type!=='image')return;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='contain';render();select(o.id);toast('Celá fotografia je zobrazená na karte')};
 $('imageZoom').addEventListener('input',()=>{const o=current();if(!o||o.type!=='image')return;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=+$('imageZoom').value;$('imageZoomValue').textContent=o.zoom+' %';const k=o.zoom/100;o.w=Math.max(3,Math.min(300,o.baseW*k));o.h=Math.max(3,Math.min(300,o.baseH*k));$('propWidth').value=o.w.toFixed(1);$('propHeight').value=o.h.toFixed(1);render()});
 ['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
+$('lockAspect').addEventListener('change',()=>{const o=current();if(o)o.lockAspect=$('lockAspect').checked});
+$('propWidth').addEventListener('input',()=>{const o=current();if(!o||o.type!=='image'||!$('lockAspect').checked)return;const ratio=o.aspectRatio||o.w/Math.max(1,o.h);$('propHeight').value=(+$('propWidth').value/ratio).toFixed(1);update()});
+$('propHeight').addEventListener('input',()=>{const o=current();if(!o||o.type!=='image'||!$('lockAspect').checked)return;const ratio=o.aspectRatio||o.w/Math.max(1,o.h);$('propWidth').value=(+$('propHeight').value*ratio).toFixed(1);update()});
+function startResize(e,id,dir){
+ e.preventDefault();e.stopPropagation();const o=active().find(x=>x.id===id);if(!o)return;select(id);
+ const rect=card.getBoundingClientRect();window.kertoResize={id,dir,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h,cardW:rect.width,cardH:rect.height,ratio:o.aspectRatio||o.w/Math.max(1,o.h),lock:o.type==='image'&&$('lockAspect').checked};
+ try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+}
+window.addEventListener('pointermove',e=>{
+ const g=window.kertoResize;if(!g)return;const o=active().find(x=>x.id===g.id);if(!o)return;e.preventDefault();
+ const dx=(e.clientX-g.startX)/g.cardW*100,dy=(e.clientY-g.startY)/g.cardH*100;
+ let x=g.x,y=g.y,w=g.w,h=g.h;
+ if(g.dir.includes('e'))w=Math.max(2,g.w+dx);if(g.dir.includes('s'))h=Math.max(2,g.h+dy);
+ if(g.dir.includes('w')){w=Math.max(2,g.w-dx);x=g.x+(g.w-w)}if(g.dir.includes('n')){h=Math.max(2,g.h-dy);y=g.y+(g.h-h)}
+ if(g.lock){const horizontal=Math.abs(dx)>=Math.abs(dy);if(g.dir==='e'||g.dir==='w'||g.dir==='ne'||g.dir==='nw'||g.dir==='se'||g.dir==='sw'){h=w/g.ratio;if(g.dir.includes('n'))y=g.y+g.h-h}else{w=h*g.ratio;if(g.dir.includes('w'))x=g.x+g.w-w}}
+ o.x=x;o.y=y;o.w=Math.min(300,w);o.h=Math.min(300,h);o.baseW=o.w;o.baseH=o.h;
+ $('propWidth').value=o.w.toFixed(1);$('propHeight').value=o.h.toFixed(1);render();
+},{passive:false});
+window.addEventListener('pointerup',()=>{window.kertoResize=null});
+window.addEventListener('pointercancel',()=>{window.kertoResize=null});
 const editorPointers=new Map();
 let editorGesture=null;
 function editorDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -897,9 +935,9 @@ function switchSide(s){side=s;selected=null;$('frontTab').classList.toggle('acti
 $('bgColor').oninput=e=>{bg[side]=e.target.value;render()};
 $('accentColor').oninput=e=>{let c=e.target.value;let el=card.querySelector('.card-caption');el.style.color=c};
 $('preset').onchange=e=>{if(e.target.value==='mini')card.style.aspectRatio='80/50';else card.style.aspectRatio='85.6/54';toast('Formát náhľadu aktualizovaný')};
-function loadImage(file,cb){if(!file)return;let r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)}
-$('bgImage').onchange=e=>loadImage(e.target.files[0],src=>{bgImgs[side]=src;render()});
-$('logoImage').onchange=e=>loadImage(e.target.files[0],src=>{let o=make('image');o.src=src;o.w=25;o.h=40;o.x=68;o.y=25;active().push(o);render();select(o.id);e.target.value=''});
+function loadImage(file,cb){if(!file)return;let r=new FileReader();r.onload=()=>cb(r.result);r.onerror=()=>toast('Súbor sa nepodarilo načítať');r.readAsDataURL(file)}
+$('bgImage').onchange=e=>{const file=e.target.files[0];loadImage(file,src=>{bgImgs[side]=src;render();toast('Obrázok pozadia bol vložený na celú kartu')});e.target.value=''};
+$('logoImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{const probe=new Image();probe.onload=()=>{let o=make('image');o.src=src;o.text=file.name;const cardRect=card.getBoundingClientRect();const ar=(probe.naturalWidth/probe.naturalHeight)*(cardRect.height/cardRect.width);o.w=36;o.h=36/Math.max(.05,ar);o.x=32;o.y=Math.max(0,(100-o.h)/2);o.fit='contain';o.lockAspect=true;o.aspectRatio=ar;active().push(o);render();select(o.id);toast('Fotografia pridaná ako samostatná vrstva')};probe.onerror=()=>toast('Obrázok sa nepodarilo načítať');probe.src=src});e.target.value=''};
 function moveLayer(direction){
  let arr=active(),i=arr.findIndex(x=>x.id===selected);
  if(i<0)return;
