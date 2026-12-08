@@ -53,7 +53,7 @@ function drawPreview(){
  const c=canvas.getContext('2d');c.fillStyle='#17120a';c.fillRect(0,0,w,h);
  if(img&&img.src&&img.complete&&img.naturalWidth){c.drawImage(img,0,0,w,h)}else{c.fillStyle='#d8ad45';c.font='bold 36px system-ui';c.fillText('KERTO CARD',45,90);c.fillStyle='#cbb98e';c.font='18px system-ui';c.fillText('Náhľad vrstiev – najprv prenes návrh z grafického štúdia',45,130)}
  const p=catalog[current].panels.find(x=>x[0]===activePanel);
- if(p){
+ if(p&&enabledPanels.has(activePanel)){
   c.save();c.globalAlpha=.28;
   if(activePanel==='P'){const g=c.createLinearGradient(0,0,w,h);['#e8b7ed','#fff0a0','#9de8e2','#a8b8ff','#f4c4dd'].forEach((v,i)=>g.addColorStop(i/4,v));c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='screen';for(let x=0;x<w;x+=14){c.fillStyle='#fff';c.fillRect(x,0,2,h)}}
   else if(activePanel==='Sr'){const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#525966');g.addColorStop(.5,'#f5f6f8');g.addColorStop(1,'#6f7884');c.fillStyle=g;c.fillRect(0,0,w,h)}
