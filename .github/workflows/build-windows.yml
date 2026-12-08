@@ -9,6 +9,7 @@ on:
       - 'assets/**'
       - 'electron/**'
       - 'package.json'
+      - 'scripts/**'
       - '.github/workflows/build-windows.yml'
 
 permissions:
@@ -33,5 +34,24 @@ jobs:
         with:
           name: KERTO-CARD-Windows-Installer
           path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  windows7-installer:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 18 for legacy builder
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.20.8
+      - name: Build isolated Windows 7 installer (Electron 22)
+        run: node scripts/build-win7.cjs
+      - name: Upload Windows 7 installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KERTO-CARD-Windows-7-x64
+          path: dist-win7/*.exe
           if-no-files-found: error
           retention-days: 30
