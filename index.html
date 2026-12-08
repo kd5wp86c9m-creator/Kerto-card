@@ -431,6 +431,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <button class="kl-tile" data-kl="assetsScreen"><span class="sym">▱</span><b>Library</b><small>Šablóny a materiály</small></button>
    <button class="kl-tile" data-kl="securityScreen"><span class="sym">♙</span><b>Security</b><small>Face ID · Zámok</small></button>
    <button class="kl-tile" id="klSettingsBottom"><span class="sym">⚙</span><b>Nastavenia</b><small>Aplikácia</small></button>
+   <button class="kl-tile featured" data-kl="printStudioScreen"><span class="sym">▣</span><b>Tlačové štúdio</b><small>Príprava a tlač kariet</small></button>
   </div>
  </div>
 
@@ -594,6 +595,27 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 <section id="projectsScreen" class="app-screen">
  <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">TVOJA TVORBA</div><h1>Moje <span>projekty</span></h1></div></div>
  <div class="projects-panel panel"><div class="member-toolbar"><div><h2>Moja knižnica návrhov</h2><p class="small">Lokálne projekty môžeš bezpečne zálohovať do svojho súkromného KERTO Drive.</p></div><div class="saved-project-actions"><button id="projectsCloudBackup">Zálohovať do cloudu</button><button id="projectsCloudRestore">Obnoviť z cloudu</button><button class="primary" id="projectsCreate">＋ Vytvoriť nový návrh</button></div></div><p class="small" id="projectsCloudStatus" role="status">Cloudová záloha je súkromná a dostupná po prihlásení do KERTO Drive.</p><div id="savedProjects" class="saved-projects"></div></div>
+</section>
+
+<section id="printStudioScreen" class="app-screen">
+ <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">KERTO CARD · PRINT WORKSPACE</div><h1>Tlačové <span>štúdio</span></h1></div><span class="local-tag">WINDOWS · macOS</span></div>
+ <div class="projects-panel panel" style="max-width:1050px;margin:0 auto">
+  <div class="member-toolbar"><div><h2>Samostatné pracovisko tlače</h2><p class="small">Príprava výstupu, kontrola formátu a odovzdanie tlačovej úlohy systémovej tlačiarni</p></div><span class="local-tag">CR80</span></div>
+  <div class="toolbox"><h3 style="margin-top:0">1. Nastavenie tlače</h3>
+   <div class="row"><div class="field"><label for="printStudioPrinter">Tlačiareň</label><select id="printStudioPrinter"><option value="zebra">Zebra ZC300</option><option value="system">Iná tlačiareň nainštalovaná vo Windows/macOS</option></select></div><div class="field"><label for="printStudioSides">Strany</label><select id="printStudioSides"><option value="both">Predná + zadná strana</option><option value="front">Iba predná strana</option><option value="back">Iba zadná strana</option></select></div></div>
+   <div class="row"><div><b>Rozmer karty</b><p class="small">CR80 · 85,6 × 53,98 mm</p></div><div><b>Odporúčané rozlíšenie</b><p class="small">300 DPI · 1006 × 635 px</p></div></div>
+   <p class="small">Vo Windows sa použije systémový tlačový dialóg a nainštalovaný ovládač Zebra. Výber tlačiarne, média a obojstrannej tlače potvrď v ovládači pred odoslaním.</p>
+  </div>
+  <div class="toolbox"><h3 style="margin-top:0">2. Pripraviť tlačové podklady</h3>
+   <div class="row"><button class="primary" id="psExportPng">Exportovať PNG – vybranú stranu</button><button id="psExportBothPng">Exportovať PNG – obe strany</button></div>
+   <div class="row"><button id="psExportPdf">PDF – vybraná strana</button><button class="primary" id="psExportBothPdf">PDF – predná + zadná strana</button></div>
+   <p class="small">Používajú sa existujúce exportné funkcie KERTO CARD. Pôvodný export ani grafické vrstvy sa tým nemenia.</p>
+  </div>
+  <div class="toolbox"><h3 style="margin-top:0">3. Tlačiareň a ovládač</h3>
+   <button class="primary" id="psOpenZebra">Otvoriť pracovisko Zebra ZC300</button>
+   <p class="small">Priama USB tlač z webovej/PWA verzie nie je automaticky garantovaná. Spoľahlivý postup vo Windows je export PDF/PNG a tlač cez systémový ovládač Zebra. Skutočnú tlač a duplex treba overiť na konkrétnej tlačiarni.</p>
+  </div>
+ </div>
 </section>
 
 <section id="zebraScreen" class="app-screen">
@@ -1269,7 +1291,7 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 </style>
 <script>
 (function(){
- const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen','zebraScreen'];
+ const screens=['homeScreen','studioScreen','aiScreen','membersScreen','projectsScreen','pdfScreen','assetsScreen','securityScreen','driveScreen','zebraScreen','printStudioScreen'];
  let activeScreen='homeScreen',historyStack=['homeScreen'],historyIndex=0,restoring=false;
  function showScreen(id,addHistory=true){
   if(!screens.includes(id))return;
@@ -1863,6 +1885,12 @@ window.kertoDriveRefresh=refresh;refresh();
  bind('klNFC',()=>{if(!native('nfc'))go('assetsScreen')});
  bind('klHolo',()=>{if(!native('hologram')){go('studioScreen');window.setTimeout(()=>document.getElementById('surfaceEffect')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}});
  bind('klZebra',()=>{if(!native('zebra'))go('zebraScreen')});
+ bind('psOpenZebra',()=>go('zebraScreen'));
+ const psExport=id=>{go('studioScreen');window.setTimeout(()=>document.getElementById(id)?.click(),260)};
+ bind('psExportPng',()=>psExport('pngBtn'));
+ bind('psExportBothPng',()=>psExport('bothPngBtn'));
+ bind('psExportPdf',()=>psExport('pdfBtn'));
+ bind('psExportBothPdf',()=>psExport('bothPdfBtn'));
  const openStudio=()=>go('studioScreen');
  const exportFromStudio=id=>{go('studioScreen');window.setTimeout(()=>document.getElementById(id)?.click(),220)};
  bind('zebraOpenStudio',openStudio);
