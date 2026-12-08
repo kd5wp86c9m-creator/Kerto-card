@@ -55,7 +55,7 @@ jobs:
       - name: Upload Windows 7 installer
         uses: actions/upload-artifact@v4
         with:
-          name: KERTO-CARD-Windows-7-x64
+          name: KERTO-CARD-Windows-7-x86
           path: dist-win7/*.exe
           if-no-files-found: error
           retention-days: 30
