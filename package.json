@@ -35,8 +35,7 @@
             "x64"
           ]
         }
-      ],
-      "icon": "icon-512.png"
+      ]
     },
     "nsis": {
       "oneClick": false,
