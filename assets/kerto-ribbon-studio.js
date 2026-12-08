@@ -22,12 +22,12 @@ const descriptions={
  M:'Purpurová zložka farebného obrazu. Spolu s Y a C mieša farebné odtiene.',
  C:'Azúrová zložka farebného obrazu. Spolu s Y a M vytvára široký rozsah farieb.',
  K:'Živicová čierna. Používaj ju na ostrý text, jemné linky, QR a čiarové kódy. Pripravuj kontrastnú 1-bitovú masku.',
- K₂:'Druhý čierny panel. Pri YMCKOK sa používa pre druhú stranu podľa kombinácie nastavenej v ovládači.',
+ 'K₂':'Druhý čierny panel. Pri YMCKOK sa používa pre druhú stranu podľa kombinácie nastavenej v ovládači.',
  O:'Priehľadný ochranný overlay. Chráni farbivové vrstvy pred UV žiarením a oderom; nie je to holografická fólia.',
  P:'Perleťový panel mení vzhľad podľa uhla svetla. Vhodný na skryté logo, znak, ornament alebo bezpečnostný motív.',
  Sr:'Strieborná živicová vrstva. Vytvorí metalický podklad; pri správnom poradí sa dá podtlačiť farebnou grafikou.',
- L₁:'Špeciálna hrubšia ochranná L vrstva. Môže niesť bitmapový bezpečnostný motív, ktorý sa javí ako watermark a môže fluoreskovať pod UV svetlom.',
- L₂:'Druhá L vrstva pridáva ochranu. Kombinácia L vrstiev zvyšuje odolnosť proti oderu oproti bežnému O panelu.',
+ 'L₁':'Špeciálna hrubšia ochranná L vrstva. Môže niesť bitmapový bezpečnostný motív, ktorý sa javí ako watermark a môže fluoreskovať pod UV svetlom.',
+ 'L₂':'Druhá L vrstva pridáva ochranu. Kombinácia L vrstiev zvyšuje odolnosť proti oderu oproti bežnému O panelu.',
  Kd:'Čierna farbivová vrstva vytvára plynulé sivé tóny a je vhodnejšia pre monochromatické fotografie než živicová K.',
  Kr:'Čierna živicová tlač pre text a kódy; O panel ju môže chrániť proti oderu.',
  G:'Monochromatická metalická zlatá páska vytlačí plné zlaté prvky; nevytvára plnofarebný metalický gradient.',
@@ -35,7 +35,7 @@ const descriptions={
  W:'Biela monochromatická páska sa hodí na kontrastné biele prvky na tmavom PVC.'
 };
 let current='YMCKO',activePanel='K',bitmap=null,bitmapName='',previewSide='front',enabledPanels=new Set();
-const panelVisual={Y:'#e9ce36',M:'#db4b9a',C:'#38b9d0',K:'#151515','K₂':'#292929',O:'#d8d8d8',P:'#d8b8ec',Sr:'#c5c8ce',D:'#777',L₁:'#b7c8d4',L₂:'#dce5eb',Kd:'#555',Kr:'#111',G:'#d6ad45',S:'#c4c8ce',W:'#fff','½Y':'#e9ce36','½M':'#db4b9a','½C':'#38b9d0'};
+const panelVisual={Y:'#e9ce36',M:'#db4b9a',C:'#38b9d0',K:'#151515','K₂':'#292929',O:'#d8d8d8',P:'#d8b8ec',Sr:'#c5c8ce',D:'#777','L₁':'#b7c8d4','L₂':'#dce5eb',Kd:'#555',Kr:'#111',G:'#d6ad45',S:'#c4c8ce',W:'#fff','½Y':'#e9ce36','½M':'#db4b9a','½C':'#38b9d0'};
 function renderPanels(){
  const def=catalog[current],strip=$('rsRibbonStrip'),list=$('rsPanelList');
  if(!strip||!list)return;
