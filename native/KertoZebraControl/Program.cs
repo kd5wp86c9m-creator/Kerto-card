@@ -102,17 +102,22 @@ namespace KertoZebraControl
         {
             var names = PrinterSettings.InstalledPrinters.Cast<string>().ToArray();
             var name = !string.IsNullOrWhiteSpace(requested) ? requested : names.FirstOrDefault(n => n.IndexOf("ZC300", StringComparison.OrdinalIgnoreCase) >= 0) ?? names.FirstOrDefault(n => n.IndexOf("Zebra", StringComparison.OrdinalIgnoreCase) >= 0);
-            if (string.IsNullOrEmpty(name)) return new { connected = false, printerModel = "Zebra ZC300", printers = names, statusText = "Zebra tlačiareň sa v zozname Windows tlačiarní nenašla." };
+            if (string.IsNullOrEmpty(name)) return new { connected = false, canDuplex = false, printerModel = "Zebra ZC300", printers = names, statusText = "Zebra tlačiareň sa v zozname Windows tlačiarní nenašla." };
             try
             {
                 using (var searcher = new ManagementObjectSearcher("SELECT Name, PrinterStatus, DetectedErrorState, WorkOffline, PortName, DriverName FROM Win32_Printer WHERE Name='" + name.Replace("'", "''") + "'"))
                 using (var results = searcher.Get())
-                foreach (ManagementObject p in results)
-                    var settings = new PrinterSettings { PrinterName = name };
-                    return new { connected = !(p["WorkOffline"] is bool && (bool)p["WorkOffline"]), canDuplex = settings.CanDuplex, printerModel = name, interfaceName = Convert.ToString(p["PortName"]), driverVersion = Convert.ToString(p["DriverName"]), printerStatus = Convert.ToString(p["PrinterStatus"]), detectedErrorState = Convert.ToString(p["DetectedErrorState"]), statusText = "Windows eviduje tlačiareň. Detailný stav pásky/firmvéru vyžaduje Zebra SDK." };
+                {
+                    foreach (ManagementObject p in results)
+                    {
+                        var settings = new PrinterSettings { PrinterName = name };
+                        return new { connected = !(p["WorkOffline"] is bool && (bool)p["WorkOffline"]), canDuplex = settings.CanDuplex, printerModel = name, interfaceName = Convert.ToString(p["PortName"]), driverVersion = Convert.ToString(p["DriverName"]), printerStatus = Convert.ToString(p["PrinterStatus"]), detectedErrorState = Convert.ToString(p["DetectedErrorState"]), statusText = "Windows eviduje tlačiareň. Detailný stav pásky/firmvéru vyžaduje Zebra SDK." };
+                    }
+                }
             }
             catch { }
-            return new { connected = true, printerModel = name, printers = names, statusText = "Tlačiareň je nainštalovaná vo Windows; fyzická dostupnosť nebola potvrdená." };
+            var fallbackSettings = new PrinterSettings { PrinterName = name };
+            return new { connected = true, canDuplex = fallbackSettings.CanDuplex, printerModel = name, printers = names, statusText = "Tlačiareň je nainštalovaná vo Windows; fyzická dostupnosť nebola potvrdená." };
         }
 
         private void Print(HttpListenerContext ctx)
