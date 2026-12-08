@@ -73,7 +73,7 @@ namespace KertoZebraControl
             try
             {
                 var origin = ctx.Request.Headers["Origin"];
-                if (!string.IsNullOrEmpty(origin) && origin != AllowedOrigin && !origin.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(origin) && origin != "null" && origin != AllowedOrigin && !origin.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase))
                 {
                     Reply(ctx, 403, new { error = "Origin not allowed" }); return;
                 }
@@ -108,7 +108,8 @@ namespace KertoZebraControl
                 using (var searcher = new ManagementObjectSearcher("SELECT Name, PrinterStatus, DetectedErrorState, WorkOffline, PortName, DriverName FROM Win32_Printer WHERE Name='" + name.Replace("'", "''") + "'"))
                 using (var results = searcher.Get())
                 foreach (ManagementObject p in results)
-                    return new { connected = !(p["WorkOffline"] is bool && (bool)p["WorkOffline"]), printerModel = name, interfaceName = Convert.ToString(p["PortName"]), driverVersion = Convert.ToString(p["DriverName"]), printerStatus = Convert.ToString(p["PrinterStatus"]), detectedErrorState = Convert.ToString(p["DetectedErrorState"]), statusText = "Windows eviduje tlačiareň. Detailný stav pásky/firmvéru vyžaduje Zebra SDK." };
+                    var settings = new PrinterSettings { PrinterName = name };
+                    return new { connected = !(p["WorkOffline"] is bool && (bool)p["WorkOffline"]), canDuplex = settings.CanDuplex, printerModel = name, interfaceName = Convert.ToString(p["PortName"]), driverVersion = Convert.ToString(p["DriverName"]), printerStatus = Convert.ToString(p["PrinterStatus"]), detectedErrorState = Convert.ToString(p["DetectedErrorState"]), statusText = "Windows eviduje tlačiareň. Detailný stav pásky/firmvéru vyžaduje Zebra SDK." };
             }
             catch { }
             return new { connected = true, printerModel = name, printers = names, statusText = "Tlačiareň je nainštalovaná vo Windows; fyzická dostupnosť nebola potvrdená." };
@@ -134,6 +135,7 @@ namespace KertoZebraControl
             {
                 doc.PrinterSettings.PrinterName = printer;
                 if (!doc.PrinterSettings.IsValid) { Reply(ctx, 400, new { error = "Vybraná tlačiareň nie je dostupná: " + printer }); return; }
+                if (backImage != null && !doc.PrinterSettings.CanDuplex) { Reply(ctx, 400, new { error = "Ovládač Windows nehlási podporu obojstrannej tlače. Skontroluj duplexný modul a nastavenie ovládača Zebra." }); return; }
                 doc.DefaultPageSettings.Landscape = true;
                 doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
                 if (backImage != null && doc.PrinterSettings.CanDuplex) doc.PrinterSettings.Duplex = Duplex.Vertical;
