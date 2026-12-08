@@ -1591,7 +1591,12 @@ window.kertoCloudBackupProjects=async()=>{
  if(status)status.textContent='Zálohujem '+projects.length+' projektov…';
  const up=await supabase.storage.from(bucket).upload(path,blob,{contentType:'application/json',upsert:true});
  if(up.error){if(status)status.textContent='Zálohovanie zlyhalo: '+up.error.message;return}
- const db=await supabase.from('kerto_drive_files').upsert({user_id:currentUser.id,name:'KERTO projekty.json',folder:'/projects',storage_path:path,mime_type:'application/json',size_bytes:blob.size,updated_at:new Date().toISOString()},{onConflict:'storage_path'});
+ const metadata={user_id:currentUser.id,name:'KERTO projekty.json',folder:'/projects',storage_path:path,mime_type:'application/json',size_bytes:blob.size,updated_at:new Date().toISOString()};
+ const {data:existing,error:lookupError}=await supabase.from('kerto_drive_files').select('id').eq('storage_path',path).maybeSingle();
+ if(lookupError){if(status)status.textContent='Záloha je uložená, ale kontrola evidencie zlyhala: '+lookupError.message;return}
+ const db=existing
+  ? await supabase.from('kerto_drive_files').update(metadata).eq('id',existing.id)
+  : await supabase.from('kerto_drive_files').insert(metadata);
  if(db.error){if(status)status.textContent='Súbor je v cloude, ale evidencia zlyhala: '+db.error.message;return}
  if(status)status.textContent='Hotovo. '+projects.length+' projektov je zálohovaných v súkromnom KERTO Drive.';
  await refresh();
