@@ -1,4 +1,4 @@
-const CACHE = 'kerto-card-pwa-v10';
+const CACHE = 'kerto-card-pwa-v11';
 const CORE = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/kerto-bitmap-foil-studio.js'];
 
 self.addEventListener('install', event => {
