@@ -1,0 +1,50 @@
+{
+  "name": "kerto-card-desktop",
+  "version": "1.0.0",
+  "description": "KERTO CARD desktop application for Windows",
+  "main": "electron/main.cjs",
+  "author": "KERTO CARD",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.kertocard.desktop",
+    "productName": "KERTO CARD",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "assets/**/*",
+      "icon-192.png",
+      "icon-512.png",
+      "manifest.webmanifest",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KERTO CARD"
+    }
+  }
+}
