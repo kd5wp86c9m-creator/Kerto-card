@@ -39,7 +39,7 @@ input[type=color]{padding:3px;height:40px}input[type=range]{padding:0;min-height
 .ai-answer{white-space:pre-wrap;background:#102538;border:1px solid #31546a;padding:10px;border-radius:9px;color:#d9f7f1;font-size:12px;min-height:48px}
 .preset-row{display:flex;gap:6px;flex-wrap:wrap}.preset-row button{font-size:11px;padding:7px}
 .toggleline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.toggleline input{width:auto;min-height:auto}
-#card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,#ffffff25,transparent 32%),linear-gradient(120deg,transparent 40%,#ffffff10 40.2%,transparent 40.8%);pointer-events:none;z-index:0}
+#card:before{display:none}
 #objects{position:absolute;inset:0;z-index:1}
 .obj{position:absolute;min-width:25px;min-height:20px;cursor:move;user-select:none;touch-action:none;white-space:pre-wrap;line-height:1.1}
 .obj.selected{outline:1px dashed #fff;outline-offset:4px}
@@ -661,12 +661,12 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <h3>Pridať prvky</h3>
   <div class="row"><button id="addTitle">+ Nadpis</button><button id="addText">+ Text</button></div>
   <div class="row"><button id="addShape">+ Tvar</button><button id="addPhoto">+ Obrázok</button></div>
-  <div class="field"><label for="quickText">Text nového prvku</label><input id="quickText" value="ČLENSKÁ KARTA" maxlength="60"></div>
+  <div class="field"><label for="quickText">Text nového prvku</label><input id="quickText" value="" maxlength="60" placeholder="Text pridáš až po stlačení + Text alebo + Nadpis"></div>
   <p class="small">Prvky môžeš presúvať priamo na karte. Kliknutím ich vyberieš a upravíš v paneli vpravo.</p>
  </aside>
 
  <section class="workspace">
-  <div class="stage"><div id="card"><div id="objects"></div><div class="card-caption">KERŤO • ČLENSKÁ KARTA</div></div></div>
+  <div class="stage"><div id="card"><div id="objects"></div></div></div>
   <div class="hint">Tip: potiahni text alebo obrázok myšou/prstom. Vybraný prvok upravíš v pravom paneli. Návrh je lokálny – tvoje súbory sa nikam neposielajú.</div>
  </section>
 
@@ -684,6 +684,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="3" max="100"></div>
    </div>
    <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="25" max="500" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
+   <div class="row" id="imageFitActions" hidden><button type="button" id="fitImageCover">Vyplniť celú kartu</button><button type="button" id="fitImageContain">Zobraziť celú fotku</button></div>
    <div class="field"><label for="propOpacity">Priehľadnosť</label><input type="range" id="propOpacity" min="10" max="100" value="100"></div>
    <div class="field"><label for="propRotation">Otočenie (stupne)</label><input type="number" id="propRotation" min="-180" max="180" value="0"></div>
    <div class="field"><label for="propFont">Písmo</label><select id="propFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Trebuchet MS</option><option>Courier New</option></select></div>
@@ -805,28 +806,30 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 <input type="file" id="projectFile" accept=".json,application/json" hidden>
 <script>
 const $=id=>document.getElementById(id);
-const card=$('card'), objects=$('objects'); let side='front', selected=null, data={front:[],back:[]}, bg={front:'#173b55',back:'#12243b'}, bgImgs={front:null,back:null}, seq=0;
+const card=$('card'), objects=$('objects'); let side='front', selected=null, data={front:[],back:[]}, bg={front:'#ffffff',back:'#ffffff'}, bgImgs={front:null,back:null}, seq=0;
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2300)}
 function active(){return data[side]}
 function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0}}}
 function add(type,text){let o=make(type,text);active().push(o);render();select(o.id)}
 window.kertoInsertAsset=function(src,name='Grafický prvok'){
- let o=make('image');o.src=src;o.text=name;o.w=48;o.h=30;o.x=26;o.y=34;
+ let o=make('image');o.src=src;o.text=name;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='cover';
  active().push(o);render();select(o.id);toast('Grafický prvok vložený do návrhu');
 };
 function render(){
  card.style.background=bg[side];card.style.backgroundImage=bgImgs[side]?`url("${bgImgs[side]}")`:'none';card.style.backgroundSize='cover';card.style.backgroundPosition='center';card.classList.toggle('transparent',$('transparentMode').checked);
  objects.innerHTML='';
  active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
- if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
+ if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.objectFit=o.fit==='cover'?'cover':'contain';im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
  else if(o.type==='shape'){el.style.background=o.color;el.style.borderRadius=o.shape==='circle'?'50%':o.shape==='pill'?'999px':'5px'}
  else {el.textContent=o.text;el.style.color=o.color;el.style.fontSize=`clamp(7px, ${o.size/650*100}cqw, ${o.size}px)`;el.style.fontFamily=o.font;el.style.fontWeight=o.type==='title'?'800':'600';el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='flex-start';el.style.overflow='hidden';}
  el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?'Obrázok':o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
 }
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;if(o.type==='image'){o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
+function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('imageFitActions').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=o.w;$('propHeight').value=o.h;if(o.type==='image'){o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
 function current(){return active().find(x=>x.id===selected)}
 function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(o.type==='image'?300:100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(o.type==='image'?300:100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
+$('fitImageCover').onclick=()=>{const o=current();if(!o||o.type!=='image')return;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='cover';o.zoom=100;o.baseW=100;o.baseH=100;$('imageZoom').value=100;$('imageZoomValue').textContent='100 %';$('propWidth').value=100;$('propHeight').value=100;render();select(o.id);toast('Fotografia vyplní celú kartu')};
+$('fitImageContain').onclick=()=>{const o=current();if(!o||o.type!=='image')return;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='contain';render();select(o.id);toast('Celá fotografia je zobrazená na karte')};
 $('imageZoom').addEventListener('input',()=>{const o=current();if(!o||o.type!=='image')return;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=+$('imageZoom').value;$('imageZoomValue').textContent=o.zoom+' %';const k=o.zoom/100;o.w=Math.max(3,Math.min(300,o.baseW*k));o.h=Math.max(3,Math.min(300,o.baseH*k));$('propWidth').value=o.w.toFixed(1);$('propHeight').value=o.h.toFixed(1);render()});
 ['propText','propColor','propSize','propWidth','propHeight','propOpacity','propRotation','propFont'].forEach(id=>$(id).addEventListener('input',update));
 const editorPointers=new Map();
@@ -870,8 +873,8 @@ function moveEditorPointer(e){
    editorGesture={kind:'drag',id:p.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:o.x,y:o.y,cardW:rect.width,cardH:rect.height};
   }
   const g=editorGesture;
-  o.x=Math.max(o.type==='image'?-200:0,Math.min(100-o.w,g.x+(e.clientX-g.startX)/g.cardW*100));
-  o.y=Math.max(o.type==='image'?-200:0,Math.min(100-o.h,g.y+(e.clientY-g.startY)/g.cardH*100));
+  o.x=Math.max(-500,Math.min(500,g.x+(e.clientX-g.startX)/g.cardW*100));
+  o.y=Math.max(-500,Math.min(500,g.y+(e.clientY-g.startY)/g.cardH*100));
  }
  render();
 }
@@ -888,7 +891,7 @@ window.addEventListener('pointermove',moveEditorPointer,{passive:false});
 window.addEventListener('pointerup',endEditorPointer);
 window.addEventListener('pointercancel',endEditorPointer);
 card.addEventListener('click',()=>select(null));
-$('addTitle').onclick=()=>add('title',$('quickText').value||'NÁZOV KLUBU');$('addText').onclick=()=>add('text',$('quickText').value||'Meno člena');$('addShape').onclick=()=>add('shape');$('addPhoto').onclick=()=>$('logoImage').click();
+$('addTitle').onclick=()=>add('title',$('quickText').value);$('addText').onclick=()=>add('text',$('quickText').value);$('addShape').onclick=()=>add('shape');$('addPhoto').onclick=()=>$('logoImage').click();
 $('frontTab').onclick=()=>switchSide('front');$('backTab').onclick=()=>switchSide('back');
 function switchSide(s){side=s;selected=null;$('frontTab').classList.toggle('active',s==='front');$('backTab').classList.toggle('active',s==='back');$('bgColor').value=bg[side];render();select(null)}
 $('bgColor').oninput=e=>{bg[side]=e.target.value;render()};
