@@ -2,22 +2,59 @@
   "id": "./",
   "name": "KERTO CARD – Premium Card Studio",
   "short_name": "KERTO CARD",
-  "description": "Profesionálne grafické štúdio KERTO CARD na návrh, úpravu a správu členských a PVC kariet.",
+  "description": "KERTO CARD – grafické, bitmapové, holografické a samostatné tlačové štúdio pre Windows a macOS.",
   "lang": "sk",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#080808",
   "theme_color": "#090909",
-  "categories": ["design", "productivity", "utilities"],
+  "categories": [
+    "design",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
-    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    {"name":"Grafické štúdio","short_name":"Štúdio","url":"./?screen=studio","icons":[{"src":"./icon-192.png","sizes":"192x192"}]},
-    {"name":"Moje projekty","short_name":"Projekty","url":"./?screen=projects","icons":[{"src":"./icon-192.png","sizes":"192x192"}]}
+    {
+      "name": "Grafické štúdio",
+      "short_name": "Štúdio",
+      "url": "./?screen=studio",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Moje projekty",
+      "short_name": "Projekty",
+      "url": "./?screen=projects",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
