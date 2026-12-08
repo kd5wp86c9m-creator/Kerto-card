@@ -796,7 +796,9 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="row cutout-tools"><button id="cutoutUndo">Späť o krok</button>
   <div class="field"><label for="cutoutFeather">Zmäkčenie okrajov</label><input id="cutoutFeather" type="range" min="0" max="20" value="0"><span id="cutoutFeatherVal" class="small">0 px</span></div>
   <div class="cutout-stage"><canvas id="cutoutCanvas"></canvas></div>
-  <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť a vložiť na kartu</button></div>
+  <div class="row"><button id="clearCutout">Vymazať výber</button><button id="applyCutout" class="primary">Vystrihnúť výber ako PNG</button></div>
+  <div class="row"><button id="applyTransparentCutout" class="primary">Spriehľadniť označené miesto</button></div>
+  <p class="small">Nová funkcia vytvorí priehľadný otvor v označenej oblasti a ponechá pôvodnú fotografiu ako skrytú záložnú vrstvu.</p>
  </div>
 </div>
 <input type="file" id="projectFile" accept=".json,application/json" hidden>
@@ -2187,6 +2189,31 @@ window.kertoDriveRefresh=refresh;refresh();
  $('cutoutInvert').onclick=()=>{if(!maskCtx)return;undoStack.push(maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height));if(undoStack.length>30)undoStack.shift();const old=document.createElement('canvas');old.width=maskCanvas.width;old.height=maskCanvas.height;old.getContext('2d').drawImage(maskCanvas,0,0);maskCtx.globalCompositeOperation='source-over';maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,maskCanvas.width,maskCanvas.height);maskCtx.globalCompositeOperation='destination-out';maskCtx.drawImage(old,0,0);maskCtx.globalCompositeOperation='source-over';preview()};
  $('clearCutout').onclick=()=>{if(!sourceImage)return;maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);undoStack=[];polygonPoints=[];preview()};
  $('closeCutout').onclick=()=>{modal.hidden=true;source=null;sourceImage=null;maskCanvas=null;maskCtx=null;sourcePixels=null;polygonPoints=[]};
+ $('applyTransparentCutout').onclick=()=>{
+  if(!source||!sourceImage||!maskCanvas){toast('Najskôr vyber fotografiu a označ oblasť');return}
+  const w=sourceImage.naturalWidth,h=sourceImage.naturalHeight;
+  const fullMask=document.createElement('canvas');fullMask.width=w;fullMask.height=h;
+  const fm=fullMask.getContext('2d');
+  fm.drawImage(maskCanvas,0,0,w,h);
+  const feather=+$('cutoutFeather').value;
+  if(feather>0){
+   const soft=document.createElement('canvas');soft.width=w;soft.height=h;
+   const sc=soft.getContext('2d');sc.filter='blur('+Math.max(.5,feather*w/maskCanvas.width)+'px)';
+   sc.drawImage(fullMask,0,0);fm.clearRect(0,0,w,h);fm.drawImage(soft,0,0);
+  }
+  const result=document.createElement('canvas');result.width=w;result.height=h;
+  const rc=result.getContext('2d');rc.drawImage(sourceImage,0,0);
+  rc.globalCompositeOperation='destination-out';rc.drawImage(fullMask,0,0);rc.globalCompositeOperation='source-over';
+  const layer=make('image');
+  layer.src=result.toDataURL('image/png');layer.text='Priehľadná úprava';
+  layer.x=source.x;layer.y=source.y;layer.w=source.w;layer.h=source.h;
+  layer.rotation=source.rotation||0;layer.opacity=source.opacity??100;
+  layer.filters={...(source.filters||{})};
+  source.opacity=0;source.text=(source.text||'Fotografia')+' · originál (skrytý)';
+  active().push(layer);render();select(layer.id);
+  modal.hidden=true;source=null;sourceImage=null;maskCanvas=null;maskCtx=null;sourcePixels=null;
+  toast('Označené miesto je priehľadné. Pôvodná fotografia zostala v skrytých vrstvách.');
+ };
  $('applyCutout').onclick=()=>{
   if(!source||!sourceImage||!maskCanvas)return;
   const pixels=maskCtx.getImageData(0,0,maskCanvas.width,maskCanvas.height),d=pixels.data;
