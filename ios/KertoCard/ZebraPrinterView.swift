@@ -3,30 +3,30 @@ import Network
 
 @MainActor
 private final class ZebraConnectionProbe: ObservableObject {
-    @Published private(set) var status = "Zatiaľ netestované"
-    @Published private(set) var isChecking = false
+    @Published private(set) var status = "Zatiaľ nepripojená"
+    @Published private(set) var isConnecting = false
+    @Published private(set) var isConnected = false
 
     private var connection: NWConnection?
     private var activeCheck = UUID()
+    private var timeoutTask: Task<Void, Never>?
 
-    func check(address: String) {
+    func connect(address: String) {
         let host = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !host.isEmpty else {
             status = "Zadaj IP adresu tlačiarne."
             return
         }
-
-        connection?.cancel()
-        let checkID = UUID()
-        activeCheck = checkID
-        isChecking = true
-        status = "Testujem TCP spojenie na porte 9100…"
-
         guard let port = NWEndpoint.Port(rawValue: 9100) else {
             status = "Neplatný port."
-            isChecking = false
             return
         }
+
+        disconnect()
+        let checkID = UUID()
+        activeCheck = checkID
+        isConnecting = true
+        status = "Pripájam sa k \(host):9100…"
 
         let candidate = NWConnection(host: NWEndpoint.Host(host), port: port, using: .tcp)
         connection = candidate
@@ -35,17 +35,24 @@ private final class ZebraConnectionProbe: ObservableObject {
                 guard let self, self.activeCheck == checkID else { return }
                 switch state {
                 case .ready:
-                    self.status = "Sieťové spojenie na porte 9100 je dostupné. Model a tlač ešte nie sú potvrdené."
-                    self.isChecking = false
-                    candidate.cancel()
+                    self.timeoutTask?.cancel()
+                    self.timeoutTask = nil
+                    self.isConnecting = false
+                    self.isConnected = true
+                    self.status = "Sieťové spojenie so ZC300 je aktívne (TCP 9100)."
                 case .failed(let error):
-                    self.status = "Spojenie sa nepodarilo: \(error.localizedDescription)"
-                    self.isChecking = false
+                    self.timeoutTask?.cancel()
+                    self.timeoutTask = nil
+                    self.isConnecting = false
+                    self.isConnected = false
+                    self.status = "Pripojenie zlyhalo: \(error.localizedDescription)"
                     candidate.cancel()
+                    self.connection = nil
                 case .waiting(let error):
                     self.status = "Čakám na tlačiareň: \(error.localizedDescription)"
                 case .cancelled:
-                    break
+                    self.isConnecting = false
+                    self.isConnected = false
                 default:
                     break
                 }
@@ -53,20 +60,27 @@ private final class ZebraConnectionProbe: ObservableObject {
         }
         candidate.start(queue: .global(qos: .userInitiated))
 
-        Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 6_000_000_000)
-            guard let self, self.activeCheck == checkID, self.isChecking else { return }
-            self.status = "Vypršal čas testu. Skontroluj IP adresu, Wi‑Fi a sieť."
-            self.isChecking = false
-            candidate.cancel()
+        timeoutTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            guard !Task.isCancelled else { return }
+            guard let self, self.activeCheck == checkID, self.isConnecting else { return }
+            self.status = "Časový limit. Skontroluj IP adresu a Wi‑Fi/LAN."
+            self.disconnect()
         }
     }
 
-    func stop() {
+    func disconnect() {
         activeCheck = UUID()
+        timeoutTask?.cancel()
+        timeoutTask = nil
+        connection?.stateUpdateHandler = nil
         connection?.cancel()
         connection = nil
-        isChecking = false
+        isConnecting = false
+        isConnected = false
+        if !status.hasPrefix("Pripojenie zlyhalo") && !status.hasPrefix("Časový limit") {
+            status = "Tlačiareň je odpojená."
+        }
     }
 }
 
@@ -88,6 +102,15 @@ struct ZebraPrinterView: View {
                         .tracking(1.2)
                         .foregroundStyle(gold)
 
+                    HStack(spacing: 9) {
+                        Circle()
+                            .fill(probe.isConnected ? .green : (probe.isConnecting ? .orange : .gray))
+                            .frame(width: 9, height: 9)
+                        Text(probe.isConnected ? "ZC300 pripojená" : (probe.isConnecting ? "Pripájam…" : "Nepripojená"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(probe.isConnected ? .green : .white.opacity(0.8))
+                    }
+
                     TextField("IP adresa ZC300, napr. 192.168.1.50", text: $printerHost)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -95,29 +118,34 @@ struct ZebraPrinterView: View {
                         .padding(13)
                         .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 11))
                         .overlay(RoundedRectangle(cornerRadius: 11).stroke(gold.opacity(0.35), lineWidth: 1))
+                        .disabled(probe.isConnected || probe.isConnecting)
 
                     Button {
-                        probe.check(address: printerHost)
+                        if probe.isConnected {
+                            probe.disconnect()
+                        } else {
+                            probe.connect(address: printerHost)
+                        }
                     } label: {
                         HStack {
-                            if probe.isChecking {
+                            if probe.isConnecting {
                                 ProgressView().tint(.black)
                             } else {
-                                Image(systemName: "antenna.radiowaves.left.and.right")
+                                Image(systemName: probe.isConnected ? "wifi.slash" : "wifi")
                             }
-                            Text(probe.isChecking ? "Testujem…" : "Otestovať spojenie")
+                            Text(probe.isConnected ? "Odpojiť tlačiareň" : (probe.isConnecting ? "Pripájam…" : "Pripojiť k ZC300"))
                         }
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(gold)
-                    .disabled(probe.isChecking)
+                    .tint(probe.isConnected ? .red : gold)
+                    .disabled(probe.isConnecting)
 
                     Text(probe.status)
                         .font(.footnote)
-                        .foregroundStyle(probe.status.contains("dostupné") ? .green : .white.opacity(0.75))
+                        .foregroundStyle(probe.isConnected ? .green : .white.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(16)
@@ -141,10 +169,10 @@ struct ZebraPrinterView: View {
                 .overlay(RoundedRectangle(cornerRadius: 17).stroke(gold.opacity(0.25), lineWidth: 1))
 
                 VStack(alignment: .leading, spacing: 9) {
-                    Label("ČO JE ZATIAĽ OVERENÉ", systemImage: "info.circle")
+                    Label("DÔLEŽITÉ ROZLÍŠENIE", systemImage: "info.circle")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(gold)
-                    Text("Tento modul testuje dostupnosť TCP portu 9100 v lokálnej sieti. Zatiaľ neposiela tlačové dáta, nenastavuje ribbon ani nekóduje MIFARE. Na tieto funkcie treba použiť kompatibilný ovládač alebo SDK a overiť ich na fyzickej ZC300.")
+                    Text("Pripojenie udržiava sieťový TCP kanál na porte 9100 a potvrdzuje dostupnosť služby tlačiarne. Samo osebe ešte nepotvrdzuje pripravenosť tlače. Táto verzia zatiaľ neposiela tlačové dáta, nenastavuje ribbon ani nekóduje MIFARE. Na skutočnú tlač PVC kariet treba integrovať a otestovať kompatibilný Zebra Card Printer SDK alebo podporovaný tlačový mostík.")
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.76))
                         .fixedSize(horizontal: false, vertical: true)
@@ -170,7 +198,7 @@ struct ZebraPrinterView: View {
         .background(Color(red: 0.035, green: 0.032, blue: 0.025))
         .navigationTitle("Zebra Print Center")
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { probe.stop() }
+        .onDisappear { probe.disconnect() }
     }
 
     private var header: some View {
