@@ -2,6 +2,16 @@ name: Build KERTO CARD for Windows
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'electron/**'
+      - 'native/**'
+      - 'package.json'
+      - 'scripts/**'
+      - '.github/workflows/build-windows.yml'
   push:
     branches: [main, feature/advanced-ribbon-studio]
     paths:
