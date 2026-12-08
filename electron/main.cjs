@@ -1,5 +1,25 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+let zebraBridge = null;
+
+function startZebraBridge() {
+  if (!app.isPackaged || process.platform !== 'win32') return;
+  const bridgePath = path.join(process.resourcesPath, 'KertoZebraControl.exe');
+  try {
+    zebraBridge = spawn(bridgePath, [], { windowsHide: false, stdio: 'ignore' });
+    zebraBridge.on('error', (error) => {
+      console.error('KERTO Zebra Control could not start:', error.message);
+    });
+    zebraBridge.on('exit', (code) => {
+      zebraBridge = null;
+      console.log('KERTO Zebra Control exited:', code);
+    });
+  } catch (error) {
+    console.error('KERTO Zebra Control launch failed:', error);
+  }
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -30,10 +50,16 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  startZebraBridge();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+});
+app.on('before-quit', () => {
+  if (zebraBridge && !zebraBridge.killed) {
+    try { zebraBridge.kill(); } catch (_) {}
+  }
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
