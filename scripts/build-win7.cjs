@@ -18,6 +18,7 @@ fs.mkdirSync(stage, { recursive: true });
 for (const file of ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) copy(file);
 copy('assets');
 copy('electron');
+if (fs.existsSync(path.join(root, 'drivers'))) copy('drivers');
 
 const packageJson = {
   name: 'kerto-card-windows7',
@@ -40,11 +41,13 @@ const packageJson = {
       'icon-192.png',
       'icon-512.png',
       'assets/**/*',
-      'electron/**/*'
+      'electron/**/*',
+      'drivers/**/*'
     ],
     win: {
       target: [{ target: 'nsis', arch: ['ia32'] }]
     },
+    extraResources: [{ from: 'drivers', to: 'drivers', filter: ['windows/**', 'macos/**'] }],
     nsis: {
       oneClick: false,
       perMachine: false,

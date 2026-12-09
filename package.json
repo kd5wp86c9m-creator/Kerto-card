@@ -1,17 +1,18 @@
 {
   "name": "kerto-card-desktop",
   "version": "1.0.0",
-  "description": "KERTO CARD desktop application for Windows",
+  "description": "KERTO CARD desktop application for Windows and macOS",
   "main": "electron/main.cjs",
   "author": "KERTO CARD",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never"
   },
   "devDependencies": {
-    "electron": "^34.0.0",
-    "electron-builder": "^25.1.8"
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
   },
   "build": {
     "appId": "com.kertocard.desktop",
@@ -32,7 +33,7 @@
         {
           "target": "nsis",
           "arch": [
-            "x64"
+            "ia32"
           ]
         }
       ]
@@ -44,6 +45,26 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "KERTO CARD"
-    }
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.graphics-design"
+    },
+    "extraResources": [
+      {
+        "from": "installer/Zebra-ZC300-Driver-README.txt",
+        "to": "drivers/Zebra-ZC300-Driver-README.txt"
+      },
+      {
+        "from": "drivers",
+        "to": "drivers",
+        "filter": [
+          "windows/**",
+          "macos/**"
+        ]
+      }
+    ]
   }
 }

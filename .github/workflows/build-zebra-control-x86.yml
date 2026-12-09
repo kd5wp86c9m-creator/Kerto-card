@@ -1,0 +1,31 @@
+name: Build KERTO Zebra Control x86
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native/KertoZebraControl/**'
+      - '.github/workflows/build-zebra-control-x86.yml'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build .NET Framework 4.8 x86
+        shell: cmd
+        run: msbuild native\KertoZebraControl\KertoZebraControl.csproj /m /p:Configuration=Release /p:Platform=x86
+      - name: Package x86 build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item native/KertoZebraControl/bin/Release/KertoZebraControl.exe dist/
+          Copy-Item native/README-WINDOWS7-X86-SK.md dist/README-INSTALLACIA.md
+          Compress-Archive -Path dist/* -DestinationPath KERTO-Zebra-Control-Windows7-x86.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KERTO-Zebra-Control-Windows7-x86
+          path: KERTO-Zebra-Control-Windows7-x86.zip
+          if-no-files-found: error

@@ -410,6 +410,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 .ps-preview-frame img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:650px){.ps-preview-grid{grid-template-columns:1fr}}
 </style>
+ <link rel="stylesheet" href="assets/kerto-ribbon-studio.css">
 </head>
 <body>
 <header>
@@ -615,7 +616,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
 </section>
 
 <section id="printStudioScreen" class="app-screen">
- <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">KERTO CARD · PRINT WORKSPACE</div><h1>Tlačové <span>štúdio</span></h1></div><span class="local-tag">WINDOWS · macOS</span></div>
+ <div class="subpage-head"><button class="back-btn" data-home>← Domov</button><div><div class="eyebrow">KERTO CARD · PRINT WORKSPACE</div><h1>Tlačové <span>štúdio</span></h1></div><span class="local-tag">WINDOWS · macOS · iOS PWA</span></div>
  <div class="projects-panel panel" style="max-width:1050px;margin:0 auto">
   <div class="member-toolbar"><div><h2>Pripravený návrh</h2><p class="small">Sem sa prenesie aktuálny dizajn z KERTO Studio. Skontroluj prednú aj zadnú stranu pred exportom.</p></div><span class="local-tag" id="psTransferStatus">Čaká na návrh</span></div>
   <div class="ps-preview-grid"><div class="ps-preview-card"><b>Predná strana</b><div class="ps-preview-frame"><img id="psPreviewFront" alt="Náhľad prednej strany karty" hidden><span id="psPreviewFrontEmpty">Zatiaľ bez návrhu</span></div></div><div class="ps-preview-card"><b>Zadná strana</b><div class="ps-preview-frame"><img id="psPreviewBack" alt="Náhľad zadnej strany karty" hidden><span id="psPreviewBackEmpty">Zatiaľ bez návrhu</span></div></div></div>
@@ -624,16 +625,27 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="toolbox"><h3 style="margin-top:0">1. Nastavenie tlače</h3>
    <div class="row"><div class="field"><label for="printStudioPrinter">Tlačiareň</label><select id="printStudioPrinter"><option value="zebra">Zebra ZC300</option><option value="system">Iná tlačiareň nainštalovaná vo Windows/macOS</option></select></div><div class="field"><label for="printStudioSides">Strany</label><select id="printStudioSides"><option value="both">Predná + zadná strana</option><option value="front">Iba predná strana</option><option value="back">Iba zadná strana</option></select></div></div>
    <div class="row"><div><b>Rozmer karty</b><p class="small">CR80 · 85,6 × 53,98 mm</p></div><div><b>Odporúčané rozlíšenie</b><p class="small">300 DPI · 1006 × 635 px</p></div></div>
-   <p class="small">Vo Windows sa použije systémový tlačový dialóg a nainštalovaný ovládač Zebra. Výber tlačiarne, média a obojstrannej tlače potvrď v ovládači pred odoslaním.</p>
+   <p class="small">V desktopovej aplikácii sa použije systémový tlačový subsystém Windows alebo macOS a nainštalovaný ovládač. Výber tlačiarne a média musí byť v systéme správne nakonfigurovaný.</p>
   </div>
   <div class="toolbox"><h3 style="margin-top:0">2. Pripraviť tlačové podklady</h3>
    <div class="row"><button class="primary" id="psExportPng">Exportovať PNG – vybranú stranu</button><button id="psExportBothPng">Exportovať PNG – obe strany</button></div>
    <div class="row"><button id="psExportPdf">PDF – vybraná strana</button><button class="primary" id="psExportBothPdf">PDF – predná + zadná strana</button></div>
    <p class="small">Používajú sa existujúce exportné funkcie KERTO CARD. Pôvodný export ani grafické vrstvy sa tým nemenia.</p>
   </div>
-  <div class="toolbox"><h3 style="margin-top:0">3. Tlačiareň a ovládač</h3>
-   <button class="primary" id="psOpenZebra">Otvoriť pracovisko Zebra ZC300</button>
-   <p class="small">Priama USB tlač z webovej/PWA verzie nie je automaticky garantovaná. Spoľahlivý postup vo Windows je export PDF/PNG a tlač cez systémový ovládač Zebra. Skutočnú tlač a duplex treba overiť na konkrétnej tlačiarni.</p>
+  <div class="toolbox"><h3 style="margin-top:0">3. Zebra ZC300 – lokálne pripojenie</h3>
+   <div class="row"><div class="field"><label for="psNativePrinter">Tlačiareň rozpoznaná v systéme</label><select id="psNativePrinter"><option value="">Hľadám tlačiarne…</option></select></div><div class="field"><label>Stav natívneho tlačenia</label><p class="small" id="psBridgeState" role="status">Kontrolujem systémové tlačiarne…</p></div></div>
+   <div class="row"><button type="button" id="psRefreshPrinters">Obnoviť zoznam a stav</button><button type="button" class="primary" id="psPrintNow">Odoslať kartu na tlač</button></div>
+   <p class="small" id="psPrinterStatus" role="status">Stav tlačiarne sa ešte nenačítal.</p>
+   <p class="small">Desktopová aplikácia odošle pripravené PNG priamo do systémového tlačového rozhrania Windows alebo macOS a použije nainštalovaný ovládač Zebra. Dostupnosť pásky, chybové kódy firmvéru a pokročilé nastavenia zatiaľ vyžadujú samostatnú integráciu Zebra SDK.</p>
+   <div class="toolbox" style="margin-top:12px">
+    <h3 style="margin-top:0">4. Inštalácia ovládača Zebra ZC300</h3>
+    <p class="small">Windows: <b>DZCG.01.11.00.00.exe</b> · macOS: <b>Signed_Zebra_ZC_Card_Printer_Mac_Driver-DZCG.1.0.10.0.pkg</b>. KERTO overí, či je inštalátor skutočne pribalený k aplikácii. Ak nie je, otvorí oficiálnu podporu Zebra.</p>
+    <div class="row"><button type="button" class="primary" id="psInstallZebraDriver">Nainštalovať ovládač pre tento systém</button><button type="button" id="psDownloadZebraDriver">Otvoriť oficiálnu podporu Zebra</button></div>
+    <div class="row"><button type="button" id="psRefreshDriverStatus">Overiť dostupnosť inštalátora</button><button type="button" id="psRefreshPrintersAfterDriver">Znovu skontrolovať tlačiareň</button></div>
+    <p class="small" id="psDriverInstallHint" role="status">Pred inštaláciou odpoj USB kábel. Windows inštalátor vyžiada oprávnenie správcu; na Macu potvrď inštaláciu v macOS.</p>
+    <p class="small" id="psDriverBundleState" role="status">Stav pribalených ovládačov sa ešte nenačítal.</p>
+   </div>
+   <button type="button" id="psOpenZebra">Otvoriť pracovisko Zebra ZC300</button>
   </div>
  </div>
 </section>
@@ -700,7 +712,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
   <div class="field"><label for="logoImage">Logo / fotografia</label><input type="file" id="logoImage" accept="image/*"></div>
   <div class="toolbox">
    <h3 style="margin-top:0">Výstupné rozlíšenie a vrstvy</h3>
-   <div class="field"><label for="exportDpi">Rozlíšenie exportu</label><select id="exportDpi"><option value="300">300 DPI – kvalitná tlač</option><option value="600">600 DPI – jemné detaily</option><option value="1200">1200 DPI – maximálne detaily</option><option value="custom">Vlastné DPI</option></select></div>
+   <div class="field"><label for="exportDpi">Rozlíšenie exportu</label><select id="exportDpi"><option value="300">300 DPI – natívne rozlíšenie ZC300</option><option value="500">500 DPI – vysoké rozlíšenie súboru</option><option value="600">600 DPI – jemné detaily súboru</option><option value="1200">1200 DPI – veľmi jemný export</option><option value="custom">Vlastné DPI</option></select></div>
    <div class="row"><div class="field"><label for="exportCustomDpi">Vlastné DPI</label><input id="exportCustomDpi" type="number" min="72" max="2400" value="600"></div><div class="field"><label for="exportWidthMm">Šírka (mm)</label><input id="exportWidthMm" type="number" min="10" max="500" step="0.1" value="85.6"></div><div class="field"><label for="exportHeightMm">Výška (mm)</label><input id="exportHeightMm" type="number" min="10" max="500" step="0.1" value="53.98"></div></div>
    <p class="small" id="exportPixelInfo">300 DPI · 1011 × 638 px · CR80</p>
    <label class="toggleline"><input type="checkbox" id="exportSeparateLayers"> Exportovať aj jednotlivé vrstvy samostatne</label>
@@ -746,7 +758,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="2" max="300" step="0.5"></div>
    </div>
    <label class="toggleline" id="aspectLockRow"><input type="checkbox" id="lockAspect" checked> Zamknúť pomer strán fotografie</label>
-   <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="25" max="500" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
+   <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="10" max="800" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
    <div class="row" id="imageFitActions" hidden><button type="button" id="fitImageCover">Vyplniť celú kartu</button><button type="button" id="fitImageContain">Zobraziť celú fotku</button></div>
    <div class="field"><label for="propOpacity">Priehľadnosť vrstvy</label><input type="range" id="propOpacity" min="0" max="100" value="100"><span class="small" id="propOpacityValue">100 % – nepriehľadná</span><p class="small">Zníž priehľadnosť hornej vrstvy a postupne sa ukáže obrázok pod ňou. Pri 0 % je vrstva úplne priehľadná.</p></div>
    <div class="field"><label for="propRotation">Otočenie (stupne)</label><input type="number" id="propRotation" min="-180" max="180" value="0"></div>
@@ -799,6 +811,9 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <div class="field"><label for="photoContrast">Kontrast</label><input type="range" id="photoContrast" min="0" max="200" value="100"><span class="small" id="contrastVal">100 %</span></div>
    <div class="field"><label for="photoSaturation">Sýtosť</label><input type="range" id="photoSaturation" min="0" max="200" value="100"><span class="small" id="saturationVal">100 %</span></div>
    <div class="field"><label for="photoBlur">Jemné rozostrenie</label><input type="range" id="photoBlur" min="0" max="8" value="0"><span class="small" id="blurVal">0 px</span></div>
+   <div class="field"><label for="photoSharpen">Doostrenie detailov</label><input type="range" id="photoSharpen" min="0" max="100" value="0"><span class="small" id="sharpenVal">0 %</span></div>
+   <div class="field"><label for="photoBlackPoint">Čierny bod / hĺbka čiernej</label><input type="range" id="photoBlackPoint" min="0" max="100" value="0"><span class="small" id="blackPointVal">0 %</span><p class="small">Zvýrazní tmavé časti fotografie bez zmeny priehľadnosti.</p></div>
+   <div class="field"><label for="photoTextClarity">Čitateľnosť textu</label><select id="photoTextClarity"><option value="normal">Normálna</option><option value="crisp">Ostré hrany</option><option value="smooth">Jemné vyhladenie</option></select></div>
    <div class="field"><label for="photoHue">Odtieň farieb</label><input type="range" id="photoHue" min="0" max="360" value="0"><span class="small" id="hueVal">0°</span></div>
    <div class="field"><label for="photoSepia">Teplý / sépiový tón</label><input type="range" id="photoSepia" min="0" max="100" value="0"><span class="small" id="sepiaVal">0 %</span></div>
    <button id="resetPhoto" class="ghost">Obnoviť filtre fotografie</button>
@@ -879,7 +894,7 @@ const $=id=>document.getElementById(id);
 const card=$('card'), objects=$('objects'); let side='front', selected=null, data={front:[],back:[]}, bg={front:'#ffffff',back:'#ffffff'}, bgImgs={front:null,back:null}, seq=0;
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2300)}
 function active(){return data[side]}
-function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0}}}
+function make(type,text=''){return {id:++seq,type,text:text||'',x:8,y:12,w:type==='shape'?20:48,h:type==='shape'?28:18,color:'#ffffff',size:24,opacity:100,rotation:0,font:'Arial',src:null,shape:'circle',filters:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0,sharpen:0,blackPoint:0}}}
 function add(type,text){let o=make(type,text);active().push(o);render();select(o.id)}
 window.kertoInsertAsset=function(src,name='Grafický prvok'){
  let o=make('image');o.src=src;o.text=name;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='cover';
@@ -889,7 +904,7 @@ function render(){
  card.style.setProperty('background-color',bg[side],'important');card.style.setProperty('background-image','none','important');card.classList.toggle('transparent',$('transparentMode').checked);
  objects.innerHTML='';
  active().forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';el.style.opacity=o.opacity/100;el.style.transform=`rotate(${o.rotation||0}deg)`;
- if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.objectFit=o.fit==='cover'?'cover':'contain';im.style.filter=`brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
+ if(o.type==='image'){let im=document.createElement('img');im.src=o.src||'';let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0};im.style.objectFit=o.fit==='cover'?'cover':'contain';im.style.filter=`brightness(${Math.max(0,f.brightness-(f.blackPoint||0)*.12)}%) contrast(${f.contrast+(f.blackPoint||0)*.65}%) saturate(${f.saturate}%) blur(${f.blur}px) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) contrast(${100-(f.matte||0)*.18}%) saturate(${100-(f.matte||0)*.22}%)`;el.appendChild(im)}
  else if(o.type==='shape'){
   if(o.shape==='holo-semicircle')el.classList.add('kerto-holo-semicircle');
   else if(o.shape==='holo-field')el.classList.add('kerto-holo-field');
@@ -903,7 +918,7 @@ function render(){
  el.addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  $('layers').innerHTML='';[...active()].reverse().forEach(o=>{let b=document.createElement('div');b.className='layer'+(selected===o.id?' active':'');let name=o.type==='image'?(o.role==='background'?'Pozadie':(o.text||'Fotografia')):o.type==='shape'?'Tvar':o.text||'Text';let s=document.createElement('span');s.textContent=name;b.appendChild(s);b.onclick=()=>select(o.id);$('layers').appendChild(b)});
 }
-function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('imageFitActions').hidden=!(o&&o.type==='image');$('aspectLockRow').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=Number(o.w).toFixed(1);$('propHeight').value=Number(o.h).toFixed(1);if(o.type==='image'){o.aspectRatio=o.aspectRatio||o.w/Math.max(1,o.h);$('lockAspect').checked=o.lockAspect!==false;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propOpacityValue').textContent=o.opacity+' %'+(o.opacity===0?' – skrytá':o.opacity===100?' – nepriehľadná':' – priehľadná');$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
+function select(id){selected=id;let o=active().find(x=>x.id===id);$('props').hidden=!o;$('imageZoomField').hidden=!(o&&o.type==='image');$('imageFitActions').hidden=!(o&&o.type==='image');$('aspectLockRow').hidden=!(o&&o.type==='image');$('emptyProps').hidden=!!o;if(o){$('propText').value=o.text;$('propColor').value=o.color;$('propSize').value=o.size;$('propWidth').value=Number(o.w).toFixed(1);$('propHeight').value=Number(o.h).toFixed(1);if(o.type==='image'){o.aspectRatio=o.aspectRatio||o.w/Math.max(1,o.h);$('lockAspect').checked=o.lockAspect!==false;o.baseW=o.baseW||o.w;o.baseH=o.baseH||o.h;o.zoom=o.zoom||100;$('imageZoom').value=o.zoom;$('imageZoomValue').textContent=o.zoom+' %';}$('propOpacity').value=o.opacity;$('propOpacityValue').textContent=o.opacity+' %'+(o.opacity===0?' – skrytá':o.opacity===100?' – nepriehľadná':' – priehľadná');$('propRotation').value=o.rotation||0;$('propFont').value=o.font;let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0,sharpen:0,blackPoint:0};$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue||0;$('photoSepia').value=f.sepia||0;$('photoMatte').value=f.matte||0;updateFilterLabels()}render()}
 function current(){return active().find(x=>x.id===selected)}
 function update(){let o=current();if(!o)return;o.text=$('propText').value;o.color=$('propColor').value;o.size=+$('propSize').value||24;o.w=Math.max(3,Math.min(o.type==='image'?300:100,+$('propWidth').value||10));o.h=Math.max(3,Math.min(o.type==='image'?300:100,+$('propHeight').value||10));o.opacity=+$('propOpacity').value;$('propOpacityValue').textContent=o.opacity+' %'+(o.opacity===0?' – skrytá':o.opacity===100?' – nepriehľadná':' – priehľadná');o.rotation=Math.max(-180,Math.min(180,+$('propRotation').value||0));o.font=$('propFont').value;render()}
 $('fitImageCover').onclick=()=>{const o=current();if(!o||o.type!=='image')return;o.x=0;o.y=0;o.w=100;o.h=100;o.fit='cover';o.zoom=100;o.baseW=100;o.baseH=100;$('imageZoom').value=100;$('imageZoomValue').textContent='100 %';$('propWidth').value=100;$('propHeight').value=100;render();select(o.id);toast('Fotografia vyplní celú kartu')};
@@ -1002,7 +1017,7 @@ $('bgImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage
   active().unshift(o);bgImgs[side]=null;render();select(o.id);toast('Pozadie pridané ako spodná vrstva – ďalšie obrázky budú nad ním');
  };probe.onerror=()=>toast('Obrázok pozadia sa nepodarilo načítať');probe.src=src;
  });e.target.value=''};
-$('logoImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{const probe=new Image();probe.onload=()=>{let o=make('image');o.src=src;o.text=file.name;const cardRect=card.getBoundingClientRect();const ar=(probe.naturalWidth/probe.naturalHeight)*(cardRect.height/cardRect.width);o.w=36;o.h=36/Math.max(.05,ar);o.x=32;o.y=Math.max(0,(100-o.h)/2);o.fit='contain';o.lockAspect=true;o.aspectRatio=ar;active().push(o);render();select(o.id);toast('Fotografia pridaná ako samostatná vrstva')};probe.onerror=()=>toast('Obrázok sa nepodarilo načítať');probe.src=src});e.target.value=''};
+$('logoImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{const probe=new Image();probe.onload=()=>{let o=make('image');o.src=src;o.text=file.name;const cardRect=card.getBoundingClientRect();const ar=(probe.naturalWidth/probe.naturalHeight)*(cardRect.height/cardRect.width);o.w=72;o.h=o.w/Math.max(.05,ar);if(o.h>82){o.h=82;o.w=o.h*ar}o.x=(100-o.w)/2;o.y=(100-o.h)/2;o.fit='contain';o.lockAspect=true;o.aspectRatio=ar;o.baseW=o.w;o.baseH=o.h;o.zoom=100;active().push(o);render();select(o.id);toast('Fotografia vložená vo väčšom náhľade – môžeš ju zväčšiť, zmenšiť a presúvať')};probe.onerror=()=>toast('Obrázok sa nepodarilo načítať');probe.src=src});e.target.value=''};
 function moveLayer(direction){
  let arr=active(),i=arr.findIndex(x=>x.id===selected);
  if(i<0)return;
@@ -1051,7 +1066,7 @@ function renderExportCanvas(exportSide,settings,onlyLayer=null){
    let px=o.x/100*W,py=o.y/100*H,w=o.w/100*W,h=o.h/100*H;
    x.save();x.globalAlpha=o.opacity/100;x.translate(px+w/2,py+h/2);x.rotate((o.rotation||0)*Math.PI/180);
    let lx=-w/2,ly=-h/2;
-   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};await new Promise(resolve=>{const im=new Image();im.onload=()=>{const scale=o.fit==='cover'?Math.max(w/im.naturalWidth,h/im.naturalHeight):Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*scale,dh=im.naturalHeight*scale;x.save();x.filter=`brightness(${f.brightness??100}%) contrast(${(f.contrast??100)-(f.matte||0)*.18}%) saturate(${(f.saturate??100)-(f.matte||0)*.22}%) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) blur(${f.blur||0}px)`;x.drawImage(im,-dw/2,-dh/2,dw,dh);x.restore();resolve()};im.onerror=resolve;im.src=o.src})}
+   if(o.type==='image'&&o.src){let f=o.filters||{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};await new Promise(resolve=>{const im=new Image();im.onload=()=>{const scale=o.fit==='cover'?Math.max(w/im.naturalWidth,h/im.naturalHeight):Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*scale,dh=im.naturalHeight*scale;x.save();x.filter=`brightness(${Math.max(0,(f.brightness??100)-(f.blackPoint||0)*.12)}%) contrast(${(f.contrast??100)+(f.blackPoint||0)*.65-(f.matte||0)*.18}%) saturate(${(f.saturate??100)-(f.matte||0)*.22}%) hue-rotate(${f.hue||0}deg) sepia(${f.sepia||0}%) blur(${f.blur||0}px)`;x.drawImage(im,-dw/2,-dh/2,dw,dh);if((f.sharpen||0)>0){const sw=Math.max(1,Math.round(dw)),sh=Math.max(1,Math.round(dh));const temp=document.createElement('canvas');temp.width=sw;temp.height=sh;const tc=temp.getContext('2d',{willReadFrequently:true});tc.drawImage(im,0,0,sw,sh);const image=tc.getImageData(0,0,sw,sh),src=new Uint8ClampedArray(image.data),amount=(f.sharpen||0)/100*.8;for(let yy=1;yy<sh-1;yy++)for(let xx=1;xx<sw-1;xx++){const i=(yy*sw+xx)*4;for(let ch=0;ch<3;ch++){const blur=(src[i-4+ch]+src[i+4+ch]+src[i-sw*4+ch]+src[i+sw*4+ch])/4;image.data[i+ch]=Math.max(0,Math.min(255,src[i+ch]+(src[i+ch]-blur)*amount*4))}}tc.putImageData(image,0,0);x.save();x.filter='none';x.drawImage(temp,-dw/2,-dh/2,dw,dh);x.restore()}x.restore();resolve()};im.onerror=resolve;im.src=o.src})}
    else if(o.type==='shape'){
     if(o.shape==='holo-semicircle'||o.shape==='holo-field'||o.shape==='holo-emblem'){
      const holo=x.createLinearGradient(-w/2,-h/2,w/2,h/2);
@@ -1140,7 +1155,7 @@ async function refreshPrintStudioPreview(){
   if(status)status.textContent='Návrh prenesený · CR80 · 300 DPI';
  }catch(error){if(status)status.textContent='Náhľad sa nepodarilo pripraviť';console.error(error)}
 }
-window.kertoTransferToPrintStudio=async function(){await refreshPrintStudioPreview();if(window.kertoShowScreen)window.kertoShowScreen('printStudioScreen')};
+window.kertoTransferToPrintStudio=async function(){await refreshPrintStudioPreview();refreshKertoZebra();if(window.kertoShowScreen)window.kertoShowScreen('printStudioScreen')};
 $('ksToPrintStudio')?.addEventListener('click',()=>window.kertoTransferToPrintStudio());
 $('psRefreshPreview')?.addEventListener('click',refreshPrintStudioPreview);
 $('psBackToStudio')?.addEventListener('click',()=>window.kertoShowScreen?.('studioScreen'));
@@ -1149,6 +1164,57 @@ $('psExportPng')?.addEventListener('click',async()=>{const choice=$('printStudio
 $('psExportBothPng')?.addEventListener('click',async()=>{await exportPNG('front');await exportPNG('back')});
 $('psExportPdf')?.addEventListener('click',()=>{const choice=$('printStudioSides').value;printCardSides(choice==='both'?['front','back']:[choice])});
 $('psExportBothPdf')?.addEventListener('click',()=>printCardSides(['front','back']));
+async function refreshKertoZebra(){
+ const state=$('psBridgeState'),status=$('psPrinterStatus'),select=$('psNativePrinter');
+ if(state)state.textContent=window.kertoDesktop?.available?'Natívne tlačenie · '+(window.kertoDesktop.platform||'desktop'):'Webový režim';
+ if(!window.kertoDesktop?.available){
+  if(status)status.textContent='Priama tlač je dostupná v desktopovej verzii KERTO CARD. V prehliadači sa použije systémový tlačový dialóg.';
+  if(select){select.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='Otvorte desktopovú aplikáciu';select.appendChild(option)}
+  return;
+ }
+ try{
+  const result=await window.kertoDesktop.getPrinters();
+  const printers=result.printers||[],previous=select?.value;
+  if(select){select.replaceChildren();printers.forEach(p=>{const option=document.createElement('option');option.value=p.name;option.textContent=p.displayName&&p.displayName!==p.name?p.displayName+' ('+p.name+')':p.name;select.appendChild(option)});
+   if(previous&&printers.some(p=>p.name===previous))select.value=previous;
+   else{const zebra=printers.find(p=>/ZC300|Zebra/i.test(p.name+' '+(p.displayName||'')));if(zebra)select.value=zebra.name}
+   if(!printers.length){const option=document.createElement('option');option.value='';option.textContent='Systém nenašiel nainštalovanú tlačiareň';select.appendChild(option)}
+  }
+  if(status)status.textContent=select?.value?'Tlačiareň dostupná cez '+(window.kertoDesktop.platform==='darwin'?'macOS':'Windows')+' tlačový systém: '+select.value:'Nenašla sa nainštalovaná tlačiareň. Najprv nainštaluj systémový ovládač Zebra ZC300.';
+ }catch(error){if(status)status.textContent='Nepodarilo sa načítať systémové tlačiarne: '+error.message}
+}
+async function kertoPrintFromStudio(){
+ const printer=$('psNativePrinter')?.value,choice=$('printStudioSides')?.value||'both',button=$('psPrintNow');
+ if(!window.kertoDesktop?.available){toast('Priama tlač vyžaduje desktopovú verziu KERTO CARD');return}
+ if(!printer){toast('Najskôr nainštaluj a vyber tlačiareň v systéme');return}
+ if(button){button.disabled=true;button.textContent='Odosielam…'}
+ try{
+  const settings={dpi:300,mmW:85.6,mmH:53.98,W:Math.round(85.6/25.4*300),H:Math.round(53.98/25.4*300)};
+  const sides=choice==='both'?['front','back']:[choice],pages=[];
+  for(const which of sides){const canvas=await renderExportCanvas(which,settings);pages.push(canvas.toDataURL('image/png').split(',')[1])}
+  const result=await window.kertoDesktop.printCards({printerName:printer,pages,duplex:sides.length===2,cardWidthMicrons:85600,cardHeightMicrons:53980});
+  toast(result.message||'Tlačová úloha odovzdaná systémovému ovládaču');
+  if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha odovzdaná '+printer+' cez natívny tlačový systém. Skontroluj nastavenia média a duplexu v ovládači Zebra.';
+ }catch(error){toast('Tlač sa nepodarila: '+error.message);if($('psPrinterStatus'))$('psPrinterStatus').textContent='Chyba tlače: '+error.message}
+ finally{if(button){button.disabled=false;button.textContent='Odoslať kartu na tlač'}}
+}
+$('psRefreshPrinters')?.addEventListener('click',refreshKertoZebra);
+async function refreshZebraDriverStatus(){
+ const out=$('psDriverBundleState');
+ if(!window.kertoDesktop?.available){if(out)out.textContent='Webová verzia: inštalátory sa dajú spúšťať iba v desktopovej aplikácii.';return}
+ try{const d=await window.kertoDesktop.getZebraDriverStatus();const platform=d.platform==='win32'?'Windows':d.platform==='darwin'?'macOS':d.platform;const available=d.platform==='win32'?d.windowsInstallerAvailable:d.platform==='darwin'?d.macInstallerAvailable:false;if(out)out.textContent=platform+': '+(available?'inštalátor Zebra je pribalený k aplikácii.':'inštalátor nie je v tomto zostavení pribalený; použije sa oficiálna stránka Zebra.')}
+ catch(error){if(out)out.textContent='Stav ovládača sa nepodarilo zistiť: '+error.message}
+}
+$('psInstallZebraDriver')?.addEventListener('click',async()=>{const hint=$('psDriverInstallHint');if(!window.kertoDesktop?.available){if(hint)hint.textContent='Inštalácia ovládača vyžaduje desktopovú aplikáciu KERTO CARD.';return}try{const r=await window.kertoDesktop.installZebraDriver();if(hint)hint.textContent=r.message||'Po dokončení inštalácie obnov zoznam tlačiarní.'}catch(error){if(hint)hint.textContent='Inštalácia sa nepodarila: '+error.message}await refreshZebraDriverStatus()});
+$('psDownloadZebraDriver')?.addEventListener('click',async()=>{const hint=$('psDriverInstallHint');try{if(window.kertoDesktop?.available)await window.kertoDesktop.openZebraDriverPage();else window.open('https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html','_blank','noopener');if(hint)hint.textContent='Otvorila sa oficiálna stránka Zebra. Vyber balík podľa svojho operačného systému.'}catch(error){if(hint)hint.textContent='Stránku sa nepodarilo otvoriť: '+error.message}});
+$('psRefreshDriverStatus')?.addEventListener('click',refreshZebraDriverStatus);
+$('psRefreshPrintersAfterDriver')?.addEventListener('click',()=>{refreshKertoZebra();refreshZebraDriverStatus();const hint=$('psDriverInstallHint');if(hint)hint.textContent='Zoznam tlačiarní a dostupnosť inštalátora boli obnovené.'});
+refreshZebraDriverStatus();
+$('psPrintNow')?.addEventListener('click',kertoPrintFromStudio);
+$('psNativePrinter')?.addEventListener('change',refreshKertoZebra);
+window.addEventListener('DOMContentLoaded',()=>setTimeout(refreshKertoZebra,700));
+$('psOpenZebra')?.addEventListener('click',()=>window.kertoShowScreen?.('zebraScreen'));
+
 add('title','NÁZOV KLUBU');let first=active()[0];first.x=8;first.y=14;first.w=65;first.h=20;first.size=34;first.color='#ffffff';
 add('text','ČLENSKÁ KARTA  •  2026');let second=active()[1];second.x=8;second.y=72;second.w=72;second.h=12;second.size=15;second.color='#c9e9e7';
 add('shape');let shape=active()[2];shape.x=82;shape.y=15;shape.w=10;shape.h=22;shape.color='#72d8c5';
@@ -1198,11 +1264,13 @@ document.addEventListener('DOMContentLoaded',()=>{
  trackCardTilt($('heroTiltArea')||document.querySelector('.hero-visual'),document.querySelector('.card-front'));
  trackCardTilt($('card'),$('card'));
 });
-function updateFilterLabels(){$('matteVal').textContent=$('photoMatte').value+' %';$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px';$('hueVal').textContent=$('photoHue').value+'°';$('sepiaVal').textContent=$('photoSepia').value+' %'}
-function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value,hue:+$('photoHue').value,sepia:+$('photoSepia').value,matte:+$('photoMatte').value};updateFilterLabels();render()}
-['photoBrightness','photoContrast','photoSaturation','photoBlur','photoHue','photoSepia','photoMatte'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
+function updateFilterLabels(){$('matteVal').textContent=$('photoMatte').value+' %';$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px';$('hueVal').textContent=$('photoHue').value+'°';$('sepiaVal').textContent=$('photoSepia').value+' %';if($('sharpenVal'))$('sharpenVal').textContent=$('photoSharpen').value+' %';if($('blackPointVal'))$('blackPointVal').textContent=$('photoBlackPoint').value+' %'}
+function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value,hue:+$('photoHue').value,sepia:+$('photoSepia').value,matte:+$('photoMatte').value,sharpen:+$('photoSharpen').value,blackPoint:+$('photoBlackPoint').value};updateFilterLabels();render()}
+['photoBrightness','photoContrast','photoSaturation','photoBlur','photoHue','photoSepia','photoMatte','photoSharpen','photoBlackPoint'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
+$('photoTextClarity')?.addEventListener('change',()=>{card.dataset.textClarity=$('photoTextClarity').value;render()});
+
 document.querySelectorAll('[data-photo-preset]').forEach(btn=>btn.addEventListener('click',()=>{const o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}const presets={natural:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0},matte:{brightness:103,contrast:92,saturate:78,blur:0,hue:0,sepia:5,matte:78},vivid:{brightness:103,contrast:116,saturate:145,blur:0,hue:0,sepia:0,matte:0},cinema:{brightness:94,contrast:128,saturate:112,blur:0,hue:0,sepia:8,matte:12},mono:{brightness:103,contrast:118,saturate:0,blur:0,hue:0,sepia:0,matte:8},warm:{brightness:103,contrast:106,saturate:112,blur:0,hue:350,sepia:18,matte:0},cool:{brightness:101,contrast:108,saturate:105,blur:0,hue:195,sepia:0,matte:0},vintage:{brightness:105,contrast:88,saturate:76,blur:0,hue:8,sepia:30,matte:48}};const f=presets[btn.dataset.photoPreset];Object.assign(o.filters,f);$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue;$('photoSepia').value=f.sepia;$('photoMatte').value=f.matte;updateFilterLabels();render();toast('Filter „'+btn.textContent+'“ použitý')}));
-$('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0};$('photoMatte').value=0;$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
+$('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0,sharpen:0,blackPoint:0};$('photoMatte').value=0;$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
 
 // Uložené štýly sa ukladajú iba v tomto prehliadači.
 function getPresets(){try{return JSON.parse(localStorage.getItem('kertoCardPresets')||'{}')}catch{return {}}}
@@ -1330,6 +1398,20 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 .premium-effects h3{color:#a6f2e5}
 .hero-visual.pointer-active .card-front{filter:drop-shadow(0 24px 34px #0009)}
 @media(prefers-reduced-motion:reduce){.card-front,.card-back,.card-front:before,.card-front:after,.mock-holo,#card.surface-holo:after,#card.surface-prism:after{animation:none!important;transition:none!important}}
+
+.layout{grid-template-columns:280px minmax(300px,1fr) 280px}
+@media(min-width:1100px){
+ .layout{grid-template-columns:54px minmax(300px,1fr) 280px;transition:grid-template-columns .22s ease}
+ .layout>.panel:first-child{position:relative;z-index:25;width:54px;overflow:hidden;white-space:nowrap;padding:12px 7px;transition:width .22s ease,padding .22s ease;cursor:ew-resize}
+ .layout>.panel:first-child:hover,.layout>.panel:first-child:focus-within,.layout>.panel:first-child.pinned{width:280px;padding:14px;white-space:normal;overflow:auto;box-shadow:16px 0 45px #0008}
+ .layout:has(>.panel:first-child:hover),.layout:has(>.panel:first-child:focus-within),.layout:has(>.panel:first-child.pinned){grid-template-columns:280px minmax(300px,1fr) 280px}
+ .layout>.panel:first-child:not(:hover):not(:focus-within):not(.pinned)>:not(h2){opacity:0;pointer-events:none}
+ .layout>.panel:first-child>h2{writing-mode:vertical-rl;transform:rotate(180deg);margin:8px auto;letter-spacing:2px}
+}
+#card .obj:not(:has(img)){text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+#card .obj img{image-rendering:auto}
+#card[data-text-clarity="crisp"] .obj:not(:has(img)){text-rendering:geometricPrecision;text-shadow:0 0 .18px currentColor}
+#card[data-text-clarity="smooth"] .obj:not(:has(img)){text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 
 </style>
 <script>
@@ -1572,6 +1654,30 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 .asset-empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#9fb1c7}.asset-empty>div{font-size:42px;color:#9b9ce9}.asset-empty h3{color:#edf5ff}
 @media(max-width:700px){.assets-intro{align-items:flex-start;flex-direction:column}.asset-filterbar{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-card>img{height:120px}.asset-actions button{flex:1}}
 </style>
+<style>
+/* Cut-out editor is docked over the card workspace, not detached as a page-level dialog. */
+.workspace{position:relative}
+.kerto-modal.cutout-inline{position:absolute;inset:0;z-index:40;display:block;overflow:auto;padding:10px;background:rgba(4,9,16,.94);border:1px solid #4c746f;border-radius:16px}
+.kerto-modal.cutout-inline[hidden]{display:none}
+.kerto-modal.cutout-inline .kerto-modal-card{width:100%;max-width:none;max-height:none;min-height:100%;overflow:visible;border-color:#4c746f;background:linear-gradient(145deg,#101e2c,#0b121d);box-shadow:none}
+.kerto-modal.cutout-inline .kerto-modal-head h2{color:#9be9d9}
+.kerto-modal.cutout-inline .cutout-stage{max-height:50vh;min-height:260px}
+.kerto-modal.cutout-inline .cutout-stage canvas{max-width:100%;height:auto}
+@media(max-width:650px){.kerto-modal.cutout-inline{padding:6px}.kerto-modal.cutout-inline .kerto-modal-card{padding:10px}.kerto-modal.cutout-inline .cutout-stage{max-height:42vh;min-height:190px}}
+</style>
+<script>
+/* Dock selection, eraser, crop and alpha tools directly over the card workspace. */
+(()=>{
+ const modal=document.getElementById('cutoutModal'),workspace=document.querySelector('#studioScreen .workspace');
+ if(!modal||!workspace)return;
+ const originalParent=modal.parentNode;
+ function dock(){workspace.appendChild(modal);modal.classList.add('cutout-inline')}
+ function undock(){modal.classList.remove('cutout-inline');if(originalParent&&!originalParent.contains(modal))originalParent.appendChild(modal)}
+ document.getElementById('openCutout')?.addEventListener('click',dock,true);
+ ['closeCutout','applyCutout','applyTransparentCutout'].forEach(id=>document.getElementById(id)?.addEventListener('click',undock,true));
+})();
+</script>
+
 <script>
 // PDF Studio logic is consolidated in the page-level PDF Workbench below.
 </script>
@@ -2408,5 +2514,7 @@ window.kertoDriveRefresh=refresh;refresh();
 <script src="assets/kerto-holo-layer-studio.js"></script>
 <script src="assets/kerto-photo-only-studio.js"></script>
 <script src="assets/kerto-bitmap-foil-studio.js"></script>
+<script src="assets/kerto-ribbon-studio.js"></script>
 </body>
 </html>
+

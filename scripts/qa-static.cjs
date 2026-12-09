@@ -48,6 +48,8 @@ check(/function moveLayer\(direction\)/.test(html) && /id="layerUp"/.test(html) 
 check(/id="propOpacity"/.test(html), 'Layer opacity control is missing.');
 check(/id="transparentMode"/.test(html), 'Transparent card-preview control is missing.');
 check(/id="logoImage"/.test(html), 'Image import control is missing.');
+check(/id="psInstallZebraDriver"/.test(html) && /getZebraDriverStatus/.test(html), 'Zebra driver install/status controls are missing.');
+check(/id="psDriverBundleState"/.test(html), 'Zebra driver bundle status is missing.');
 check(/id="printStudioScreen"/.test(html) && /id="zebraScreen"/.test(html), 'Print Studio or Zebra screen is missing.');
 check(/id="ksToPrintStudio"/.test(html) && /window\.kertoTransferToPrintStudio/.test(html), 'Studio-to-Print-Studio transfer action is missing.');
 check(/id="psPreviewFront"/.test(html) && /id="psPreviewBack"/.test(html), 'Print Studio front/back design previews are missing.');

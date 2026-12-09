@@ -1,0 +1,32 @@
+
+/* KERTO CARD — Ribbon & Print Layer Studio */
+.ribbon-studio{margin:16px 0;border:1px solid #8c6a27;border-radius:16px;padding:16px;background:linear-gradient(145deg,#18140d,#090909);box-shadow:0 14px 38px #0009}
+.ribbon-studio .rs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ribbon-studio .rs-kicker{font-size:9px;letter-spacing:1.6px;color:#d8ad45}
+.ribbon-studio h2,.ribbon-studio h3{color:#f2d58b!important;margin:5px 0}
+.ribbon-studio .rs-muted{font-size:11px;color:#c4b58f;line-height:1.55}
+.ribbon-studio .rs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:14px;margin-top:12px}
+.ribbon-studio .rs-box{border:1px solid #59451e;border-radius:12px;background:#0d0c09;padding:12px;min-width:0}
+.ribbon-studio select,.ribbon-studio input{max-width:100%}
+.ribbon-studio .rs-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;margin:12px 0}
+.ribbon-studio .rs-panel{border:1px solid #6b5528;border-radius:8px;padding:9px 5px;text-align:center;background:#19160f;min-width:0}
+.ribbon-studio .rs-panel strong{display:block;font-size:19px;color:#f8e6b5}
+.ribbon-studio .rs-panel small{display:block;font-size:9px;color:#c6b68f;line-height:1.35;margin-top:4px}
+.ribbon-studio .rs-panel.active{border-color:#f1cc66;box-shadow:0 0 0 1px #f1cc6644,0 0 15px #d8ad4522;background:#30230d}
+.ribbon-studio .rs-panel button{padding:3px 6px;min-height:26px;font-size:10px;margin-top:6px}
+.ribbon-studio .rs-card-preview{position:relative;aspect-ratio:85.6/53.98;border:1px solid #a17b32;border-radius:12px;overflow:hidden;background:#15110a;display:grid;place-items:center}
+.ribbon-studio .rs-card-preview img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.ribbon-studio .rs-card-preview canvas{width:100%;height:100%;position:absolute;inset:0}
+.ribbon-studio .rs-card-preview .rs-empty{font-size:11px;color:#c4b58f;padding:12px;text-align:center}
+.ribbon-studio .rs-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.ribbon-studio .rs-tools button,.ribbon-studio .rs-tools label{font-size:11px}
+.ribbon-studio .rs-panel-help{font-size:11px;line-height:1.55;color:#e7dcc0;margin-top:8px;min-height:54px}
+.ribbon-studio .rs-tag{display:inline-block;border:1px solid #806126;border-radius:999px;padding:4px 8px;font-size:9px;color:#e8ca7e}
+.ribbon-studio .rs-note{border-left:2px solid #d8ad45;padding:8px 10px;background:#171208;color:#cdbb92;font-size:10px;line-height:1.55;margin-top:10px}
+.ribbon-studio .rs-panel-list{display:grid;gap:7px}
+.ribbon-studio .rs-panel-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid #44371d;border-radius:8px}
+.ribbon-studio .rs-panel-row input{width:16px;min-height:16px}
+.ribbon-studio .rs-panel-row b{font-size:11px;color:#f2e4c2}
+.ribbon-studio .rs-panel-row small{display:block;font-size:9px;color:#b7a77e;line-height:1.4}
+.ribbon-studio .rs-panel-row button{font-size:10px;padding:5px 7px;min-height:28px}
+@media(max-width:760px){.ribbon-studio .rs-grid{grid-template-columns:1fr}.ribbon-studio{padding:11px}.ribbon-studio .rs-panels{grid-template-columns:repeat(3,minmax(0,1fr))}}
