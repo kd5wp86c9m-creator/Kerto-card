@@ -750,7 +750,7 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
     <div class="field"><label for="propHeight">Výška (%)</label><input type="number" id="propHeight" min="2" max="300" step="0.5"></div>
    </div>
    <label class="toggleline" id="aspectLockRow"><input type="checkbox" id="lockAspect" checked> Zamknúť pomer strán fotografie</label>
-   <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="25" max="500" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
+   <div class="field" id="imageZoomField" hidden><label for="imageZoom">Priblíženie fotografie</label><input type="range" id="imageZoom" min="10" max="800" value="100"><span class="small" id="imageZoomValue">100 %</span><p class="small">Fotografiu môžeš zväčšiť aj za okraje karty a posúvať ju pre výrez.</p></div>
    <div class="row" id="imageFitActions" hidden><button type="button" id="fitImageCover">Vyplniť celú kartu</button><button type="button" id="fitImageContain">Zobraziť celú fotku</button></div>
    <div class="field"><label for="propOpacity">Priehľadnosť vrstvy</label><input type="range" id="propOpacity" min="0" max="100" value="100"><span class="small" id="propOpacityValue">100 % – nepriehľadná</span><p class="small">Zníž priehľadnosť hornej vrstvy a postupne sa ukáže obrázok pod ňou. Pri 0 % je vrstva úplne priehľadná.</p></div>
    <div class="field"><label for="propRotation">Otočenie (stupne)</label><input type="number" id="propRotation" min="-180" max="180" value="0"></div>
@@ -1006,7 +1006,7 @@ $('bgImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage
   active().unshift(o);bgImgs[side]=null;render();select(o.id);toast('Pozadie pridané ako spodná vrstva – ďalšie obrázky budú nad ním');
  };probe.onerror=()=>toast('Obrázok pozadia sa nepodarilo načítať');probe.src=src;
  });e.target.value=''};
-$('logoImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{const probe=new Image();probe.onload=()=>{let o=make('image');o.src=src;o.text=file.name;const cardRect=card.getBoundingClientRect();const ar=(probe.naturalWidth/probe.naturalHeight)*(cardRect.height/cardRect.width);o.w=36;o.h=36/Math.max(.05,ar);o.x=32;o.y=Math.max(0,(100-o.h)/2);o.fit='contain';o.lockAspect=true;o.aspectRatio=ar;active().push(o);render();select(o.id);toast('Fotografia pridaná ako samostatná vrstva')};probe.onerror=()=>toast('Obrázok sa nepodarilo načítať');probe.src=src});e.target.value=''};
+$('logoImage').onchange=e=>{const file=e.target.files[0];if(!file)return;loadImage(file,src=>{const probe=new Image();probe.onload=()=>{let o=make('image');o.src=src;o.text=file.name;const cardRect=card.getBoundingClientRect();const ar=(probe.naturalWidth/probe.naturalHeight)*(cardRect.height/cardRect.width);o.w=72;o.h=o.w/Math.max(.05,ar);if(o.h>82){o.h=82;o.w=o.h*ar}o.x=(100-o.w)/2;o.y=(100-o.h)/2;o.fit='contain';o.lockAspect=true;o.aspectRatio=ar;o.baseW=o.w;o.baseH=o.h;o.zoom=100;active().push(o);render();select(o.id);toast('Fotografia vložená vo väčšom náhľade – môžeš ju zväčšiť, zmenšiť a presúvať')};probe.onerror=()=>toast('Obrázok sa nepodarilo načítať');probe.src=src});e.target.value=''};
 function moveLayer(direction){
  let arr=active(),i=arr.findIndex(x=>x.id===selected);
  if(i<0)return;
@@ -1153,53 +1153,38 @@ $('psExportPng')?.addEventListener('click',async()=>{const choice=$('printStudio
 $('psExportBothPng')?.addEventListener('click',async()=>{await exportPNG('front');await exportPNG('back')});
 $('psExportPdf')?.addEventListener('click',()=>{const choice=$('printStudioSides').value;printCardSides(choice==='both'?['front','back']:[choice])});
 $('psExportBothPdf')?.addEventListener('click',()=>printCardSides(['front','back']));
-const KERTO_ZEBRA_BRIDGE='http://127.0.0.1:17843';
-async function kertoBridgeRequest(path,options={}){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
- try{const response=await fetch(KERTO_ZEBRA_BRIDGE+path,{...options,signal:controller.signal,headers:{'Content-Type':'application/json',...(options.headers||{})}});const data=await response.json();if(!response.ok)throw new Error(data.error||('HTTP '+response.status));return data}
- finally{clearTimeout(timer)}
-}
 async function refreshKertoZebra(){
  const state=$('psBridgeState'),status=$('psPrinterStatus'),select=$('psNativePrinter');
- if(state)state.textContent='Kontrolujem…';
- try{
-  const health=await kertoBridgeRequest('/api/health');
-  if(state)state.textContent='Pripojené · '+health.version+' · x86';
-  const result=await kertoBridgeRequest('/api/printers');
-  const printers=result.printers||[],previous=select?.value;
-  if(select){select.replaceChildren();printers.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)});
-   if(previous&&printers.includes(previous))select.value=previous;
-   else{const zebra=printers.find(n=>/ZC300|Zebra/i.test(n));if(zebra)select.value=zebra}
-   if(!printers.length){const option=document.createElement('option');option.value='';option.textContent='Windows nenašiel nainštalovanú tlačiareň';select.appendChild(option)}
-  }
-  if(select?.value){
-   const s=await kertoBridgeRequest('/api/status?printer='+encodeURIComponent(select.value));
-   if(status)status.textContent=(s.connected?'Windows eviduje: ':'Tlačiareň nie je dostupná: ')+select.value+' · '+(s.statusText||'')+' · port: '+(s.interfaceName||'nezistený')+' · ovládač: '+(s.driverVersion||'nezistený');
-  }else if(status)status.textContent='Most beží, ale vo Windows nie je nainštalovaná žiadna tlačiareň.';
- }catch(error){
-  if(state)state.textContent='Nepripojené · spusti KERTO Zebra Control';
-  if(status)status.textContent='Lokálny most nie je dostupný. V desktopovej aplikácii musí byť spustený KERTO Zebra Control a nainštalovaný ovládač Zebra. ('+error.message+')';
+ if(state)state.textContent=window.kertoDesktop?.available?'Natívne tlačenie · '+(window.kertoDesktop.platform||'desktop'):'Webový režim';
+ if(!window.kertoDesktop?.available){
+  if(status)status.textContent='Priama tlač je dostupná v desktopovej verzii KERTO CARD. V prehliadači sa použije systémový tlačový dialóg.';
+  if(select){select.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='Otvorte desktopovú aplikáciu';select.appendChild(option)}
+  return;
  }
+ try{
+  const result=await window.kertoDesktop.getPrinters();
+  const printers=result.printers||[],previous=select?.value;
+  if(select){select.replaceChildren();printers.forEach(p=>{const option=document.createElement('option');option.value=p.name;option.textContent=p.displayName&&p.displayName!==p.name?p.displayName+' ('+p.name+')':p.name;select.appendChild(option)});
+   if(previous&&printers.some(p=>p.name===previous))select.value=previous;
+   else{const zebra=printers.find(p=>/ZC300|Zebra/i.test(p.name+' '+(p.displayName||'')));if(zebra)select.value=zebra.name}
+   if(!printers.length){const option=document.createElement('option');option.value='';option.textContent='Systém nenašiel nainštalovanú tlačiareň';select.appendChild(option)}
+  }
+  if(status)status.textContent=select?.value?'Tlačiareň dostupná cez '+(window.kertoDesktop.platform==='darwin'?'macOS':'Windows')+' tlačový systém: '+select.value:'Nenašla sa nainštalovaná tlačiareň. Najprv nainštaluj systémový ovládač Zebra ZC300.';
+ }catch(error){if(status)status.textContent='Nepodarilo sa načítať systémové tlačiarne: '+error.message}
 }
 async function kertoPrintFromStudio(){
  const printer=$('psNativePrinter')?.value,choice=$('printStudioSides')?.value||'both',button=$('psPrintNow');
- if(!printer){toast('Najskôr vyber nainštalovanú Zebra tlačiareň');return}
+ if(!window.kertoDesktop?.available){toast('Priama tlač vyžaduje desktopovú verziu KERTO CARD');return}
+ if(!printer){toast('Najskôr nainštaluj a vyber tlačiareň v systéme');return}
  if(button){button.disabled=true;button.textContent='Odosielam…'}
  try{
   const settings={dpi:300,mmW:85.6,mmH:53.98,W:Math.round(85.6/25.4*300),H:Math.round(53.98/25.4*300)};
-  let frontCanvas,backPngBase64='';
-  if(choice==='back'){
-   frontCanvas=document.createElement('canvas');frontCanvas.width=settings.W;frontCanvas.height=settings.H;
-   const blank=frontCanvas.getContext('2d');blank.fillStyle='#ffffff';blank.fillRect(0,0,settings.W,settings.H);
-   const backCanvas=await renderExportCanvas('back',settings);backPngBase64=backCanvas.toDataURL('image/png').split(',')[1];
-  }else{
-   frontCanvas=await renderExportCanvas('front',settings);
-   if(choice==='both'){const backCanvas=await renderExportCanvas('back',settings);backPngBase64=backCanvas.toDataURL('image/png').split(',')[1]}
-  }
-  const frontPngBase64=frontCanvas.toDataURL('image/png').split(',')[1]
-  const result=await kertoBridgeRequest('/api/print',{method:'POST',body:JSON.stringify({printer,frontPngBase64,backPngBase64})});
-  toast(result.message||'Tlačová úloha odovzdaná Windows ovládaču');
-  if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha prijatá Windows tlačovým systémom pre '+printer+'. Fyzickú tlač potvrď na tlačiarni.';
+  const sides=choice==='both'?['front','back']:[choice];
+  const pages=[];
+  for(const which of sides){const canvas=await renderExportCanvas(which,settings);pages.push(canvas.toDataURL('image/png').split(',')[1])}
+  const result=await window.kertoDesktop.printCards({printerName:printer,pages,duplex:sides.length===2,cardWidthMicrons:85600,cardHeightMicrons:53980});
+  toast(result.message||'Tlačová úloha odovzdaná systémovému ovládaču');
+  if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha odovzdaná '+printer+' cez natívny tlačový systém. Skontroluj nastavenia média a duplexu v ovládači Zebra.';
  }catch(error){toast('Tlač sa nepodarila: '+error.message);if($('psPrinterStatus'))$('psPrinterStatus').textContent='Chyba tlače: '+error.message}
  finally{if(button){button.disabled=false;button.textContent='Odoslať kartu na tlač'}}
 }
