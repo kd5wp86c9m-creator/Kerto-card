@@ -1,5 +1,7 @@
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
+const { spawn } = require('node:child_process');
 
 let mainWindow = null;
 
@@ -31,6 +33,43 @@ function createWindow() {
   });
   mainWindow.on('closed', () => { mainWindow = null; });
 }
+
+
+function zebraDriverStatus() {
+  const base = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..', 'drivers');
+  const win = path.join(base, 'windows', 'DZCG.01.11.00.00.exe');
+  const mac = path.join(base, 'macos', 'Signed_Zebra_ZC_Card_Printer_Mac_Driver-DZCG.1.0.10.0.pkg');
+  return { platform: process.platform, windowsInstallerAvailable: fs.existsSync(win), macInstallerAvailable: fs.existsSync(mac), windowsInstallerPath: fs.existsSync(win) ? win : null, macInstallerPath: fs.existsSync(mac) ? mac : null };
+}
+
+ipcMain.handle('kerto:zebra-driver-status', async () => zebraDriverStatus());
+
+ipcMain.handle('kerto:install-zebra-driver', async () => {
+  const status = zebraDriverStatus();
+  if (process.platform === 'win32') {
+    if (!status.windowsInstallerAvailable) {
+      const url = 'https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html';
+      await shell.openExternal(url);
+      return { success: false, bundled: false, message: 'Inštalátor nie je pribalený. Otvorila sa oficiálna podpora Zebra.' };
+    }
+    const file = status.windowsInstallerPath.replace(/'/g, "''");
+    return await new Promise((resolve, reject) => {
+      const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "Start-Process -FilePath '" + file + "' -Verb RunAs -Wait"], { windowsHide: true });
+      child.once('error', reject);
+      child.once('exit', code => code === 0 ? resolve({ success: true, bundled: true, message: 'Inštalátor Zebra sa ukončil. Obnov zoznam tlačiarní.' }) : reject(new Error('Inštalátor Zebra skončil s kódom ' + code + '.')));
+    });
+  }
+  if (process.platform === 'darwin') {
+    if (!status.macInstallerAvailable) {
+      await shell.openExternal('https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html');
+      return { success: false, bundled: false, message: 'Mac PKG nie je pribalený. Otvorila sa oficiálna podpora Zebra.' };
+    }
+    const error = await shell.openPath(status.macInstallerPath);
+    if (error) throw new Error(error);
+    return { success: true, bundled: true, message: 'Otvoril sa inštalátor Zebra pre macOS.' };
+  }
+  throw new Error('Inštalácia ovládača je podporovaná iba v desktopovej verzii Windows a macOS.');
+});
 
 ipcMain.handle('kerto:open-zebra-driver', async () => {
   const url = 'https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html';
