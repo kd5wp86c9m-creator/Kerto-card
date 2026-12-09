@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('kertoDesktop', {
   platform: process.platform,
   getPrinters: () => ipcRenderer.invoke('kerto:printers'),
   openZebraDriverPage: () => ipcRenderer.invoke('kerto:open-zebra-driver'),
+  getZebraDriverStatus: () => ipcRenderer.invoke('kerto:zebra-driver-status'),
+  installZebraDriver: () => ipcRenderer.invoke('kerto:install-zebra-driver'),
   printCards: (payload) => ipcRenderer.invoke('kerto:print-cards', payload)
 });
 
