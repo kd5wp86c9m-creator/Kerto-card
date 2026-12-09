@@ -1,27 +1,28 @@
-KERTO CARD – Zebra ZC300 Windows Driver
-========================================
+KERTO CARD – Zebra ZC300 Driver Packages
+==========================================
 
-Supported target: Windows 7, 32-bit (x86)
-Official driver package: DZCG.01.11.00.00.exe
-Approximate download size: 41 MB
-Vendor release: April 2024
+The desktop application supports optional vendor-driver packaging.
 
-The Zebra ZC100/300 support page lists Windows 7 (32-bit and 64-bit)
-as a compatible operating system for this driver.
+Windows package:
+  DZCG.01.11.00.00.exe
+  Place at drivers/windows/DZCG.01.11.00.00.exe
 
-Download only from Zebra:
+macOS package:
+  Signed_Zebra_ZC_Card_Printer_Mac_Driver-DZCG.1.0.10.0.pkg
+  Place at drivers/macos/Signed_Zebra_ZC_Card_Printer_Mac_Driver-DZCG.1.0.10.0.pkg
+
+When present at build time, these files are copied into the desktop installer.
+The Print Studio checks the actual packaged files before offering local installation.
+If a package is absent, the app opens Zebra's official support page instead.
+
+Official support:
 https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html
 
-Installation:
-1. Disconnect the ZC300 USB cable from the PC.
-2. Download DZCG.01.11.00.00.exe from the Zebra support page.
-3. Run the installer as Administrator.
-4. Follow the installer's instructions; connect the printer when prompted.
-5. Restart Windows if requested.
-6. Open KERTO CARD > Tlačové štúdio > Zebra ZC300 and refresh printers.
+Installation guidance:
+- Disconnect the printer USB cable before installing the driver.
+- On Windows, approve the administrator prompt.
+- On macOS, complete the signed PKG installer and approve any required system prompts.
+- Reconnect the printer only when the installer instructs you to do so, then refresh printers in KERTO CARD.
 
 Important:
-The driver installer is not redistributed inside KERTO CARD. It is supplied
-and licensed by Zebra Technologies; download it directly from Zebra.
-KERTO CARD only provides the official download link and printer detection
-through the installed Windows print system.
+Vendor installers are not committed to this repository. The supplied Windows EXE and macOS PKG must be staged in the paths above before building if they are to be bundled. KERTO CARD does not claim an installer is bundled when the file is absent.
