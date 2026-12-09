@@ -638,10 +638,12 @@ body[data-screen="studioScreen"] .workspace{position:sticky;top:78px;align-self:
    <p class="small" id="psPrinterStatus" role="status">Stav tlačiarne sa ešte nenačítal.</p>
    <p class="small">Desktopová aplikácia odošle pripravené PNG priamo do systémového tlačového rozhrania Windows alebo macOS a použije nainštalovaný ovládač Zebra. Dostupnosť pásky, chybové kódy firmvéru a pokročilé nastavenia zatiaľ vyžadujú samostatnú integráciu Zebra SDK.</p>
    <div class="toolbox" style="margin-top:12px">
-    <h3 style="margin-top:0">4. Ovládač Zebra ZC300 pre Windows 7</h3>
-    <p class="small">Oficiálny balík výrobcu: <b>DZCG.01.11.00.00.exe</b> · približne 41 MB. Zebra uvádza podporu Windows 7 v 32-bit aj 64-bit verzii. Ovládač nie je vložený do inštalátora KERTO; otvorí sa oficiálna stránka Zebra, aby sa stiahol priamo od výrobcu.</p>
-    <div class="row"><button type="button" class="primary" id="psDownloadZebraDriver">Stiahnuť ovládač od Zebra</button><button type="button" id="psRefreshPrintersAfterDriver">Skontrolovať po inštalácii</button></div>
-    <p class="small" id="psDriverInstallHint" role="status">Pred inštaláciou odpoj USB kábel tlačiarne. Spusti ovládač ako správca a pripoj ZC300 až vtedy, keď ťa inštalátor vyzve.</p>
+    <h3 style="margin-top:0">4. Inštalácia ovládača Zebra ZC300</h3>
+    <p class="small">Windows: <b>DZCG.01.11.00.00.exe</b> · macOS: <b>Signed_Zebra_ZC_Card_Printer_Mac_Driver-DZCG.1.0.10.0.pkg</b>. KERTO overí, či je inštalátor skutočne pribalený k aplikácii. Ak nie je, otvorí oficiálnu podporu Zebra.</p>
+    <div class="row"><button type="button" class="primary" id="psInstallZebraDriver">Nainštalovať ovládač pre tento systém</button><button type="button" id="psDownloadZebraDriver">Otvoriť oficiálnu podporu Zebra</button></div>
+    <div class="row"><button type="button" id="psRefreshDriverStatus">Overiť dostupnosť inštalátora</button><button type="button" id="psRefreshPrintersAfterDriver">Znovu skontrolovať tlačiareň</button></div>
+    <p class="small" id="psDriverInstallHint" role="status">Pred inštaláciou odpoj USB kábel. Windows inštalátor vyžiada oprávnenie správcu; na Macu potvrď inštaláciu v macOS.</p>
+    <p class="small" id="psDriverBundleState" role="status">Stav pribalených ovládačov sa ešte nenačítal.</p>
    </div>
    <button type="button" id="psOpenZebra">Otvoriť pracovisko Zebra ZC300</button>
   </div>
@@ -1194,15 +1196,19 @@ async function kertoPrintFromStudio(){
   const result=await window.kertoDesktop.printCards({printerName:printer,pages,duplex:sides.length===2,cardWidthMicrons:85600,cardHeightMicrons:53980});
   toast(result.message||'Tlačová úloha odovzdaná systémovému ovládaču');
   if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha odovzdaná '+printer+' cez natívny tlačový systém. Skontroluj nastavenia média a duplexu v ovládači Zebra.';
- }catch(error){toast('Tlač sa nepodarila: '+error.message);if($('psPrinterStatus'))$('psPrinterStatus').textContent='Chyba tlače: '+error.message}
- finally{if(button){button.disabled=false;button.textContent='Odoslať kartu na tlač'}}
+ }catch(erroasync function refreshZebraDriverStatus(){
+ const out=$('psDriverBundleState');
+ if(!window.kertoDesktop?.available){if(out)out.textContent='Webová verzia: inštalátory sa dajú spúšťať iba v desktopovej aplikácii.';return}
+ try{const d=await window.kertoDesktop.getZebraDriverStatus();const platform=d.platform==='win32'?'Windows':d.platform==='darwin'?'macOS':d.platform;const available=d.platform==='win32'?d.windowsInstallerAvailable:d.platform==='darwin'?d.macInstallerAvailable:false;if(out)out.textContent=platform+': '+(available?'inštalátor Zebra je pribalený k aplikácii.':'inštalátor nie je v tomto zostavení pribalený; použije sa oficiálna stránka Zebra.')}
+ catch(error){if(out)out.textContent='Stav ovládača sa nepodarilo zistiť: '+error.message}
 }
-$('psRefreshPrinters')?.addEventListener('click',refreshKertoZebra);
-$('psDownloadZebraDriver')?.addEventListener('click',async()=>{
- const hint=$('psDriverInstallHint');
- if(!window.kertoDesktop?.available){if(hint)hint.textContent='Otváram oficiálnu stránku Zebra. Stiahni DZCG.01.11.00.00.exe pre Windows 7 (32-bit).';window.open('https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html','_blank','noopener');return}
- try{await window.kertoDesktop.openZebraDriverPage();if(hint)hint.textContent='Otvorila sa oficiálna stránka Zebra. Vyber Windows Driver DZCG.01.11.00.00.exe (41 MB).'}
- catch(error){if(hint)hint.textContent='Stránku sa nepodarilo otvoriť: '+error.message}
+$('psInstallZebraDriver')?.addEventListener('click',async()=>{const hint=$('psDriverInstallHint');if(!window.kertoDesktop?.available){if(hint)hint.textContent='Inštalácia ovládača vyžaduje desktopovú aplikáciu KERTO CARD.';return}try{const r=await window.kertoDesktop.installZebraDriver();if(hint)hint.textContent=r.message||'Po dokončení inštalácie obnov zoznam tlačiarní.'}catch(error){if(hint)hint.textContent='Inštalácia sa nepodarila: '+error.message}await refreshZebraDriverStatus()});
+$('psDownloadZebraDriver')?.addEventListener('click',async()=>{const hint=$('psDriverInstallHint');try{if(window.kertoDesktop?.available)await window.kertoDesktop.openZebraDriverPage();else window.open('https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html','_blank','noopener');if(hint)hint.textContent='Otvorila sa oficiálna stránka Zebra. Vyber balík podľa svojho operačného systému.'}catch(error){if(hint)hint.textContent='Stránku sa nepodarilo otvoriť: '+error.message}});
+$('psRefreshDriverStatus')?.addEventListener('click',refreshZebraDriverStatus);
+$('psRefreshPrintersAfterDriver')?.addEventListener('click',()=>{refreshKertoZebra();refreshZebraDriverStatus();const hint=$('psDriverInstallHint');if(hint)hint.textContent='Zoznam tlačiarní a dostupnosť inštalátora boli obnovené.'});
+refreshZebraDriverStatus();
+
+rilo otvoriť: '+error.message}
 });
 $('psRefreshPrintersAfterDriver')?.addEventListener('click',()=>{refreshKertoZebra();const hint=$('psDriverInstallHint');if(hint)hint.textContent='Zoznam tlačiarní bol obnovený. Ak ZC300 nevidíš, dokonči inštaláciu ovládača a skontroluj USB pripojenie.'});
 
