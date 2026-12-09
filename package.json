@@ -51,6 +51,12 @@
         "dmg"
       ],
       "category": "public.app-category.graphics-design"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "installer/Zebra-ZC300-Driver-README.txt",
+        "to": "drivers/Zebra-ZC300-Driver-README.txt"
+      }
+    ]
   }
-}
+}\n
