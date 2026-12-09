@@ -3,7 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('kertoDesktop', {
   available: true,
   platform: process.platform,
-  getPrinters: () => ipcRenderer.invoke('kerto:printers'),\n  openZebraDriverPage: () => ipcRenderer.invoke('kerto:open-zebra-driver'),
+  getPrinters: () => ipcRenderer.invoke('kerto:printers'),
+  openZebraDriverPage: () => ipcRenderer.invoke('kerto:open-zebra-driver'),
   printCards: (payload) => ipcRenderer.invoke('kerto:print-cards', payload)
 });
 
