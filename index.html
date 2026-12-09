@@ -1617,6 +1617,30 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 .asset-empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#9fb1c7}.asset-empty>div{font-size:42px;color:#9b9ce9}.asset-empty h3{color:#edf5ff}
 @media(max-width:700px){.assets-intro{align-items:flex-start;flex-direction:column}.asset-filterbar{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-card>img{height:120px}.asset-actions button{flex:1}}
 </style>
+<style>
+/* Cut-out editor is docked over the card workspace, not detached as a page-level dialog. */
+.workspace{position:relative}
+.kerto-modal.cutout-inline{position:absolute;inset:0;z-index:40;display:block;overflow:auto;padding:10px;background:rgba(4,9,16,.94);border:1px solid #4c746f;border-radius:16px}
+.kerto-modal.cutout-inline[hidden]{display:none}
+.kerto-modal.cutout-inline .kerto-modal-card{width:100%;max-width:none;max-height:none;min-height:100%;overflow:visible;border-color:#4c746f;background:linear-gradient(145deg,#101e2c,#0b121d);box-shadow:none}
+.kerto-modal.cutout-inline .kerto-modal-head h2{color:#9be9d9}
+.kerto-modal.cutout-inline .cutout-stage{max-height:50vh;min-height:260px}
+.kerto-modal.cutout-inline .cutout-stage canvas{max-width:100%;height:auto}
+@media(max-width:650px){.kerto-modal.cutout-inline{padding:6px}.kerto-modal.cutout-inline .kerto-modal-card{padding:10px}.kerto-modal.cutout-inline .cutout-stage{max-height:42vh;min-height:190px}}
+</style>
+<script>
+/* Dock selection, eraser, crop and alpha tools directly over the card workspace. */
+(()=>{
+ const modal=document.getElementById('cutoutModal'),workspace=document.querySelector('#studioScreen .workspace');
+ if(!modal||!workspace)return;
+ const originalParent=modal.parentNode;
+ function dock(){workspace.appendChild(modal);modal.classList.add('cutout-inline')}
+ function undock(){modal.classList.remove('cutout-inline');if(originalParent&&!originalParent.contains(modal))originalParent.appendChild(modal)}
+ document.getElementById('openCutout')?.addEventListener('click',dock,true);
+ ['closeCutout','applyCutout','applyTransparentCutout'].forEach(id=>document.getElementById(id)?.addEventListener('click',undock,true));
+})();
+</script>
+
 <script>
 // PDF Studio logic is consolidated in the page-level PDF Workbench below.
 </script>
@@ -2456,3 +2480,4 @@ window.kertoDriveRefresh=refresh;refresh();
 <script src="assets/kerto-ribbon-studio.js"></script>
 </body>
 </html>
+
