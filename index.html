@@ -1249,6 +1249,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 function updateFilterLabels(){$('matteVal').textContent=$('photoMatte').value+' %';$('brightnessVal').textContent=$('photoBrightness').value+' %';$('contrastVal').textContent=$('photoContrast').value+' %';$('saturationVal').textContent=$('photoSaturation').value+' %';$('blurVal').textContent=$('photoBlur').value+' px';$('hueVal').textContent=$('photoHue').value+'°';$('sepiaVal').textContent=$('photoSepia').value+' %';if($('sharpenVal'))$('sharpenVal').textContent=$('photoSharpen').value+' %';if($('blackPointVal'))$('blackPointVal').textContent=$('photoBlackPoint').value+' %'}
 function applyPhotoFilters(){let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}o.filters={brightness:+$('photoBrightness').value,contrast:+$('photoContrast').value,saturate:+$('photoSaturation').value,blur:+$('photoBlur').value,hue:+$('photoHue').value,sepia:+$('photoSepia').value,matte:+$('photoMatte').value,sharpen:+$('photoSharpen').value,blackPoint:+$('photoBlackPoint').value};updateFilterLabels();render()}
 ['photoBrightness','photoContrast','photoSaturation','photoBlur','photoHue','photoSepia','photoMatte','photoSharpen','photoBlackPoint'].forEach(id=>$(id).addEventListener('input',()=>{updateFilterLabels();applyPhotoFilters()}));
+$('photoTextClarity')?.addEventListener('change',()=>{card.dataset.textClarity=$('photoTextClarity').value;render()});
+
 document.querySelectorAll('[data-photo-preset]').forEach(btn=>btn.addEventListener('click',()=>{const o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu na karte');return}const presets={natural:{brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0},matte:{brightness:103,contrast:92,saturate:78,blur:0,hue:0,sepia:5,matte:78},vivid:{brightness:103,contrast:116,saturate:145,blur:0,hue:0,sepia:0,matte:0},cinema:{brightness:94,contrast:128,saturate:112,blur:0,hue:0,sepia:8,matte:12},mono:{brightness:103,contrast:118,saturate:0,blur:0,hue:0,sepia:0,matte:8},warm:{brightness:103,contrast:106,saturate:112,blur:0,hue:350,sepia:18,matte:0},cool:{brightness:101,contrast:108,saturate:105,blur:0,hue:195,sepia:0,matte:0},vintage:{brightness:105,contrast:88,saturate:76,blur:0,hue:8,sepia:30,matte:48}};const f=presets[btn.dataset.photoPreset];Object.assign(o.filters,f);$('photoBrightness').value=f.brightness;$('photoContrast').value=f.contrast;$('photoSaturation').value=f.saturate;$('photoBlur').value=f.blur;$('photoHue').value=f.hue;$('photoSepia').value=f.sepia;$('photoMatte').value=f.matte;updateFilterLabels();render();toast('Filter „'+btn.textContent+'“ použitý')}));
 $('resetPhoto').onclick=()=>{let o=current();if(!o||o.type!=='image'){toast('Najskôr vyber fotografiu');return}o.filters={brightness:100,contrast:100,saturate:100,blur:0,hue:0,sepia:0,matte:0,sharpen:0,blackPoint:0};$('photoMatte').value=0;$('photoBrightness').value=100;$('photoContrast').value=100;$('photoSaturation').value=100;$('photoBlur').value=0;updateFilterLabels();render()};
 
@@ -1390,6 +1392,9 @@ button.big{min-height:50px;padding:12px 18px;border-radius:12px}
 }
 #card .obj:not(:has(img)){text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
 #card .obj img{image-rendering:auto}
+#card[data-text-clarity="crisp"] .obj:not(:has(img)){text-rendering:geometricPrecision;text-shadow:0 0 .18px currentColor}
+#card[data-text-clarity="smooth"] .obj:not(:has(img)){text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+
 </style>
 <script>
 (function(){
