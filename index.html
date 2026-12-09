@@ -1190,13 +1190,16 @@ async function kertoPrintFromStudio(){
  if(button){button.disabled=true;button.textContent='Odosielam…'}
  try{
   const settings={dpi:300,mmW:85.6,mmH:53.98,W:Math.round(85.6/25.4*300),H:Math.round(53.98/25.4*300)};
-  const sides=choice==='both'?['front','back']:[choice];
-  const pages=[];
+  const sides=choice==='both'?['front','back']:[choice],pages=[];
   for(const which of sides){const canvas=await renderExportCanvas(which,settings);pages.push(canvas.toDataURL('image/png').split(',')[1])}
   const result=await window.kertoDesktop.printCards({printerName:printer,pages,duplex:sides.length===2,cardWidthMicrons:85600,cardHeightMicrons:53980});
   toast(result.message||'Tlačová úloha odovzdaná systémovému ovládaču');
   if($('psPrinterStatus'))$('psPrinterStatus').textContent='Úloha odovzdaná '+printer+' cez natívny tlačový systém. Skontroluj nastavenia média a duplexu v ovládači Zebra.';
- }catch(erroasync function refreshZebraDriverStatus(){
+ }catch(error){toast('Tlač sa nepodarila: '+error.message);if($('psPrinterStatus'))$('psPrinterStatus').textContent='Chyba tlače: '+error.message}
+ finally{if(button){button.disabled=false;button.textContent='Odoslať kartu na tlač'}}
+}
+$('psRefreshPrinters')?.addEventListener('click',refreshKertoZebra);
+async function refreshZebraDriverStatus(){
  const out=$('psDriverBundleState');
  if(!window.kertoDesktop?.available){if(out)out.textContent='Webová verzia: inštalátory sa dajú spúšťať iba v desktopovej aplikácii.';return}
  try{const d=await window.kertoDesktop.getZebraDriverStatus();const platform=d.platform==='win32'?'Windows':d.platform==='darwin'?'macOS':d.platform;const available=d.platform==='win32'?d.windowsInstallerAvailable:d.platform==='darwin'?d.macInstallerAvailable:false;if(out)out.textContent=platform+': '+(available?'inštalátor Zebra je pribalený k aplikácii.':'inštalátor nie je v tomto zostavení pribalený; použije sa oficiálna stránka Zebra.')}
@@ -1207,11 +1210,6 @@ $('psDownloadZebraDriver')?.addEventListener('click',async()=>{const hint=$('psD
 $('psRefreshDriverStatus')?.addEventListener('click',refreshZebraDriverStatus);
 $('psRefreshPrintersAfterDriver')?.addEventListener('click',()=>{refreshKertoZebra();refreshZebraDriverStatus();const hint=$('psDriverInstallHint');if(hint)hint.textContent='Zoznam tlačiarní a dostupnosť inštalátora boli obnovené.'});
 refreshZebraDriverStatus();
-
-rilo otvoriť: '+error.message}
-});
-$('psRefreshPrintersAfterDriver')?.addEventListener('click',()=>{refreshKertoZebra();const hint=$('psDriverInstallHint');if(hint)hint.textContent='Zoznam tlačiarní bol obnovený. Ak ZC300 nevidíš, dokonči inštaláciu ovládača a skontroluj USB pripojenie.'});
-
 $('psPrintNow')?.addEventListener('click',kertoPrintFromStudio);
 $('psNativePrinter')?.addEventListener('change',refreshKertoZebra);
 window.addEventListener('DOMContentLoaded',()=>setTimeout(refreshKertoZebra,700));
