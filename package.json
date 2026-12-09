@@ -1,13 +1,14 @@
 {
   "name": "kerto-card-desktop",
   "version": "1.0.0",
-  "description": "KERTO CARD desktop application for Windows",
+  "description": "KERTO CARD desktop application for Windows and macOS",
   "main": "electron/main.cjs",
   "author": "KERTO CARD",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never"
   },
   "devDependencies": {
     "electron": "22.3.27",
@@ -45,11 +46,11 @@
       "createStartMenuShortcut": true,
       "shortcutName": "KERTO CARD"
     },
-    "extraResources": [
-      {
-        "from": "native-output/KertoZebraControl.exe",
-        "to": "KertoZebraControl.exe"
-      }
-    ]
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.graphics-design"
+    }
   }
 }
