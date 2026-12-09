@@ -32,6 +32,12 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+ipcMain.handle('kerto:open-zebra-driver', async () => {
+  const url = 'https://www.zebra.com/us/en/support-downloads/printers/card/zc300.html';
+  await shell.openExternal(url);
+  return { success: true, url };
+});
+
 ipcMain.handle('kerto:printers', async () => {
   if (!mainWindow || mainWindow.isDestroyed()) throw new Error('Okno aplikácie nie je dostupné.');
   const printers = await mainWindow.webContents.getPrintersAsync();
