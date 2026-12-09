@@ -56,6 +56,14 @@
       {
         "from": "installer/Zebra-ZC300-Driver-README.txt",
         "to": "drivers/Zebra-ZC300-Driver-README.txt"
+      },
+      {
+        "from": "drivers",
+        "to": "drivers",
+        "filter": [
+          "windows/**",
+          "macos/**"
+        ]
       }
     ]
   }
